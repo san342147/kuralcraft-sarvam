@@ -1,17 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Folio · KuralCraft</title><link rel="stylesheet" href="/style.css"></head>
+<title>குறித்தேன் · Kurithen by KuralCraft</title>
+<meta name="description" content="From a college notice to a checklist, calendar and reply. Try Kurithen in Tamil, English or Hindi.">
+<link rel="stylesheet" href="./style.css"></head>
 <body>
-<dialog id="intro" aria-label="Welcome to Folio">
+<dialog id="intro" aria-label="Welcome to Kurithen">
   <div class="silk" aria-hidden="true"></div>
   <div class="opening">
     <div id="bloom" aria-hidden="true"></div>
-    <strong>Folio</strong>
+    <strong lang="ta">குறித்தேன்</strong>
+    <div class="roman">Kurithen</div>
     <p>One notice. Every next step.</p>
   </div>
   <button id="skip" autofocus>Skip intro <span>→</span></button>
 </dialog>
-<header><a href="/" class="brand"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><defs><linearGradient id="ink" x2="1" y2="1"><stop stop-color="#ff9a53"/><stop offset=".48" stop-color="#f4599e"/><stop offset="1" stop-color="#6342ff"/></linearGradient></defs><path fill="url(#ink)" d="M20 1 Q22 17 39 20 Q22 23 20 39 Q17 23 1 20 Q17 17 20 1"/><circle cx="33" cy="6" r="4" fill="#fa8c59"/></svg>Folio</a>
+<header><a href="./" class="brand"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><defs><linearGradient id="ink" x2="1" y2="1"><stop stop-color="#ff9a53"/><stop offset=".48" stop-color="#f4599e"/><stop offset="1" stop-color="#6342ff"/></linearGradient></defs><path fill="url(#ink)" d="M20 1 Q22 17 39 20 Q22 23 20 39 Q17 23 1 20 Q17 17 20 1"/><circle cx="33" cy="6" r="4" fill="#fa8c59"/></svg><span><b lang="ta">குறித்தேன்</b><small>Kurithen</small></span></a>
 <div class="right"><button id="history" data-icon="clock">Recent</button><button id="new" data-icon="plus">New task</button></div></header>
 <main>
 <section id="home">
@@ -36,7 +39,12 @@
 <button id="go" data-icon="arrow" aria-label="Create action kit" title="Create action kit"></button>
 </div></form>
 <div id="status" role="status"></div>
-<div class="sectionlabel">Try an example <small>Local previews</small></div>
+<div id="preview" hidden>
+<div class="paper"><div class="eyebrow"><span id="kind"></span><span>Sample notice</span></div>
+<p id="notice"></p></div>
+<div id="actions"><span id="pickSlot"></span><button id="run">Create my action kit ↗</button></div>
+</div>
+<div class="sectionlabel">Try an example <small>Sample data · No API calls</small></div>
 <div id="samples"></div>
 </section>
 <section id="results" hidden>
@@ -49,7 +57,7 @@
 <details><summary>Review original input</summary><p id="original"></p></details></div></div>
 <p class="note">Review dates before importing. Calendar entries are all-day reminders. No email has been sent.</p></section>
 </main>
-<footer><button id="mode">Checking connection…</button><button id="replay">▷ Replay intro</button><span>Powered by <b>Sarvam AI</b></span></footer>
+<footer><button id="mode">Checking connection…</button><button id="replay">▷ Replay intro</button><a href="https://github.com/san342147/kuralcraft-sarvam" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button id="about">How we use Sarvam AI</button></footer>
 <dialog id="panel"><button id="close" aria-label="Close">×</button><h3 id="heading"></h3><div id="content"></div></dialog>
-<script type="module" src="/app.js"></script>
+<script type="module" src="./app.js"></script>
 </body></html>

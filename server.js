@@ -92,4 +92,4 @@ export const server=createServer(async(req,res)=>{
     send(404,{error:'Unknown operation.'})
   }catch(e){send(400,{error:e.constructor===Error?e.message:'Request failed. Check your connection and try again.'})}
 })
-if(!process.env.NODE_TEST_CONTEXT)server.listen(port,'127.0.0.1',()=>console.log('Folio • http://'+host+' • '+(key?'Sarvam key loaded':'Sample mode')))
+if(!process.env.NODE_TEST_CONTEXT)server.listen(port,'127.0.0.1',()=>console.log('Kurithen • http://'+host+' • '+(key?'Sarvam key loaded':'Sample mode')))

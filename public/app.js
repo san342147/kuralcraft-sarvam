@@ -34,7 +34,7 @@ function say(message='',bad=false){
 function lock(value){
   busy=value
   document.body.classList.toggle('working',value)
-  replay.disabled=value
+  $('replay').disabled=value
   document.querySelectorAll('#composer button,#composer select,#samples button,#new,#history').forEach(b=>b.disabled=value)
   $('input').readOnly=value
 }
@@ -45,23 +45,39 @@ async function post(path,body,headers={}){
   return data
 }
 function explain(){
-  modal(live?'Sarvam AI connected to this server':'Try Folio locally',live?
+  modal(live?'Sarvam AI connected to this server':'Try Kurithen locally',live?
     'A key is loaded. Uploads go to Document AI, recordings to Saaras and submitted text to Sarvam 105B. Use non-sensitive data. Examples run locally.':
     'Open an example below for an interactive offline preview. For your own tasks, start Connect.cmd with your Indus key. Stop this preview server first if it uses the same port.')
 }
 $('mode').onclick=explain
+$('about').onclick=()=>{
+  modal('How Kurithen uses Sarvam AI','The local live version uses these three products. The example cards use prepared data and spend no credits.')
+  for(const [label,note] of [
+    ['Document AI','Reads the attached scan or PDF.'],
+    ['Saaras','Transcribes your spoken instructions, including mixed-language speech.'],
+    ['Sarvam 105B','Turns the text into a checklist, proposed dates and a reply.']
+  ]){
+    add('content','h4',label)
+    add('content','p',note)
+  }
+}
 function reset(){
   $('results').hidden=true
   $('home').hidden=false
   $('input').value=''
   $('remove').click()
   say()
-  $('input').focus()
+  if(live)$('input').focus()
+  else selectExample(examples[0])
 }
 $('new').onclick=reset
 $('back').onclick=()=>{
   $('results').hidden=true
   $('home').hidden=false
+  if(!live){
+    selectExample(examples.find(e=>e.name===current.name) || examples[0])
+    return
+  }
   source=current.source
   $('attachment').hidden=!source
   $('filename').textContent=current.name
@@ -155,6 +171,7 @@ function add(parent,tag,text){
 }
 function openKit(kit){
   kit.done=kit.tasks.map(()=>false)
+  kit.include=kit.events.map(()=>true)
   recent.unshift(kit)
   if(recent.length>8)recent.pop()
   render(kit)
@@ -163,7 +180,8 @@ function render(kit){
   current=kit
   $('home').hidden=true
   $('results').hidden=false
-  $('badge').textContent=kit.example?'Local example · No API call':'Generated with Sarvam 105B · Review before use'
+  $('back').textContent=live?'← Edit request':'← Choose another sample'
+  $('badge').textContent=kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
   $('title').textContent=kit.title
   $('original').textContent=[kit.source,kit.prompt].filter(Boolean).join('\n\n')
   $('tasks').replaceChildren()
@@ -179,13 +197,36 @@ function render(kit){
   })
   update()
   $('events').replaceChildren()
-  kit.events.forEach(event=>{
-    add('events','strong',event.date+' · '+event.title)
-    add('events','p','“'+event.quote+'”')
+  const count=()=>{
+    const n=kit.include.filter(Boolean).length
+    $('save').disabled=!n
+    $('save').textContent=n?'Download '+n+' reminder'+(n===1?'':'s')+' (.ics)':'Select a date to export'
+  }
+  kit.events.forEach((event,i)=>{
+    const label=add('events','label',event.date+' · '+event.title)
+    const box=document.createElement('input')
+    box.type='checkbox'
+    box.checked=kit.include[i]
+    box.onchange=()=>{kit.include[i]=box.checked;count()}
+    label.prepend(box)
+    const quote=add('events','button','“'+event.quote+'” ↗')
+    quote.className='quote'
+    quote.title='See the date in the original text'
+    quote.onclick=()=>{
+      const text=$('original').textContent
+      const pos=text.indexOf(event.quote)
+      modal('Check the date',pos<0?text:text.slice(0,pos))
+      if(pos>=0){
+        add('content','mark',event.quote)
+        $('content').append(text.slice(pos+event.quote.length))
+        $('content').querySelector('mark').scrollIntoView({block:'center'})
+      }
+    }
   })
+  count()
   $('save').hidden=!kit.events.length
   if(!kit.events.length)add('events','p','No date with a matching excerpt. Edit the request to add one.')
-  $('save').onclick=()=>download('folio.ics',calendar(kit.events),'text/calendar;charset=utf-8')
+  $('save').onclick=()=>download('kurithen.ics',calendar(kit.events.filter((_,i)=>kit.include[i])),'text/calendar;charset=utf-8')
   $('export').onclick=()=>download('checklist.txt',kit.tasks.map((t,i)=>(kit.done[i]?'[x] ':'[ ] ')+t).join('\n'),'text/plain')
   for(const id of ['subject','draft']){
     $(id).value=kit[id]
@@ -202,17 +243,48 @@ $('history').onclick=()=>{
   modal('Recent tasks',recent.length?'This tab only. Refreshing clears your history.':'Your last eight tasks will appear here until you refresh.')
   recent.forEach(kit=>add('content','button',kit.title).onclick=()=>{$('panel').close();render(kit)})
 }
+let selected=examples[0]
+function selectExample(example){
+  selected=example
+  $('kind').textContent=example.name
+  $('notice').textContent=example.source
+  Array.from($('samples').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(examples[i]===example)))
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('notice').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:270})
+  }
+}
+function tryExample(example){
+  const locale=$('language').value
+  const alt=translations[example.name]?.[locale]
+  const kit={...example,example:true,prompt:''}
+  if(alt){
+    const [title,tasks,titles,draft]=alt
+    Object.assign(kit,{title,tasks,subject:title,draft,events:example.events.map((e,i)=>({...e,title:titles[i]}))})
+  }
+  openKit(kit)
+}
 for(const example of examples){
   const card=add('samples','button','')
   card.innerHTML='<i>'+icon(example.icon)+'</i>'+icon('up')
   for(const [tag,field] of [['strong','name'],['small','hint']]){
     const el=document.createElement(tag);el.textContent=example[field];card.append(el)
   }
-  card.onclick=()=>openKit({...example,example:true,prompt:''})
+  card.onclick=()=>live?tryExample(example):selectExample(example)
 }
 setupLanguages()
 setupOpening()
-try{live=(await (await fetch('/status')).json()).configured}catch{say('Server unreachable. Local examples still work.',true)}
+if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
+  try{live=(await (await fetch('/status')).json()).configured===true}catch{say('Server unreachable. Local examples still work.',true)}
+}
+if(!live){
+  $('composer').hidden=true
+  $('preview').hidden=false
+  $('pickSlot').append($('picker'))
+  $('run').onclick=()=>tryExample(selected)
+  $('new').textContent='Start over'
+  document.querySelector('.sub').textContent='Choose a sample notice. Turn it into a checklist, reminders and a reply.'
+  selectExample(selected)
+}
 $('mode').textContent=live?'Sarvam key loaded':'Sample mode'
 $('mode').className=live?'live':''
 if(live)say('Your submitted text is processed by Sarvam AI.')
@@ -254,8 +326,8 @@ function setupOpening(){
   motion.addEventListener('change',finish)
   let first=true
   try{
-    first=!sessionStorage.getItem('folio.introSeen')
-    sessionStorage.setItem('folio.introSeen','1')
+    first=!sessionStorage.getItem('kurithen.introSeen')
+    sessionStorage.setItem('kurithen.introSeen','1')
   }catch{}
   if(first&&!motion.matches)play()
 }
@@ -309,11 +381,45 @@ function setupLanguages(){
   })
   select.addEventListener('change',()=>{
     sync()
-    try{localStorage.setItem('folio.language',select.value)}catch{}
+    try{localStorage.setItem('kurithen.language',select.value)}catch{}
   })
   try{
-    const saved=localStorage.getItem('folio.language')
+    const saved=localStorage.getItem('kurithen.language')
     if(Array.from(select.options).some(o=>o.value===saved))select.value=saved
   }catch{}
   sync()
+}
+
+// Prepared sample outputs are local and distinct from live Sarvam responses.
+const translations={
+  'College circular':{
+    Tamil:['ஆய்வகம் 3 · திட்ட மதிப்பாய்வு',
+      ['இரண்டு பக்கச் சுருக்கம் எழுதவும்','டிசம்பர் 28க்குள் சுருக்கத்தைச் சமர்ப்பிக்கவும்','அச்சுப் பிரதியையும் கல்லூரி அடையாள அட்டையையும் எடுத்துச் செல்லவும்'],
+      ['சுருக்கம் சமர்ப்பிக்கக் கடைசி நாள்','ஆய்வகம் 3 · காலை 10 மணி IST'],
+      'வணக்கம்,\n\nடிசம்பர் 28க்குள் திட்டச் சுருக்கத்தைச் சமர்ப்பிக்கிறேன். டிசம்பர் 30 அன்று காலை 10 மணிக்கு அச்சுப் பிரதியுடனும் அடையாள அட்டையுடனும் ஆய்வகம் 3க்கு வருகிறேன்.\n\nஎந்த வடிவில் சுருக்கத்தை அனுப்ப வேண்டும்?\n\nநன்றி.'],
+    Hindi:['प्रयोगशाला 3 में परियोजना समीक्षा',
+      ['दो पन्नों का सारांश लिखें','28 दिसंबर तक सारांश जमा करें','प्रिंट और कॉलेज का पहचान पत्र साथ रखें'],
+      ['सारांश जमा करें','प्रयोगशाला 3 · सुबह 10 बजे IST'],
+      'नमस्ते,\n\nमैं 28 दिसंबर तक सारांश जमा कर दूँगा। 30 दिसंबर को सुबह 10 बजे प्रयोगशाला 3 में प्रिंट और पहचान पत्र के साथ उपस्थित रहूँगा।\n\nकृपया बताएं कि सारांश किस प्रारूप में भेजना है।\n\nधन्यवाद।']
+  },
+  'Interview invite':{
+    Tamil:['வடிவமைப்புப் பயிற்சிக்கான நேர்காணல்',
+      ['வருகையை உறுதிப்படுத்தவும்','இரண்டு திட்டங்களைத் தேர்வு செய்யவும்','ஒவ்வொரு திட்டத்தையும் விளக்கிப் பழகவும்'],
+      ['நேர்காணல் · மதியம் 2 மணி IST'],
+      'வணக்கம்,\n\nஅழைப்புக்கு நன்றி. ஜனவரி 4 அன்று மதியம் 2 மணிக்கு நேர்காணலில் கலந்துகொள்கிறேன். எனது இரண்டு திட்டங்களையும் விளக்கத் தயாராக வருகிறேன்.'],
+    Hindi:['डिज़ाइन इंटर्नशिप का साक्षात्कार',
+      ['उपस्थिति की पुष्टि करें','दो प्रोजेक्ट चुनें','दोनों को समझाने का अभ्यास करें'],
+      ['साक्षात्कार · दोपहर 2 बजे IST'],
+      'नमस्ते,\n\nनिमंत्रण के लिए धन्यवाद। मैं 4 जनवरी को दोपहर 2 बजे उपलब्ध हूँ। मेरे दोनों प्रोजेक्ट प्रस्तुति के लिए तैयार रहेंगे।']
+  },
+  'Trip reminder':{
+    Tamil:['மதுரைக்குப் பயணம்',
+      ['அடையாள அட்டையையும் பயணச்சீட்டையும் எடுத்துக்கொள்ளவும்','சந்திக்கும் நடைமேடையை உறுதி செய்யவும்','காலை 6 மணிக்குள் எழும்பூர் செல்லவும்'],
+      ['எழும்பூர் நிலையம் · காலை 6 மணி IST'],
+      'வணக்கம் நண்பர்களே,\n\nஜனவரி 9 அன்று காலை 6 மணிக்கு எழும்பூர் ரயில் நிலையத்தில் எந்த நடைமேடையில் சந்திப்போம்? அடையாள அட்டையையும் பயணச்சீட்டையும் கொண்டு வருகிறேன்.'],
+    Hindi:['मदुरै की यात्रा',
+      ['पहचान पत्र और टिकट रख लें','प्लेटफ़ॉर्म की पुष्टि करें','सुबह 6 बजे तक एग्मोर पहुँचें'],
+      ['एग्मोर स्टेशन · सुबह 6 बजे IST'],
+      'नमस्ते दोस्तों,\n\n9 जनवरी को सुबह 6 बजे एग्मोर स्टेशन के किस प्लेटफ़ॉर्म पर मिलें? मैं टिकट और पहचान पत्र साथ लाऊँगा।']
+  }
 }

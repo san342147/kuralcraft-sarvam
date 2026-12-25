@@ -11,8 +11,8 @@ export function calendar(events){
   const escape=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&').replace(/\r/g,'')
   const fmt=d=>d.toISOString().slice(0,10).replaceAll('-','')
   const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
-  const rows=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KuralCraft//Folio//EN']
-  for(const e of events)rows.push('BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@folio.local','DTSTAMP:'+stamp,
+  const rows=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KuralCraft//Kurithen//EN']
+  for(const e of events)rows.push('BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@kurithen.local','DTSTAMP:'+stamp,
     'DTSTART;VALUE=DATE:'+e.date.replaceAll('-',''),'DTEND;VALUE=DATE:'+fmt(new Date(Date.parse(e.date)+86400000)),
     'SUMMARY:'+escape(e.title),'DESCRIPTION:'+escape(e.quote),'END:VEVENT')
   const enc=new TextEncoder()

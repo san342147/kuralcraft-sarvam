@@ -1,4 +1,4 @@
-# Folio
+# குறித்தேன் · Kurithen
 
 **KuralCraft · Sarvam Year-End Hackathon · Resolution 05 · Stop Procrastinating**
 
@@ -10,7 +10,7 @@ Use Node 24 and a current browser. No package installation required.
 
 1. Clone this repository and open a terminal in its root.
 2. Run `npm start` and open the exact local address printed in your terminal.
-3. Choose **College circular**. Check off one item, save the checklist, review both dates and download the calendar. Edit the email before copying it.
+3. Choose **College circular**, select தமிழ், Hindi or English and press **Create my action kit**. Check off one item and save the checklist. Click either deadline quotation to see it highlighted in the notice. Uncheck any reminder you do not want and download the calendar. Edit the email before copying it.
 4. Try **Recent** to revisit a task. Refreshing clears this tab's history.
 
 Examples are fixtures and never call a model. The server listens on loopback only. This Day 1 build is for local testing.
@@ -26,7 +26,7 @@ Alternatively, set the server environment variable shown in `.env.example` or co
 3. Record up to 25 seconds. [Saaras v4](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) transcribes mixed-language speech. Review the transcript or type your own request.
 4. Submit with the arrow. [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) prepares the tasks, dates and draft from the supplied text. Missing or unmatched source quotes cause events to be dropped.
 
-Calendar events are all-day reminders. Exact times may appear in titles. Check dates against the source since matching a quote does not prove the interpretation is correct. Folio does not send email or modify your calendar automatically.
+Calendar events are all-day reminders. Exact times may appear in titles. Check dates against the source since matching a quote does not prove the interpretation is correct. Kurithen does not send email or modify your calendar automatically.
 
 ## Verification
 
