@@ -235,3 +235,7 @@ header{padding:12px 0}.brand{font-size:24px}.brand svg{width:34px}.brand b{font-
 #notice{font-size:19px}.eyebrow{letter-spacing:0;gap:12px;font-size:10px}#preview{padding:18px}#run{padding:12px;font-size:13px}
 footer{flex-wrap:wrap;gap:6px}.sub{font-size:15px}}
 @media(max-width:410px){.brand b{display:none}.sectionlabel{font-size:14px}.sectionlabel small{font-size:9px}}
+#custom{display:block;margin:10px auto;color:#155644;background:transparent;font-size:14px;padding:8px}
+#custom:hover{text-decoration:underline}
+#content textarea{width:100%;border:1px solid #a7bcaf;border-radius:12px;padding:12px;margin:14px 0}
+#content button:last-child{background:#165747;color:white;border-radius:24px;padding:12px 18px}

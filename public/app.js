@@ -1,3 +1,4 @@
+import {localPlan} from './plan.js'
 import {calendar} from './plan.js'
 import {examples} from './examples.js'
 const $=id=>document.getElementById(id)
@@ -35,15 +36,15 @@ function lock(value){
   $('input').readOnly=value
 }
 async function post(path,body,headers={}){
-  const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}})
+  const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Reopen Connect.cmd and keep its window open on port 4318.')})
   const data=await res.json()
-  if(!res.ok)throw Error(data.error)
+  if(!res.ok)throw Error(({document:'Document AI',speech:'Saaras',plan:'Sarvam 105B'}[path])+': '+data.error)
   return data
 }
 function explain(){
   modal(live?'Sarvam AI connected to this server':'Try Suvadu locally',live?
     'A key is loaded. Uploads go to Document AI, recordings to Saaras and submitted text to Sarvam 105B. Use non-sensitive data. Examples run locally.':
-    'Open an example below for an interactive offline preview. For your own tasks, start Connect.cmd with your Indus key. Stop this preview server first if it uses the same port.')
+    'This preview runs in your browser. For live AI, open Connect.cmd on your computer, keep the window open and use http://127.0.0.1:4318. A passed chat check only tests Sarvam 105B.')
 }
 $('mode').onclick=explain
 $('about').onclick=()=>{
@@ -177,7 +178,7 @@ function render(kit){
   $('home').hidden=true
   $('results').hidden=false
   $('back').textContent=live?'← Edit request':'← Choose another sample'
-  $('badge').textContent=kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
+  $('badge').textContent=kit.local?'Private mode · Original sentences and template reply · No AI':kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
   $('title').textContent=kit.title
   $('original').textContent=[kit.source,kit.prompt].filter(Boolean).join('\n\n')
   $('tasks').replaceChildren()
@@ -287,7 +288,7 @@ if(!live){
   document.querySelector('.sub').textContent='Pick a college notice, check the highlighted dates and get a plan in your language.'
   selectExample(selected)
 }
-$('mode').textContent=live?'Sarvam key loaded':'Sample mode'
+$('mode').textContent=live?'Sarvam key loaded':'Local tools · AI off'
 $('mode').className=live?'live':''
 if(live)say('Your submitted text is processed by Sarvam AI.')
 

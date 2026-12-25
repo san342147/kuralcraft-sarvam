@@ -39,3 +39,20 @@ export function calendar(events){
     return out+line
   }).join('\r\n')
 }
+export function localPlan(source,language){
+  const [title,reply]={
+    English:['My notice','Hello,\n\nThank you for the notice. Could you confirm whether any extra documents are required?'],
+    Tamil:['எனது அறிவிப்பு','வணக்கம்,\n\nஅறிவிப்புக்கு நன்றி. கூடுதல் ஆவணங்கள் ஏதேனும் தேவையா?'],
+    Hindi:['मेरी सूचना','नमस्ते,\n\nसूचना के लिए धन्यवाद। क्या किसी अतिरिक्त दस्तावेज़ की आवश्यकता है?']
+  }[language]
+  const tasks=source.split(/[\n।]+|(?<=[.!?])\s+/u).map(x=>x.trim()).filter(Boolean)
+  if(!tasks.length||tasks.length>7||source.length>2000)throw Error('Paste 1–7 short instructions, up to 2,000 characters.')
+  const events=[]
+  for(const quote of tasks){
+    for(const [raw,day,name,year] of quote.matchAll(/\b(?:\d{4}-\d{2}-\d{2}|(\d{1,2})\s+([\p{L}\p{M}]+)\s+(\d{4}))\b/gu)){
+      const date=day?year+'-'+months.get(name.toLowerCase())+'-'+day.padStart(2,'0'):raw
+      events.push({date,quote,title:quote.slice(0,100)})
+    }
+  }
+  return {...validate({title,tasks,events,subject:title,draft:reply},source),source,prompt:'',local:true}
+}

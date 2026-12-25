@@ -69,3 +69,11 @@ test('a real excerpt cannot justify a conflicting explicit date',()=>{
     assert.equal(check('2027-01-16'),0,quote)
   }
 })
+import {localPlan} from './public/plan.js'
+test('private browser planner uses real inputs and drops impossible dates',()=>{
+  const kit=localPlan('Submit by 15 ஜனவரி 2027.\nMeet 2027-02-30.','Hindi')
+  assert.equal(kit.tasks.length,2)
+  assert.deepEqual(kit.events.map(e=>e.date),['2027-01-15'])
+  assert.match(kit.draft,/नमस्ते/)
+  assert.throws(()=>localPlan('  ','Tamil'))
+})

@@ -39,3 +39,9 @@ Calendar events are all-day reminders. Exact times may appear in titles. Check d
 - For a live test, use the fictional notice in [sample.txt](sample.txt) as a screenshot and ask aloud for deadlines and a reply. Expect two dates, a checklist and an editable draft. Verify the transcript and excerpts before export.
 
 Live document and speech calls require an account with credits. Keep the local server private. Public hosting will require authentication, spending controls and a deployment-specific origin policy.
+
+## Browser demo and connection checks
+
+Choose **Paste your own notice** to turn short instructions into checkboxes, source-linked dates and a template reply locally. This mode supports explicit ISO dates and full English, Tamil and Hindi month names. It preserves your original sentences. Prepared examples and the private planner use no API credits.
+
+For live AI on Windows use Connect.cmd and leave the window running. The live address is http://127.0.0.1:4318. Port 4317 normally runs the independent preview. A successful chat check verifies only Sarvam 105B. Test Document AI with a scan and Saaras with a voice recording in the live tab. Closing the live terminal discards the key.
