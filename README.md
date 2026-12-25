@@ -8,6 +8,8 @@ Turn a notice and a spoken instruction into a checklist, an importable calendar 
 
 ![Connected workspace showing the notice editor and five Sarvam tools](Suvadu-connected.jpg)
 
+[Watch the 24-second demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4) · Silent walkthrough using screens from a connected Tamil session.
+
 ## Try the local demo
 
 Use Node 24 and a current browser. No package installation required.
@@ -18,7 +20,7 @@ Use Node 24 and a current browser. No package installation required.
 4. Select **Scholarship notice** and try the bilingual example. Switch between Tamil, Hindi and English. Check that the original Tamil sentence still supports 15 January 2027 in every language.
 5. Try **Recent** to revisit a task. Refreshing clears this tab's history.
 
-Examples are fixtures and never call a model. The server listens on loopback only. The public demo processes short notices in the browser. The connected app runs on your own computer with your own key.
+Examples are fixtures and never call a model. The server listens on loopback only. The public demo processes short notices in the browser. For a regional example, choose Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi or Odia and click the native sample below the editor. The private planner also supports Tamil, Hindi and English. It preserves the original task wording, recognizes local month names and digits, creates a reply template and exports dates. The connected AI language picker supports English, Tamil and Hindi. The connected app runs on your own computer with your own key.
 
 ## Live mode
 

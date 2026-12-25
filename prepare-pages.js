@@ -9,6 +9,7 @@ const entries=files.map(name=>{
   const hash=git(['hash-object','-w','--stdin'],fresh+'\n')
   return '100644 blob '+hash+'\t'+name
 })
+entries.unshift('100644 blob '+git(['rev-parse','HEAD:Suvadu-demo.mp4'])+'\tSuvadu-demo.mp4')
 const tree=git(['mktree'],entries.join('\n')+'\n')
 const old=git(['rev-parse','gh-pages'])
 if(tree!==git(['rev-parse','gh-pages^{tree}'])){
@@ -16,4 +17,3 @@ if(tree!==git(['rev-parse','gh-pages^{tree}'])){
   git(['update-ref','refs/heads/gh-pages',next,old])
 }
 console.log('Prepared gh-pages for '+version)
-

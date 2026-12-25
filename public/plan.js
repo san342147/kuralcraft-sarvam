@@ -1,12 +1,23 @@
+export const regional={
+  Telugu:['te','తెలుగు','నా నోటీసు','నమస్కారం, సమాచారానికి ధన్యవాదాలు. అదనపు పత్రాలు అవసరమా?','28 డిసెంబర్ 2026 లోపు నివేదిక సమర్పించండి.'],
+  Kannada:['kn','ಕನ್ನಡ','ನನ್ನ ಸೂಚನೆ','ನಮಸ್ಕಾರ, ಮಾಹಿತಿಗೆ ಧನ್ಯವಾದಗಳು. ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳು ಬೇಕೇ?','28 ಡಿಸೆಂಬರ್ 2026 ರೊಳಗೆ ವರದಿ ಸಲ್ಲಿಸಿ.'],
+  Malayalam:['ml','മലയാളം','എന്റെ അറിയിപ്പ്','നമസ്കാരം, അറിയിപ്പിന് നന്ദി. കൂടുതൽ രേഖകൾ ആവശ്യമുണ്ടോ?','28 ഡിസംബർ 2026 ന് മുമ്പ് റിപ്പോർട്ട് സമർപ്പിക്കുക.'],
+  Bengali:['bn','বাংলা','আমার বিজ্ঞপ্তি','নমস্কার, বিজ্ঞপ্তির জন্য ধন্যবাদ। অতিরিক্ত কোনো নথি লাগবে কি?','২৮ ডিসেম্বর ২০২৬ তারিখের মধ্যে প্রতিবেদন জমা দিন।'],
+  Marathi:['mr','मराठी','माझी सूचना','नमस्कार, सूचनेबद्दल धन्यवाद. आणखी काही कागदपत्रे आवश्यक आहेत का?','२८ डिसेंबर २०२६ पर्यंत अहवाल जमा करा.'],
+  Gujarati:['gu','ગુજરાતી','મારી સૂચના','નમસ્તે, સૂચના બદલ આભાર. શું વધારાના દસ્તાવેજો જરૂરી છે?','૨૮ ડિસેમ્બર ૨૦૨૬ સુધીમાં અહેવાલ સોંપો.'],
+  Punjabi:['pa','ਪੰਜਾਬੀ','ਮੇਰੀ ਸੂਚਨਾ','ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਸੂਚਨਾ ਲਈ ਧੰਨਵਾਦ। ਕੀ ਹੋਰ ਦਸਤਾਵੇਜ਼ਾਂ ਦੀ ਲੋੜ ਹੈ?','੨੮ ਦਸੰਬਰ ੨੦੨੬ ਤੱਕ ਰਿਪੋਰਟ ਜਮ੍ਹਾਂ ਕਰੋ।'],
+  Odia:['or','ଓଡ଼ିଆ','ମୋର ସୂଚନା','ନମସ୍କାର, ସୂଚନା ପାଇଁ ଧନ୍ୟବାଦ। ଆଉ କିଛି ଦଲିଲ ଦରକାର କି?','୨୮ ଡିସେମ୍ବର ୨୦୨୬ ସୁଦ୍ଧା ରିପୋର୍ଟ ଦାଖଲ କରନ୍ତୁ।']
+}
+const asciiDigits=s=>s.replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/gu,d=>String((d.charCodeAt(0)-0x966)%128))
 // An exact quote can still be paired with the wrong date by the model.
 const months=new Map()
-for(const locale of ['en','ta','hi']){
+for(const locale of ['en','ta','hi',...Object.values(regional).map(v=>v[0])]){
   const format=new Intl.DateTimeFormat(locale,{month:'long',timeZone:'UTC'})
   for(let i=0;i<12;i++)months.set(format.format(Date.UTC(2027,i,1)).toLowerCase(),String(i+1).padStart(2,'0'))
 }
 function consistentDate({date,quote}){
-  const dates=Array.from(quote.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),m=>m[0])
-  for(const [,day,name,year] of quote.matchAll(/\b(\d{1,2})\s+([\p{L}\p{M}]+)\s+(\d{4})\b/gu)){
+  const dates=Array.from(asciiDigits(quote).matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),m=>m[0])
+  for(const [,day,name,year] of asciiDigits(quote).matchAll(/\b(\d{1,2})\s+([\p{L}\p{M}]+)\s+(\d{4})\b/gu)){
     const month=months.get(name.toLowerCase())
     if(month)dates.push(year+'-'+month+'-'+day.padStart(2,'0'))
   }
@@ -40,7 +51,7 @@ export function calendar(events){
   }).join('\r\n')
 }
 export function localPlan(source,language){
-  const [title,reply]={
+  const [title,reply]=regional[language]?.slice(2,4)??{
     English:['My notice','Hello,\n\nThank you for the notice. Could you confirm whether any extra documents are required?'],
     Tamil:['எனது அறிவிப்பு','வணக்கம்,\n\nஅறிவிப்புக்கு நன்றி. கூடுதல் ஆவணங்கள் ஏதேனும் தேவையா?'],
     Hindi:['मेरी सूचना','नमस्ते,\n\nसूचना के लिए धन्यवाद। क्या किसी अतिरिक्त दस्तावेज़ की आवश्यकता है?']
@@ -49,7 +60,7 @@ export function localPlan(source,language){
   if(!tasks.length||tasks.length>7||source.length>2000)throw Error('Paste 1–7 short instructions, up to 2,000 characters.')
   const events=[]
   for(const quote of tasks){
-    for(const [raw,day,name,year] of quote.matchAll(/\b(?:\d{4}-\d{2}-\d{2}|(\d{1,2})\s+([\p{L}\p{M}]+)\s+(\d{4}))\b/gu)){
+    for(const [raw,day,name,year] of asciiDigits(quote).matchAll(/\b(?:\d{4}-\d{2}-\d{2}|(\d{1,2})\s+([\p{L}\p{M}]+)\s+(\d{4}))\b/gu)){
       const date=day?year+'-'+months.get(name.toLowerCase())+'-'+day.padStart(2,'0'):raw
       events.push({date,quote,title:quote.slice(0,100)})
     }

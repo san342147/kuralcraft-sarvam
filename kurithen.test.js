@@ -88,3 +88,14 @@ test('private browser planner uses real inputs and drops impossible dates',()=>{
   assert.match(kit.draft,/नमस्ते/)
   assert.throws(()=>localPlan('  ','Tamil'))
 })
+import {regional} from './public/plan.js'
+for(const [language,[,,title,reply,sample]] of Object.entries(regional)){
+  test(language+' notice keeps source, draft and calendar date',()=>{
+    const kit=localPlan(sample,language)
+    assert.equal(kit.title,title)
+    assert.equal(kit.draft,reply)
+    assert.equal(kit.events[0]?.date,'2026-12-28')
+    assert.ok(sample.includes(kit.events[0].quote))
+    assert.ok(calendar(kit.events).includes('DTSTART;VALUE=DATE:20261228'))
+  })
+}
