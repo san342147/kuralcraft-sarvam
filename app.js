@@ -1,6 +1,6 @@
-import {localPlan} from './plan.js?v=146c295'
-import {calendar} from './plan.js?v=146c295'
-import {examples} from './examples.js?v=146c295'
+import {localPlan,regional} from './plan.js?v=007df89'
+import {calendar} from './plan.js?v=007df89'
+import {examples} from './examples.js?v=007df89'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
@@ -312,7 +312,6 @@ for(const example of examples){
   }
   card.onclick=()=>tryExample(example)
 }
-setupLanguages()
 $('replay').onclick=()=>{
   const hero=document.querySelector('.hero')
   hero.classList.add('rewind')
@@ -342,9 +341,14 @@ if(!live){
 }else{
   say('Sarvam 105B · Upload PDF, JPG, PNG or TXT up to 4 MB. Review before sharing.')
 }
+setupLanguages()
 function setupLanguages(){
   const select=$('language'),trigger=$('choose'),menu=$('languages')
   const names=[['en','A'],['ta','அ'],['hi','अ']]
+  if(!live)for(const [name,[code,label]] of Object.entries(regional)){
+    select.add(new Option(label,name))
+    names.push([code,Array.from(label)[0]])
+  }
   const choices=Array.from(select.options,(option,i)=>{
     const button=document.createElement('button')
     button.type='button'
@@ -362,6 +366,13 @@ function setupLanguages(){
   })
   function sync(){
     const option=select.selectedOptions[0]
+    const sample=regional[select.value]?.[4]
+    $('nativeExample').hidden=!sample
+    if(sample){
+      $('nativeExample').textContent='Try '+option.text+' → '+sample
+      $('nativeExample').onclick=()=>openKit(localPlan(sample,select.value))
+    }
+    $('examplesTitle').textContent=sample?'English examples':'Try an example'
     trigger.querySelector('span').textContent=option.text
     trigger.setAttribute('aria-label','Response language: '+option.value)
     choices.forEach((b,i)=>b.setAttribute('aria-checked',String(i===select.selectedIndex)))
@@ -373,6 +384,7 @@ function setupLanguages(){
   }
   function open(){
     menu.hidden=false
+    menu.scrollIntoView({block:'nearest'})
     trigger.setAttribute('aria-expanded','true')
     choices[select.selectedIndex].focus({preventScroll:true})
   }
