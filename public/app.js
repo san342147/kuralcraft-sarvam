@@ -434,3 +434,24 @@ const translations={
       'नमस्ते दोस्तों,\n\n9 जनवरी को सुबह 6 बजे एग्मोर स्टेशन के किस प्लेटफ़ॉर्म पर मिलें? मैं टिकट और पहचान पत्र साथ लाऊँगा।']
   }
 }
+
+$('custom').onclick=()=>{
+  modal('Private notice planner','Paste one action per line. Dates like 15 January 2027 or 2027-01-15 become reminders. Original wording stays on this device. The reply is a template in your selected language.')
+  const input=add('content','textarea','')
+  input.setAttribute('aria-label','Notice text')
+  input.placeholder='Submit my abstract by 28 December 2026.'
+  input.maxLength=2000
+  input.rows=5
+  const error=add('content','p','')
+  error.role='alert'
+  const create=add('content','button','Build checklist →')
+  create.type='button'
+  create.onclick=()=>{
+    try{
+      const kit=localPlan(input.value.trim(),$('language').value)
+      $('panel').close()
+      openKit(kit)
+    }catch(e){error.textContent=e.message}
+  }
+  input.focus()
+}
