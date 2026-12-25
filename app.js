@@ -1,6 +1,6 @@
-import {localPlan} from './plan.js'
-import {calendar} from './plan.js'
-import {examples} from './examples.js'
+import {localPlan} from './plan.js?v=146c295'
+import {calendar} from './plan.js?v=146c295'
+import {examples} from './examples.js?v=146c295'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
