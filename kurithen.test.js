@@ -62,3 +62,10 @@ test('document, voice and planning routes work together with simulated Sarvam',a
   assert.equal((await realFetch(origin+'/.env')).status,403)
   assert.equal((await realFetch(origin+'/plan',{method:'POST'})).status,403)
 })
+test('a real excerpt cannot justify a conflicting explicit date',()=>{
+  for(const quote of ['15 January 2027','15 ஜனவரி 2027','15 जनवरी 2027','2027-01-15']){
+    const check=date=>validate({...examples[0],events:[{title:'Submit',date,quote}]},quote).events.length
+    assert.equal(check('2027-01-15'),1,quote)
+    assert.equal(check('2027-01-16'),0,quote)
+  }
+})

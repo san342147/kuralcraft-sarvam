@@ -15,10 +15,6 @@ const paths={
 }
 const icon=k=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
-const petals=(n,path)=>Array.from({length:n},(_,i)=>'<g transform="rotate('+i*360/n+' 100 100)">'+path+'</g>').join('')
-$('art').innerHTML='<svg viewBox="0 0 200 200"><defs><linearGradient id="petal" x1="0" x2=".4" y2="1"><stop stop-color="#ffa642"/><stop offset=".32" stop-color="#ff6395"/><stop offset=".68" stop-color="#b042ea"/><stop offset="1" stop-color="#3724c6"/></linearGradient></defs><g class="spin">'+
-petals(12,'<path d="M100 99C38 45 101 32 100 7C144 50 134 68 100 99Z" fill="url(#petal)" fill-opacity=".68" stroke="white" stroke-width=".75"/><circle cx="100" cy="2" r="1.8" fill="#ff9a54"/>')+
-'</g><g class="spin reverse">'+petals(8,'<path d="M100 95C35 38 165 38 100 95C35 152 165 152 100 95" stroke="#fff" stroke-opacity=".82" stroke-width="1.6" fill="none"/>')+'</g><path fill="white" d="M100 63Q101 98 137 100Q101 102 100 137Q99 102 63 100Q99 98 100 63"/></svg>'
 let source='',live=false,busy=false,recorder,timer,current
 const recent=[]
 function modal(title,body){
@@ -45,13 +41,13 @@ async function post(path,body,headers={}){
   return data
 }
 function explain(){
-  modal(live?'Sarvam AI connected to this server':'Try Kurithen locally',live?
+  modal(live?'Sarvam AI connected to this server':'Try Suvadu locally',live?
     'A key is loaded. Uploads go to Document AI, recordings to Saaras and submitted text to Sarvam 105B. Use non-sensitive data. Examples run locally.':
     'Open an example below for an interactive offline preview. For your own tasks, start Connect.cmd with your Indus key. Stop this preview server first if it uses the same port.')
 }
 $('mode').onclick=explain
 $('about').onclick=()=>{
-  modal('How Kurithen uses Sarvam AI','The local live version uses these three products. The example cards use prepared data and spend no credits.')
+  modal('How Suvadu uses Sarvam AI','The local live version uses these three products. The example cards use prepared data and spend no credits.')
   for(const [label,note] of [
     ['Document AI','Reads the attached scan or PDF.'],
     ['Saaras','Transcribes your spoken instructions, including mixed-language speech.'],
@@ -226,7 +222,7 @@ function render(kit){
   count()
   $('save').hidden=!kit.events.length
   if(!kit.events.length)add('events','p','No date with a matching excerpt. Edit the request to add one.')
-  $('save').onclick=()=>download('kurithen.ics',calendar(kit.events.filter((_,i)=>kit.include[i])),'text/calendar;charset=utf-8')
+  $('save').onclick=()=>download('suvadu.ics',calendar(kit.events.filter((_,i)=>kit.include[i])),'text/calendar;charset=utf-8')
   $('export').onclick=()=>download('checklist.txt',kit.tasks.map((t,i)=>(kit.done[i]?'[x] ':'[ ] ')+t).join('\n'),'text/plain')
   for(const id of ['subject','draft']){
     $(id).value=kit[id]
@@ -247,9 +243,15 @@ let selected=examples[0]
 function selectExample(example){
   selected=example
   $('kind').textContent=example.name
-  $('notice').textContent=example.source
+  const notice=$('notice')
+  notice.replaceChildren()
+  for(const part of example.source.split(/(\d{1,2} [\p{L}\p{M}]+ \d{4})/gu)){
+    if(/^\d{1,2} [\p{L}\p{M}]+ \d{4}$/u.test(part))add('notice','mark',part)
+    else notice.append(part)
+  }
   Array.from($('samples').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(examples[i]===example)))
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('preview').animate([{transform:'translateY(-9px) rotate(-1.5deg)'},{transform:'none'}],{duration:390,easing:'ease-out'})
     $('notice').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:270})
   }
 }
@@ -282,23 +284,17 @@ if(!live){
   $('pickSlot').append($('picker'))
   $('run').onclick=()=>tryExample(selected)
   $('new').textContent='Start over'
-  document.querySelector('.sub').textContent='Choose a sample notice. Turn it into a checklist, reminders and a reply.'
+  document.querySelector('.sub').textContent='Pick a college notice, check the highlighted dates and get a plan in your language.'
   selectExample(selected)
 }
 $('mode').textContent=live?'Sarvam key loaded':'Sample mode'
 $('mode').className=live?'live':''
 if(live)say('Your submitted text is processed by Sarvam AI.')
 
-// The opening reuses the workspace rosette, with independent gradient IDs.
+// Fold the notice into three outputs before revealing the desk.
 function setupOpening(){
   const intro=$('intro')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
-  $('bloom').innerHTML=$('art').innerHTML.replaceAll('petal','openingPetal')
-  const silk=intro.querySelector('.silk')
-  const threads=Array.from({length:42},(_,i)=>
-    '<path d="M-60 '+(210+6*i)+' C240 '+(30+10*i)+' 390 '+(790-12*i)+' 740 '+(460+3*i)+' S1190 '+(100+11*i)+' 1510 '+(370-5*i)+'"/>'
-  ).join('')
-  silk.innerHTML='<svg viewBox="0 0 1440 800" preserveAspectRatio="none"><defs><linearGradient id="thread"><stop stop-color="#fa8738"/><stop offset=".28" stop-color="#ec4598"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".72" stop-color="#9a50ff"/><stop offset="1" stop-color="#3779ff"/></linearGradient></defs><g fill="none" stroke="url(#thread)" stroke-width="1.1">'+threads+'</g></svg>'
   let delay,exit
   function finish(){
     clearTimeout(delay)
@@ -307,7 +303,7 @@ function setupOpening(){
     intro.close()
     intro.classList.remove('leaving')
     if(!motion.matches||intro.classList.contains('requested')){
-      const items=$('home').hidden?document.querySelectorAll('#results article'):document.querySelectorAll('#art,h1,.sub,#composer,.sectionlabel,#samples button')
+      const items=$('home').hidden?document.querySelectorAll('#results article'):document.querySelectorAll('.overline,h1,.sub,.outputs,.stack,.sectionlabel,#samples button')
       items.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,delay:i*48,fill:'backwards',easing:'cubic-bezier(.18,.76,.3,1)'}))
     }
   }
@@ -326,8 +322,8 @@ function setupOpening(){
   motion.addEventListener('change',finish)
   let first=true
   try{
-    first=!sessionStorage.getItem('kurithen.introSeen')
-    sessionStorage.setItem('kurithen.introSeen','1')
+    first=!sessionStorage.getItem('suvadu.introSeen')
+    sessionStorage.setItem('suvadu.introSeen','1')
   }catch{}
   if(first&&!motion.matches)play()
 }
@@ -381,10 +377,10 @@ function setupLanguages(){
   })
   select.addEventListener('change',()=>{
     sync()
-    try{localStorage.setItem('kurithen.language',select.value)}catch{}
+    try{localStorage.setItem('suvadu.language',select.value)}catch{}
   })
   try{
-    const saved=localStorage.getItem('kurithen.language')
+    const saved=localStorage.getItem('suvadu.language')
     if(Array.from(select.options).some(o=>o.value===saved))select.value=saved
   }catch{}
   sync()
@@ -392,6 +388,20 @@ function setupLanguages(){
 
 // Prepared sample outputs are local and distinct from live Sarvam responses.
 const translations={
+  'Scholarship notice':{
+    English:['Thulir scholarship application',
+      ['Attach your latest mark sheet','Submit the application at the college office by 15 January'],
+      ['Submit the scholarship application'],
+      'Dear Scholarship Office,\n\nI plan to submit my Thulir application with my latest mark sheet by 15 January. Are any other documents required?\n\nThank you.'],
+    Tamil:['துளிர் உதவித்தொகை விண்ணப்பம்',
+      ['சமீபத்திய மதிப்பெண் பட்டியலை இணைக்கவும்','ஜனவரி 15க்குள் கல்லூரி அலுவலகத்தில் விண்ணப்பத்தைச் சமர்ப்பிக்கவும்'],
+      ['உதவித்தொகை விண்ணப்பத்தைச் சமர்ப்பிக்கவும்'],
+      examples.find(e=>e.name==='Scholarship notice').draft],
+    Hindi:['थुलिर छात्रवृत्ति आवेदन',
+      ['अपनी नवीनतम अंकतालिका संलग्न करें','15 जनवरी तक कॉलेज कार्यालय में आवेदन जमा करें'],
+      ['छात्रवृत्ति आवेदन जमा करें'],
+      'नमस्ते,\n\nमैं 15 जनवरी तक अपनी नवीनतम अंकतालिका के साथ थुलिर छात्रवृत्ति के लिए आवेदन करना चाहता हूँ। क्या किसी और दस्तावेज़ की आवश्यकता है?\n\nधन्यवाद।']
+  },
   'College circular':{
     Tamil:['ஆய்வகம் 3 · திட்ட மதிப்பாய்வு',
       ['இரண்டு பக்கச் சுருக்கம் எழுதவும்','டிசம்பர் 28க்குள் சுருக்கத்தைச் சமர்ப்பிக்கவும்','அச்சுப் பிரதியையும் கல்லூரி அடையாள அட்டையையும் எடுத்துச் செல்லவும்'],

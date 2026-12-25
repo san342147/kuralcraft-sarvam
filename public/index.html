@@ -1,27 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>குறித்தேன் · Kurithen by KuralCraft</title>
-<meta name="description" content="From a college notice to a checklist, calendar and reply. Try Kurithen in Tamil, English or Hindi.">
+<title>சுவடு · Suvadu by KuralCraft</title>
+<meta name="description" content="From a college notice to a checklist, calendar and reply. Try Suvadu in Tamil, English or Hindi.">
 <link rel="stylesheet" href="./style.css"></head>
 <body>
-<dialog id="intro" aria-label="Welcome to Kurithen">
-  <div class="silk" aria-hidden="true"></div>
+<dialog id="intro" aria-label="Welcome to Suvadu">
+
   <div class="opening">
-    <div id="bloom" aria-hidden="true"></div>
-    <strong lang="ta">குறித்தேன்</strong>
-    <div class="roman">Kurithen</div>
+    <div class="stamp" aria-hidden="true"><svg viewBox="0 0 64 64" width="49" aria-hidden="true"><path fill="#104c43" d="M6 18Q6 7 17 7H39L55 23V46Q55 57 44 57H17Q6 57 6 46Z"/><path fill="#f4b658" d="M39 7V17Q39 23 45 23H55Z"/><path d="M18 34L26 43 46 20" fill="none" stroke="#fff9e9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="slips" aria-hidden="true"><i>✓ Checklist</i><i>28 DEC</i><i>✉ Reply</i></div>
+    <strong>Suvadu</strong>
     <p>One notice. Every next step.</p>
   </div>
   <button id="skip" autofocus>Skip intro <span>→</span></button>
 </dialog>
-<header><a href="./" class="brand"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><defs><linearGradient id="ink" x2="1" y2="1"><stop stop-color="#ff9a53"/><stop offset=".48" stop-color="#f4599e"/><stop offset="1" stop-color="#6342ff"/></linearGradient></defs><path fill="url(#ink)" d="M20 1 Q22 17 39 20 Q22 23 20 39 Q17 23 1 20 Q17 17 20 1"/><circle cx="33" cy="6" r="4" fill="#fa8c59"/></svg><span><b lang="ta">குறித்தேன்</b><small>Kurithen</small></span></a>
+<header><a href="./" class="brand"><svg viewBox="0 0 64 64" width="49" aria-hidden="true"><path fill="#104c43" d="M6 18Q6 7 17 7H39L55 23V46Q55 57 44 57H17Q6 57 6 46Z"/><path fill="#f4b658" d="M39 7V17Q39 23 45 23H55Z"/><path d="M18 34L26 43 46 20" fill="none" stroke="#fff9e9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Suvadu</span><b lang="ta">சுவடு</b></a>
 <div class="right"><button id="history" data-icon="clock">Recent</button><button id="new" data-icon="plus">New task</button></div></header>
 <main>
 <section id="home">
-<div id="art" aria-hidden="true"></div>
-<h1>What can I <span>take care of?</span></h1>
+<div class="desk"><div class="lead"><div class="overline">KURALCRAFT &nbsp; / &nbsp; STUDENT DESK</div><h1>One notice.<br><em>Next steps.</em></h1>
 <p class="sub">Turn your notices and voice notes into a checklist, calendar dates and a reply.</p>
-<form id="composer">
+<div class="outputs"><span data-icon="list">Checklist</span><span data-icon="calendar">Calendar</span><span data-icon="mail">Reply</span></div></div><div class="stack"><form id="composer">
 <div id="attachment" hidden><span id="filename"></span><button type="button" id="remove" aria-label="Remove attachment">×</button></div>
 <textarea id="input" maxlength="3000" placeholder="Paste a notice or tell me what you need…" aria-label="Task instructions"></textarea>
 <div class="bar">
@@ -40,11 +38,11 @@
 </div></form>
 <div id="status" role="status"></div>
 <div id="preview" hidden>
-<div class="paper"><div class="eyebrow"><span id="kind"></span><span>Sample notice</span></div>
+<div class="paper"><div class="eyebrow"><span id="kind"></span><span>Read-only sample</span></div>
 <p id="notice"></p></div>
-<div id="actions"><span id="pickSlot"></span><button id="run">Create my action kit ↗</button></div>
+<div id="actions"><span id="pickSlot"></span><button id="run">Make my plan →</button></div>
 </div>
-<div class="sectionlabel">Try an example <small>Sample data · No API calls</small></div>
+</div></div><div class="sectionlabel">Try a sample <small>Prepared examples · No credits used</small></div>
 <div id="samples"></div>
 </section>
 <section id="results" hidden>
