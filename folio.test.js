@@ -1,0 +1,64 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {examples} from './public/examples.js'
+import {calendar,validate} from './public/plan.js'
+
+for(const sample of examples)test('verified excerpts for '+sample.name,()=>{
+  const plan=validate(sample,sample.source)
+  assert.deepEqual(plan.events,sample.events)
+  assert.equal(calendar(plan.events).match(/BEGIN:VEVENT/g).length,plan.events.length)
+})
+test('drop invalid dates and unsupported excerpts',()=>{
+  const kit=examples[0]
+  const event=kit.events[0]
+  assert.deepEqual(validate({...kit,events:[{...event,date:'2026-02-30'},{...event,quote:'invented'}]},kit.source).events,[])
+})
+test('calendar handles year rollover and folds Unicode lines safely',()=>{
+  const file=calendar([{title:'தமிழ்'.repeat(20),date:'2026-12-31',quote:'a,b'}])
+  assert.ok(file.includes('DTEND;VALUE=DATE:20270101'))
+  for(const line of file.split('\r\n'))assert.ok(Buffer.byteLength(line)<=75)
+})
+test('document, voice and planning routes work together with simulated Sarvam',async t=>{
+  process.env.SARVAM_API_KEY='fixture-only'
+  process.env.PORT='0'
+  const {server}=await import('./server.js')
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>server.close())
+  const sample=examples[0]
+  const realFetch=globalThis.fetch
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    assert.equal(opts.headers['api-subscription-key'],'fixture-only')
+    const {pathname,hostname}=new URL(url)
+    assert.equal(hostname,'api.sarvam.ai')
+    switch(pathname){
+      case '/doc-ai/v1/job/parse':
+        assert.equal(opts.body.get('file').type,'image/png')
+        return Response.json({job_id:'fixture'})
+      case '/doc-ai/v1/job/fixture/status':return Response.json({status:'completed'})
+      case '/doc-ai/v1/job/fixture/results':return Response.json({documents:[{pages:[{blocks:[{text:sample.source}]}]}]})
+      case '/speech-to-text':
+        assert.equal(opts.body.get('model'),'saaras:v4')
+        return Response.json({transcript:'Reply in English'})
+      case '/v2/chat/completions':
+        assert.ok(opts.body.includes('Reply in English'))
+        assert.ok(opts.body.includes('Lab 3'))
+        return Response.json({choices:[{message:{content:JSON.stringify(sample)}}]})
+      default:assert.fail(pathname)
+    }
+  })
+  const origin='http://127.0.0.1:'+server.address().port
+  const post=async(path,body,type)=>{
+    const r=await realFetch(origin+path,{method:'POST',body,headers:{origin,'content-type':type,'x-folio':'1'}})
+    assert.equal(r.status,200)
+    return r.json()
+  }
+  const source=(await post('/document','image','image/png')).text
+  const prompt=(await post('/speech','sound','audio/webm')).text
+  const kit=await post('/plan',JSON.stringify({prompt,source,language:'English'}),'application/json')
+  assert.deepEqual(kit.tasks,sample.tasks)
+  assert.deepEqual(kit.events,sample.events)
+  assert.equal((await realFetch(origin+'/.env')).status,403)
+  assert.equal((await realFetch(origin+'/plan',{method:'POST'})).status,403)
+})

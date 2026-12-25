@@ -1,0 +1,38 @@
+# Folio
+
+**KuralCraft · Sarvam Year-End Hackathon · Resolution 05 · Stop Procrastinating**
+
+Turn a notice and a spoken instruction into a checklist, an importable calendar file and an editable reply. Each proposed date appears beside a quotation from the input so you can check it before importing.
+
+## Try the local demo
+
+Use Node 24 and a current browser. No package installation required.
+
+1. Clone this repository and open a terminal in its root.
+2. Run `npm start` and open the exact local address printed in your terminal.
+3. Choose **College circular**. Check off one item, save the checklist, review both dates and download the calendar. Edit the email before copying it.
+4. Try **Recent** to revisit a task. Refreshing clears this tab's history.
+
+Examples are fixtures and never call a model. The server listens on loopback only. This Day 1 build is for local testing.
+
+## Live mode
+
+On Windows, double-click **Connect.cmd**. Enter your [Indus key](https://indus.sarvam.ai/key-management) in the hidden prompt. One short test consumes credits, then the app opens on port 4318. Keep the terminal open until finished. The prompt does not save the key.
+
+Alternatively, set the server environment variable shown in `.env.example` or copy that file to a local ignored `.env` and run `npm start`. Keep keys out of Git, screenshots, shared folders and browser code. Prefer the session prompt on synced drives.
+
+1. Select the response language. For a scan, the same language is used as an OCR hint.
+2. Attach one short, non-sensitive PDF, PNG or JPEG under 4 MB. [Document AI](https://docs.sarvam.ai/doc-ai/parse/response-format) processes the file after confirmation. Plain text files are read locally.
+3. Record up to 25 seconds. [Saaras v4](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) transcribes mixed-language speech. Review the transcript or type your own request.
+4. Submit with the arrow. [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) prepares the tasks, dates and draft from the supplied text. Missing or unmatched source quotes cause events to be dropped.
+
+Calendar events are all-day reminders. Exact times may appear in titles. Check dates against the source since matching a quote does not prove the interpretation is correct. Folio does not send email or modify your calendar automatically.
+
+## Verification
+
+- `npm test` runs offline tests including mocked provider responses.
+- `npm run check` checks Git setup.
+- `npm run smoke` uses a shell-provided SARVAM_API_KEY for a short paid chat test.
+- For a live test, use the fictional notice in [sample.txt](sample.txt) as a screenshot and ask aloud for deadlines and a reply. Expect two dates, a checklist and an editable draft. Verify the transcript and excerpts before export.
+
+Live document and speech calls require an account with credits. Keep the local server private. Public hosting will require authentication, spending controls and a deployment-specific origin policy.

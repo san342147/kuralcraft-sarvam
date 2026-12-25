@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio · KuralCraft</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><a href="/" class="brand"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><defs><linearGradient id="ink" x2="1" y2="1"><stop stop-color="#ff9a53"/><stop offset=".48" stop-color="#f4599e"/><stop offset="1" stop-color="#6342ff"/></linearGradient></defs><path fill="url(#ink)" d="M20 1 Q22 17 39 20 Q22 23 20 39 Q17 23 1 20 Q17 17 20 1"/><circle cx="33" cy="6" r="4" fill="#fa8c59"/></svg>Folio</a>
+<div class="right"><button id="history" data-icon="clock">Recent</button><button id="new" data-icon="plus">New task</button></div></header>
+<main>
+<section id="home">
+<div id="art" aria-hidden="true"></div>
+<h1>What can I <span>take care of?</span></h1>
+<p class="sub">Turn your notices and voice notes into a checklist, calendar dates and a reply.</p>
+<form id="composer">
+<div id="attachment" hidden><span id="filename"></span><button type="button" id="remove" aria-label="Remove attachment">×</button></div>
+<textarea id="input" maxlength="3000" placeholder="Paste a notice or tell me what you need…" aria-label="Task instructions"></textarea>
+<div class="bar">
+<input type="file" hidden id="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
+<button id="attach" type="button" data-icon="clip" title="PDF, PNG, JPEG or text · 4 MB maximum">Attach</button>
+<select id="language" aria-label="Response language"><option>English</option><option value="Tamil">தமிழ்</option><option value="Hindi">हिन्दी</option></select>
+<button id="mic" type="button" data-icon="mic" aria-label="Record a voice note" title="Record up to 25 seconds"></button>
+<button id="go" data-icon="arrow" aria-label="Create action kit" title="Create action kit"></button>
+</div></form>
+<div id="status" role="status"></div>
+<div class="sectionlabel">Try an example <small>Local previews</small></div>
+<div id="samples"></div>
+</section>
+<section id="results" hidden>
+<button id="back">← &nbsp; Edit request</button><div id="badge"></div>
+<h2 id="title"></h2>
+<div class="grid"><div>
+<article><h3 data-icon="list">Checklist</h3><progress id="meter" value="0" max="1"></progress><div id="tasks"></div><button id="export">Save checklist</button></article>
+<article><h3 data-icon="calendar">Calendar</h3><div id="events"></div><button id="save">Download .ics</button></article></div>
+<div><article><h3 data-icon="mail">Email draft</h3><input id="subject" aria-label="Subject"><textarea id="draft" aria-label="Draft body"></textarea><button id="copy">Copy draft</button></article>
+<details><summary>Review original input</summary><p id="original"></p></details></div></div>
+<p class="note">Review dates before importing. Calendar entries are all-day reminders. No email has been sent.</p></section>
+</main>
+<footer><button id="mode">Checking connection…</button><span>Powered by <b>Sarvam AI</b></span></footer>
+<dialog id="panel"><button id="close" aria-label="Close">×</button><h3 id="heading"></h3><div id="content"></div></dialog>
+<script type="module" src="/app.js"></script>
+</body></html>
