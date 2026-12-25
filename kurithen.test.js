@@ -38,6 +38,14 @@ test('document, voice and planning routes work together with simulated Sarvam',a
         return Response.json({job_id:'fixture'})
       case '/doc-ai/v1/job/fixture/status':return Response.json({status:'completed'})
       case '/doc-ai/v1/job/fixture/results':return Response.json({documents:[{pages:[{blocks:[{text:sample.source}]}]}]})
+      case '/translate':
+        assert.equal(JSON.parse(opts.body).target_language_code,'ta-IN')
+        assert.equal(JSON.parse(opts.body).model,'mayura:v1')
+        return Response.json({translated_text:'வணக்கம்'})
+      case '/text-to-speech':
+        assert.equal(JSON.parse(opts.body).model,'bulbul:v3')
+        assert.equal(opts.headers['content-type'],'application/json')
+        return Response.json({audios:['UklGRg==']})
       case '/speech-to-text':
         assert.equal(opts.body.get('model'),'saaras:v4')
         return Response.json({transcript:'Reply in English'})
@@ -57,6 +65,9 @@ test('document, voice and planning routes work together with simulated Sarvam',a
   const source=(await post('/document','image','image/png')).text
   const prompt=(await post('/speech','sound','audio/webm')).text
   const kit=await post('/plan',JSON.stringify({prompt,source,language:'English'}),'application/json')
+  const tool=(path,text)=>post(path,JSON.stringify({text,language:'Tamil'}),'application/json')
+  assert.equal((await tool('/translate','Hello')).text,'வணக்கம்')
+  assert.equal((await tool('/listen','வணக்கம்')).audio,'UklGRg==')
   assert.deepEqual(kit.tasks,sample.tasks)
   assert.deepEqual(kit.events,sample.events)
   assert.equal((await realFetch(origin+'/.env')).status,403)

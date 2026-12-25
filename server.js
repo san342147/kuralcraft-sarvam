@@ -12,7 +12,7 @@ const key=process.env.SARVAM_API_KEY
 let hits=[]
 async function call(path,body){
   const r=await fetch('https://api.sarvam.ai/'+path,{method:body?'POST':'GET',body,
-    headers:{'api-subscription-key':key},redirect:'error',signal:AbortSignal.timeout(45000)})
+    headers:{'api-subscription-key':key,...(typeof body==='string'?{'content-type':'application/json'}:{})},redirect:'error',signal:AbortSignal.timeout(45000)})
   if(!r.ok) throw Error('Sarvam returned '+r.status+'. Check your key, credits and input format.')
   return r.json()
 }
@@ -51,14 +51,14 @@ async function plan(body){
   catch{throw Error('Could not verify the plan. Try a shorter, clearer request.')}
 }
 export const server=createServer(async(req,res)=>{
-  res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; media-src 'self' blob: data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
   try{
     const expected='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==expected)return send(403,{error:'Open the local address printed in the terminal.'})
-    if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key})
+    if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen']})
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
       const file=files[req.url]
       const content=await readFile(new URL('public/'+file,import.meta.url))
@@ -78,11 +78,27 @@ export const server=createServer(async(req,res)=>{
     }
     const body=Buffer.concat(parts)
     const type=req.headers['content-type']?.split(';')[0]
+    if(req.url==='/translate'||req.url==='/listen'){
+      const {text,language}=JSON.parse(body.toString())
+      const target=new Map([['Tamil','ta-IN'],['English','en-IN'],['Hindi','hi-IN']]).get(language)
+      const speech=req.url==='/listen'
+      const limit=speech?1500:1000
+      if(!target||typeof text!=='string'||!text.trim()||text.length>limit)
+        throw Error('Use 1 to '+limit+' characters and select a language.')
+      if(speech){
+        const data=await call('text-to-speech',JSON.stringify({text,target_language_code:target,model:'bulbul:v3',speaker:'shubh',output_audio_codec:'wav'}))
+        if(!data.audios?.[0])throw Error('No audio returned. Try a shorter passage.')
+        return send(200,{audio:data.audios[0]})
+      }
+      const result=await call('translate',JSON.stringify({input:text,source_language_code:'auto',target_language_code:target,model:'mayura:v1'}))
+      if(!result.translated_text?.trim())throw Error('No translation returned. Check your input and target language.')
+      return send(200,{text:result.translated_text})
+    }
     if(req.url==='/plan')return send(200,await plan(body))
     if(req.url==='/document')return send(200,await parse(body,type,req.headers['x-language']||'indic'))
     if(req.url==='/speech'){
       const form=new FormData()
-      form.append('file',new Blob([body],{type}),'voice.'+(type==='audio/mp4'?'mp4':'webm'))
+      form.append('file',new Blob([body],{type}),'voice.'+(type==='audio/mp4'?'mp4':type==='audio/wav'?'wav':'webm'))
       form.append('model','saaras:v4')
       form.append('mode','codemix')
       const {transcript}=await call('speech-to-text',form)

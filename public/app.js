@@ -3,6 +3,8 @@ import {calendar} from './plan.js'
 import {examples} from './examples.js'
 const $=id=>document.getElementById(id)
 const paths={
+ lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
+ speaker:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6M19 5q6 7 0 14',
  clock:'M3 12a9 9 0 1 0 2-5.7L3 9m0-5v5h5m4-2v5l3 2',
  plus:'M12 4v16M4 12h16',clip:'M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 1 1-3-3L16 5',
  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2M12 19v3',
@@ -32,49 +34,93 @@ function lock(value){
   busy=value
   document.body.classList.toggle('working',value)
   $('replay').disabled=value
-  document.querySelectorAll('#composer button,#composer select,#samples button,#new,#history').forEach(b=>b.disabled=value)
+  document.querySelectorAll('#composer button,#composer select,#samples button,#new,#history,#services button,#readDraft').forEach(b=>b.disabled=value)
   $('input').readOnly=value
 }
 async function post(path,body,headers={}){
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Reopen Connect.cmd and keep its window open on port 4318.')})
   const data=await res.json()
-  if(!res.ok)throw Error(({document:'Document AI',speech:'Saaras',plan:'Sarvam 105B'}[path])+': '+data.error)
+  if(!res.ok)throw Error(({document:'Document AI',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
+let extended=false
+const localHost=['127.0.0.1','localhost'].includes(location.hostname)
 function explain(){
-  modal(live?'Sarvam AI connected to this server':'Try Suvadu locally',live?
-    'A key is loaded. Uploads go to Document AI, recordings to Saaras and submitted text to Sarvam 105B. Use non-sensitive data. Examples run locally.':
-    'This preview runs in your browser. For live AI, open Connect.cmd on your computer, keep the window open and use http://127.0.0.1:4318. A passed chat check only tests Sarvam 105B.')
-}
-$('mode').onclick=explain
-$('about').onclick=()=>{
-  modal('How Suvadu uses Sarvam AI','The local live version uses these three products. The example cards use prepared data and spend no credits.')
-  for(const [label,note] of [
-    ['Document AI','Reads the attached scan or PDF.'],
-    ['Saaras','Transcribes your spoken instructions, including mixed-language speech.'],
-    ['Sarvam 105B','Turns the text into a checklist, proposed dates and a reply.']
+  modal(live?'Sarvam tools':'Connect Sarvam AI',live?
+    'Live AI uses your Sarvam credits. Try a sample for free.':
+    'Private mode works in this browser. Paste short instructions with dates or upload a text file. For live AI, run Connect.cmd on your computer, then use the tab on port 4318.')
+  if(!live){
+    const link=add('content','a',localHost?'Open live server ↗':'Get the local app ↗')
+    link.href='http://127.0.0.1:4318/'
+    link.textContent='Open connected app on this computer ↗'
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    if(!localHost)add('content','a','Download and setup instructions ↗').href='https://github.com/san342147/kuralcraft-sarvam#live-mode'
+  }
+  for(const [name,info] of [
+    ['Document AI','Upload a PDF or photo to extract and review the text.'],
+    ['Saaras v4','Record a voice note to add a transcript.'],
+    ['Sarvam 105B','Create a checklist, calendar reminders and a draft reply.'],
+    ['Mayura','Translate into your selected language.'],
+    ['Bulbul','Listen to the text or the reply draft.']
   ]){
-    add('content','h4',label)
-    add('content','p',note)
+    add('content','h4',name)
+    add('content','p',info)
   }
 }
+$('mode').onclick=$('about').onclick=explain
+$('panel').onclose=()=>$('content').querySelector('audio')?.pause()
+const speakOrTranslate=async(path,passage)=>{
+  if(!live)return explain()
+  if(!extended)return modal('Restart Connect.cmd','This server predates translation and speech playback. Close it and reopen Connect.cmd.')
+  const text=passage.trim()
+  const listening=path==='listen',limit=listening?1500:1000
+  const language=$('language').value
+  if(!text||text.length>limit)return modal('Check your text','Enter 1 to '+limit+' characters. You can select a shorter passage in the notice box.')
+  lock(true)
+  modal(listening?'Bulbul · '+language:'Mayura · '+language,listening?'Preparing audio…':'Translating…')
+  const pending=add('content','span','')
+  try{
+    const result=await post(path,JSON.stringify({text,language}))
+    if(!pending.isConnected||!$('panel').open)return
+    $('content').replaceChildren()
+    if(listening){
+      const audio=add('content','audio','')
+      audio.controls=true
+      audio.src='data:audio/wav;base64,'+result.audio
+      add('content','p',text)
+      audio.play().catch(()=>{})
+    }else{
+      add('content','p',result.text)
+      add('content','button','Copy translation').onclick=async e=>{
+        try{await navigator.clipboard.writeText(result.text);e.target.textContent='Copied ✓'}catch{e.target.textContent='Select the text above to copy'}
+      }
+      add('content','button','Listen').onclick=()=>speakOrTranslate('listen',result.text)
+    }
+  }catch(e){if(pending.isConnected)$('content').textContent=e.message}
+  finally{lock(false)}
+}
+for(const path of ['translate','listen'])$(path).onclick=()=>{
+  const box=$('input')
+  speakOrTranslate(path,box.value.slice(box.selectionStart,box.selectionEnd)||box.value||source)
+}
+$('readDraft').onclick=()=>speakOrTranslate('listen',$('draft').value)
+$('filename').onclick=()=>modal('Extracted notice',source)
+$('clear').onclick=()=>{$('input').value='';$('remove').click();$('input').focus()}
 function reset(){
   $('results').hidden=true
   $('home').hidden=false
   $('input').value=''
   $('remove').click()
   say()
-  if(live)$('input').focus()
-  else selectExample(examples[0])
+  $('input').focus()
 }
 $('new').onclick=reset
+$('sampleEdit').onclick=()=>$('back').click()
 $('back').onclick=()=>{
   $('results').hidden=true
   $('home').hidden=false
-  if(!live){
-    selectExample(examples.find(e=>e.name===current.name) || examples[0])
-    return
-  }
+  if(current.example||current.local){$('clear').click();$('input').value=current.source;$('input').focus();say(live?'Choose Create plan to run Sarvam 105B on this example.':'Edit the text and choose Create plan.');return}
   source=current.source
   $('attachment').hidden=!source
   $('filename').textContent=current.name
@@ -86,7 +132,7 @@ $('attach').onclick=()=>$('file').click()
 $('file').onchange=async()=>{
   const f=$('file').files[0]
   if(!f)return
-  $('remove').click()
+  $('file').value=''
   if(f.size>4000000)return say('Choose a file smaller than 4 MB.',true)
   const plain=f.name.toLowerCase().endsWith('.txt')
   if(!live&&!plain)return explain()
@@ -96,10 +142,11 @@ $('file').onchange=async()=>{
   try{
     const text=plain?await f.text():(await post('document',f,{'X-Language':{English:'en-IN',Tamil:'ta-IN',Hindi:'hi-IN'}[$('language').value]})).text
     if(!text.trim()||text.length>16000)throw Error('Use 1 to 16,000 characters.')
+    if(!live){if(text.length>2000)throw Error('Private mode accepts up to 2,000 characters.');$('input').value=text;say('Text loaded. Private mode supports up to 2,000 characters.');return}
     source=text
     $('attachment').hidden=false
     $('filename').textContent=f.name
-    say('Notice attached. Add instructions or press the arrow.')
+    say('Notice attached. Click the filename to check the extracted text.')
   }catch(e){say(e.message,true)}finally{lock(false)}
 }
 $('mic').onclick=async()=>{
@@ -118,7 +165,7 @@ $('mic').onclick=async()=>{
       clearTimeout(timer)
       stream.getTracks().forEach(t=>t.stop())
       $('mic').classList.remove('active')
-      $('mic').innerHTML=icon('mic')
+      $('mic').innerHTML=icon('mic')+'Record voice'
       $('mic').disabled=true
       $('mic').setAttribute('aria-label','Record a voice note')
       say('Transcribing with Saaras…')
@@ -127,7 +174,7 @@ $('mic').onclick=async()=>{
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
-        say('Check the transcript, then press the arrow.')
+        say('Check your transcript, then choose Create plan.')
       }catch(e){say(e.message,true)}finally{lock(false)}
     }
     recorder.start()
@@ -144,11 +191,15 @@ $('composer').onsubmit=async e=>{
   if(busy)return
   const prompt=$('input').value.trim()
   if(!prompt&&!source)return say('Type a task, attach a notice or try an example.',true)
-  if(!live)return explain()
+  if(!live){
+    try{openKit(localPlan(prompt,$('language').value))}catch(e){say(e.message,true)}
+    return
+  }
   lock(true)
   say('Sarvam 105B is preparing your action kit…')
   try{
     const data=await post('plan',JSON.stringify({prompt,source,language:$('language').value}))
+    say()
     openKit({...data,prompt,source,name:$('filename').textContent})
   }catch(e){say(e.message,true)}finally{lock(false)}
 }
@@ -175,9 +226,12 @@ function openKit(kit){
 }
 function render(kit){
   current=kit
+  $('readDraft').hidden=!live
+  $('sampleEdit').hidden=!kit.example
+  $('sampleEdit').textContent=live?'Use this notice with Sarvam →':'Edit example →'
   $('home').hidden=true
   $('results').hidden=false
-  $('back').textContent=live?'← Edit request':'← Choose another sample'
+  $('back').textContent='← Back to notice'
   $('badge').textContent=kit.local?'Private mode · Original sentences and template reply · No AI':kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
   $('title').textContent=kit.title
   $('original').textContent=[kit.source,kit.prompt].filter(Boolean).join('\n\n')
@@ -240,22 +294,6 @@ $('history').onclick=()=>{
   modal('Recent tasks',recent.length?'This tab only. Refreshing clears your history.':'Your last eight tasks will appear here until you refresh.')
   recent.forEach(kit=>add('content','button',kit.title).onclick=()=>{$('panel').close();render(kit)})
 }
-let selected=examples[0]
-function selectExample(example){
-  selected=example
-  $('kind').textContent=example.name
-  const notice=$('notice')
-  notice.replaceChildren()
-  for(const part of example.source.split(/(\d{1,2} [\p{L}\p{M}]+ \d{4})/gu)){
-    if(/^\d{1,2} [\p{L}\p{M}]+ \d{4}$/u.test(part))add('notice','mark',part)
-    else notice.append(part)
-  }
-  Array.from($('samples').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(examples[i]===example)))
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    $('preview').animate([{transform:'translateY(-9px) rotate(-1.5deg)'},{transform:'none'}],{duration:390,easing:'ease-out'})
-    $('notice').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:270})
-  }
-}
 function tryExample(example){
   const locale=$('language').value
   const alt=translations[example.name]?.[locale]
@@ -272,63 +310,38 @@ for(const example of examples){
   for(const [tag,field] of [['strong','name'],['small','hint']]){
     const el=document.createElement(tag);el.textContent=example[field];card.append(el)
   }
-  card.onclick=()=>live?tryExample(example):selectExample(example)
+  card.onclick=()=>tryExample(example)
 }
 setupLanguages()
-setupOpening()
-if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
-  try{live=(await (await fetch('/status')).json()).configured===true}catch{say('Server unreachable. Local examples still work.',true)}
+$('replay').onclick=()=>{
+  const hero=document.querySelector('.hero')
+  hero.classList.add('rewind')
+  requestAnimationFrame(()=>requestAnimationFrame(()=>hero.classList.remove('rewind')))
+  window.scrollTo(0,0)
 }
-if(!live){
-  $('composer').hidden=true
-  $('preview').hidden=false
-  $('pickSlot').append($('picker'))
-  $('run').onclick=()=>tryExample(selected)
-  $('new').textContent='Start over'
-  document.querySelector('.sub').textContent='Pick a college notice, check the highlighted dates and get a plan in your language.'
-  selectExample(selected)
+for(const b of document.querySelectorAll('[data-for]'))b.onclick=()=>{
+  if(!live)return explain()
+  if(b.dataset.for==='go'){$('input').focus();say('Add a notice and choose Create plan to run Sarvam 105B.');return}
+  $(b.dataset.for).click()
 }
-$('mode').textContent=live?'Sarvam key loaded':'Local tools · AI off'
-$('mode').className=live?'live':''
-if(live)say('Your submitted text is processed by Sarvam AI.')
-
-// Fold the notice into three outputs before revealing the desk.
-function setupOpening(){
-  const intro=$('intro')
-  const motion=matchMedia('(prefers-reduced-motion: reduce)')
-  let delay,exit
-  function finish(){
-    clearTimeout(delay)
-    clearTimeout(exit)
-    if(!intro.open)return
-    intro.close()
-    intro.classList.remove('leaving')
-    if(!motion.matches||intro.classList.contains('requested')){
-      const items=$('home').hidden?document.querySelectorAll('#results article'):document.querySelectorAll('.overline,h1,.sub,.outputs,.stack,.sectionlabel,#samples button')
-      items.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,delay:i*48,fill:'backwards',easing:'cubic-bezier(.18,.76,.3,1)'}))
-    }
-  }
-  function play(requested=false){
-    if(intro.open)return
-    intro.classList.toggle('requested',requested)
-    intro.showModal()
-    delay=setTimeout(()=>{
-      intro.classList.add('leaving')
-      exit=setTimeout(finish,450)
-    },3200)
-  }
-  $('skip').onclick=finish
-  intro.oncancel=e=>{e.preventDefault();finish()}
-  $('replay').onclick=()=>play(true)
-  motion.addEventListener('change',finish)
-  let first=true
+if(localHost){
   try{
-    first=!sessionStorage.getItem('suvadu.introSeen')
-    sessionStorage.setItem('suvadu.introSeen','1')
-  }catch{}
-  if(first&&!motion.matches)play()
+    const state=await (await fetch('/status')).json()
+    live=state.configured===true
+    extended=state.tools?.includes('listen')
+  }catch{say('Local server unavailable. Using private mode.',true)}
 }
-
+$('mode').textContent=live?'Sarvam connected':'Private mode'
+$('mode').classList.toggle('live',live)
+if(!live){
+  $('mic').title=$('translate').title=$('listen').title='Requires the connected local app'
+  $('file').accept='.txt'
+  $('attach').innerHTML=icon('clip')+'Upload .txt'
+  $('input').placeholder='Paste a notice, one task per line. Try “Submit project by 28 December 2026.”'
+  $('status').textContent='Private mode · Text planning works here. Connect Sarvam for voice, scans, translation and audio.'
+}else{
+  say('Sarvam 105B · Upload PDF, JPG, PNG or TXT up to 4 MB. Review before sharing.')
+}
 function setupLanguages(){
   const select=$('language'),trigger=$('choose'),menu=$('languages')
   const names=[['en','A'],['ta','அ'],['hi','अ']]
@@ -433,25 +446,4 @@ const translations={
       ['एग्मोर स्टेशन · सुबह 6 बजे IST'],
       'नमस्ते दोस्तों,\n\n9 जनवरी को सुबह 6 बजे एग्मोर स्टेशन के किस प्लेटफ़ॉर्म पर मिलें? मैं टिकट और पहचान पत्र साथ लाऊँगा।']
   }
-}
-
-$('custom').onclick=()=>{
-  modal('Private notice planner','Paste one action per line. Dates like 15 January 2027 or 2027-01-15 become reminders. Original wording stays on this device. The reply is a template in your selected language.')
-  const input=add('content','textarea','')
-  input.setAttribute('aria-label','Notice text')
-  input.placeholder='Submit my abstract by 28 December 2026.'
-  input.maxLength=2000
-  input.rows=5
-  const error=add('content','p','')
-  error.role='alert'
-  const create=add('content','button','Build checklist →')
-  create.type='button'
-  create.onclick=()=>{
-    try{
-      const kit=localPlan(input.value.trim(),$('language').value)
-      $('panel').close()
-      openKit(kit)
-    }catch(e){error.textContent=e.message}
-  }
-  input.focus()
 }
