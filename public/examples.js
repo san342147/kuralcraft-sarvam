@@ -24,4 +24,13 @@ export const examples=[
     events:[{title:'Egmore station · 6 AM IST',date:'2027-01-09',quote:'Chennai to Madurai on 9 January 2027.'}],
     subject:'Egmore meeting point',
     draft:'Hi everyone,\n\nWhich platform should we meet on at Egmore at 6 AM on 9 January? I’ll bring my ID and tickets.\n\nSee you there!'
+  },
+  {
+    icon:'book',name:'Scholarship notice',hint:'Apply for a scholarship',
+    source:'Thulir Scholarship • Attach your latest mark sheet to the application. உதவித்தொகை விண்ணப்பத்தை 15 ஜனவரி 2027 அன்று அல்லது அதற்கு முன் கல்லூரி அலுவலகத்தில் சமர்ப்பிக்கவும்.',
+    title:'Thulir scholarship application',
+    tasks:['Attach your latest mark sheet','Submit the application at the college office by 15 January'],
+    events:[{title:'உதவித்தொகை விண்ணப்பத்தைச் சமர்ப்பிக்கவும்',date:'2027-01-15',quote:'உதவித்தொகை விண்ணப்பத்தை 15 ஜனவரி 2027 அன்று அல்லது அதற்கு முன் கல்லூரி அலுவலகத்தில் சமர்ப்பிக்கவும்.'}],
+    subject:'துளிர் உதவித்தொகை விண்ணப்பம்',
+    draft:'வணக்கம்,\n\nதுளிர் உதவித்தொகைக்கு விண்ணப்பிக்க விரும்புகிறேன். எனது சமீபத்திய மதிப்பெண் பட்டியலை இணைத்து ஜனவரி 15 ஆம் தேதிக்குள் கல்லூரி அலுவலகத்தில் விண்ணப்பத்தைச் சமர்ப்பிப்பேன்.\n\nவேறு ஆவணங்கள் தேவையா என்பதைத் தெரிவிக்க முடியுமா?\n\nநன்றி.'
   }]
