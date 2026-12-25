@@ -33,6 +33,8 @@ function say(message='',bad=false){
 }
 function lock(value){
   busy=value
+  document.body.classList.toggle('working',value)
+  replay.disabled=value
   document.querySelectorAll('#composer button,#composer select,#samples button,#new,#history').forEach(b=>b.disabled=value)
   $('input').readOnly=value
 }
@@ -208,7 +210,110 @@ for(const example of examples){
   }
   card.onclick=()=>openKit({...example,example:true,prompt:''})
 }
+setupLanguages()
+setupOpening()
 try{live=(await (await fetch('/status')).json()).configured}catch{say('Server unreachable. Local examples still work.',true)}
 $('mode').textContent=live?'Sarvam key loaded':'Sample mode'
 $('mode').className=live?'live':''
 if(live)say('Your submitted text is processed by Sarvam AI.')
+
+// The opening reuses the workspace rosette, with independent gradient IDs.
+function setupOpening(){
+  const intro=$('intro')
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  $('bloom').innerHTML=$('art').innerHTML.replaceAll('petal','openingPetal')
+  const silk=intro.querySelector('.silk')
+  const threads=Array.from({length:42},(_,i)=>
+    '<path d="M-60 '+(210+6*i)+' C240 '+(30+10*i)+' 390 '+(790-12*i)+' 740 '+(460+3*i)+' S1190 '+(100+11*i)+' 1510 '+(370-5*i)+'"/>'
+  ).join('')
+  silk.innerHTML='<svg viewBox="0 0 1440 800" preserveAspectRatio="none"><defs><linearGradient id="thread"><stop stop-color="#fa8738"/><stop offset=".28" stop-color="#ec4598"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".72" stop-color="#9a50ff"/><stop offset="1" stop-color="#3779ff"/></linearGradient></defs><g fill="none" stroke="url(#thread)" stroke-width="1.1">'+threads+'</g></svg>'
+  let delay,exit
+  function finish(){
+    clearTimeout(delay)
+    clearTimeout(exit)
+    if(!intro.open)return
+    intro.close()
+    intro.classList.remove('leaving')
+    if(!motion.matches||intro.classList.contains('requested')){
+      const items=$('home').hidden?document.querySelectorAll('#results article'):document.querySelectorAll('#art,h1,.sub,#composer,.sectionlabel,#samples button')
+      items.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,delay:i*48,fill:'backwards',easing:'cubic-bezier(.18,.76,.3,1)'}))
+    }
+  }
+  function play(requested=false){
+    if(intro.open)return
+    intro.classList.toggle('requested',requested)
+    intro.showModal()
+    delay=setTimeout(()=>{
+      intro.classList.add('leaving')
+      exit=setTimeout(finish,450)
+    },3200)
+  }
+  $('skip').onclick=finish
+  intro.oncancel=e=>{e.preventDefault();finish()}
+  $('replay').onclick=()=>play(true)
+  motion.addEventListener('change',finish)
+  let first=true
+  try{
+    first=!sessionStorage.getItem('folio.introSeen')
+    sessionStorage.setItem('folio.introSeen','1')
+  }catch{}
+  if(first&&!motion.matches)play()
+}
+
+function setupLanguages(){
+  const select=$('language'),trigger=$('choose'),menu=$('languages')
+  const names=[['en','A'],['ta','அ'],['hi','अ']]
+  const choices=Array.from(select.options,(option,i)=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.role='menuitemradio'
+    button.tabIndex=-1
+    const [lang,letter]=names[i]
+    button.innerHTML='<b lang="'+lang+'">'+letter+'</b><span lang="'+lang+'">'+option.text+'</span>'+(i?'<small>'+option.value+'</small>':'')
+    menu.append(button)
+    button.onclick=()=>{
+      select.selectedIndex=i
+      select.dispatchEvent(new Event('change',{bubbles:true}))
+      close(true)
+    }
+    return button
+  })
+  function sync(){
+    const option=select.selectedOptions[0]
+    trigger.querySelector('span').textContent=option.text
+    trigger.setAttribute('aria-label','Response language: '+option.value)
+    choices.forEach((b,i)=>b.setAttribute('aria-checked',String(i===select.selectedIndex)))
+  }
+  function close(restore=false){
+    menu.hidden=true
+    trigger.setAttribute('aria-expanded','false')
+    if(restore)trigger.focus()
+  }
+  function open(){
+    menu.hidden=false
+    trigger.setAttribute('aria-expanded','true')
+    choices[select.selectedIndex].focus({preventScroll:true})
+  }
+  trigger.onclick=()=>menu.hidden?open():close(true)
+  trigger.onkeydown=e=>{
+    if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();open()}
+  }
+  menu.onkeydown=e=>{
+    const i=choices.indexOf(document.activeElement)
+    if(e.key==='Escape'){e.preventDefault();close(true);return}
+    const index={ArrowDown:(i+1)%choices.length,ArrowUp:(i+choices.length-1)%choices.length,Home:0,End:choices.length-1}[e.key]
+    if(index!==undefined){e.preventDefault();choices[index].focus()}
+  }
+  for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+    if(!menu.hidden&&!$('picker').contains(e.target))close()
+  })
+  select.addEventListener('change',()=>{
+    sync()
+    try{localStorage.setItem('folio.language',select.value)}catch{}
+  })
+  try{
+    const saved=localStorage.getItem('folio.language')
+    if(Array.from(select.options).some(o=>o.value===saved))select.value=saved
+  }catch{}
+  sync()
+}
