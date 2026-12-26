@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suvadu · Notice planner</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English, Tamil or Hindi."><link rel="stylesheet" href="./style.css?v=b7ec90f"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6041df"><link rel="apple-touch-icon" href="./icon-192.png"></head>
+<title>Suvadu · Notice planner</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English or ten Indian languages."><link rel="stylesheet" href="./style.css?v=8941f07"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6041df"><link rel="apple-touch-icon" href="./icon-192.png"></head>
 <body>
 <header><nav><a href="./" class="brand"><svg viewBox="0 0 44 44" width="40" aria-hidden="true"><rect width="44" height="44" fill="#6143e8" rx="13"/><path d="M6 21L37 8 29 36 20 27 15 32 15 25Z" fill="white"/><path d="M15 25L37 8 20 27 15 32Z" fill="#afa3ff"/></svg>Suvadu</a>
 <div class="right"><button id="deadlines" data-icon="calendar">My deadlines</button><button id="history" data-icon="clock">Recent</button><button id="about">Sarvam tools</button><button id="mode">Connecting…</button></div></nav></header>
@@ -38,6 +38,12 @@
 </g></g>
 <g class="tick"><g transform="translate(133 158)" filter="url(#shade)"><circle r="37" cy="4" fill="#068679"/><circle r="37" fill="url(#mint)"/><path d="M-16 1L-5 12 17 -11" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g>
 <g class="fly"><g transform="translate(358 23) rotate(6 50 46)" filter="url(#shade)"><path d="M0 47L108 0 79 92 49 66 29 87 28 59Z" fill="url(#fold)"/><path d="M0 47L108 0 28 59Z" fill="#9885ff"/><path d="M28 59L108 0 40 64 29 87Z" fill="#c9bfff"/><path d="M29 87L40 64 51 69Z" fill="#3525a8"/></g></g></svg></div>
+<dialog id="scan" aria-labelledby="scanTitle"><form method="dialog">
+<h2 id="scanTitle">Read this notice</h2>
+<p>Send a non-sensitive document to Sarvam Document AI. Choose the language printed on the page.</p>
+<label>Document language <select id="scanLang"><option value="en-IN">English</option><option value="indic">Indian languages</option></select></label>
+<div class="line"><button value="cancel">Cancel</button><button value="read">Send to Sarvam →</button></div>
+</form></dialog>
 <div class="workspace">
 <div class="stack surface"><form id="composer">
 <div class="line"><h2>Your notice</h2><div id="picker">
@@ -85,4 +91,4 @@
 
 <footer><a id="watch" href="https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4" target="_blank" rel="noopener">▶ Watch demo · 24s</a><button id="new" data-icon="plus">New notice</button><button id="replay">Replay motion</button><a href="https://github.com/san342147/kuralcraft-sarvam" rel="noopener noreferrer" target="_blank">GitHub ↗</a></footer>
 <dialog id="panel" aria-labelledby="heading"><button id="close" aria-label="Close">×</button><h3 id="heading"></h3><div id="content"></div></dialog>
-<script type="module" src="./app.js?v=b7ec90f"></script></body></html>
+<script type="module" src="./app.js?v=8941f07"></script></body></html>

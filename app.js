@@ -1,7 +1,7 @@
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=b7ec90f'
-import {localPlan,regional} from './plan.js?v=b7ec90f'
-import {calendar} from './plan.js?v=b7ec90f'
-import {examples} from './examples.js?v=b7ec90f'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=8941f07'
+import {localPlan,regional} from './plan.js?v=8941f07'
+import {calendar} from './plan.js?v=8941f07'
+import {examples} from './examples.js?v=8941f07'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
@@ -39,12 +39,14 @@ function lock(value){
   $('input').readOnly=value
 }
 async function post(path,body,headers={}){
+  if(!regionalLive&&regional[$('language').value]&&['plan','translate','listen'].includes(path))
+    throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Reopen Connect.cmd and keep its window open on port 4318.')})
   const data=await res.json()
   if(!res.ok)throw Error(({document:'Document AI',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
-let extended=false
+let extended=false,regionalLive=false
 const localHost=['127.0.0.1','localhost'].includes(location.hostname)
 function explain(){
   modal(live?'Sarvam tools':'Connect Sarvam AI',live?
@@ -139,11 +141,18 @@ $('file').onchange=async()=>{
   if(f.size>4000000)return say('Choose a file smaller than 4 MB.',true)
   const plain=f.name.toLowerCase().endsWith('.txt')
   if(!live&&!plain)return explain()
-  if(!plain&&!confirm('Send this document to Sarvam Document AI for reading? Use a short, non-sensitive notice.'))return
+  if(!plain){
+    const scan=$('scan')
+    scan.returnValue=''
+    const closed=new Promise(resolve=>scan.addEventListener('close',resolve,{once:true}))
+    scan.showModal()
+    await closed
+    if(scan.returnValue!=='read')return
+  }
   lock(true)
   say('Reading your notice…')
   try{
-    const text=plain?await f.text():(await post('document',f,{'X-Language':{English:'en-IN',Tamil:'ta-IN',Hindi:'hi-IN'}[$('language').value]})).text
+    const text=plain?await f.text():(await post('document',f,{'X-Language':$('scanLang').value})).text
     if(!text.trim()||text.length>16000)throw Error('Use 1 to 16,000 characters.')
     if(!live){if(text.length>2000)throw Error('Private mode accepts up to 2,000 characters.');$('input').value=text;say('Text loaded. Private mode supports up to 2,000 characters.');return}
     source=text
@@ -322,6 +331,11 @@ function showDeadlines(){
   const reminders=upcomingReminders(plans,today)
   $('deadlineCount').textContent=reminders.length+' upcoming · '+plans.length+' saved'
   if(!reminders.length)add('upcoming','p','No upcoming reminders. Save a plan with a selected future date to see it here.')
+  const clashes=new Map()
+  for(const {date,plan} of reminders){
+    if(!clashes.has(date))clashes.set(date,new Set())
+    clashes.get(date).add(plan.id)
+  }
   for(const item of reminders){
     const card=add('upcoming','div','')
     card.className='deadline-item'
@@ -331,6 +345,18 @@ function showDeadlines(){
     const open=document.createElement('button')
     open.textContent=item.title
     open.onclick=()=>render(item.plan)
+    const days=(Date.parse(item.date)-Date.parse(today))/86400000
+    const count=clashes.get(item.date).size
+    const urgency=document.createElement('strong')
+    urgency.textContent=days===0?'Due today':days===1?'Tomorrow':'In '+days+' days'
+    if(count>1)urgency.textContent+=' · '+count+' plans due'
+    date.prepend(urgency)
+    if(days<=1||count>1)card.classList.add('priority')
+    const detail=document.createElement('span')
+    detail.className='deadline-detail'
+    const next=item.plan.tasks.find((_,i)=>!item.plan.done?.[i])
+    detail.textContent=next?'Next task · '+next:'All tasks complete'
+    open.append(detail)
     card.append(date,open)
   }
   if(reminders.length){
@@ -411,6 +437,7 @@ if(localHost){
     const state=await (await fetch('/status')).json()
     live=state.configured===true
     extended=state.tools?.includes('listen')
+    regionalLive=state.regionalLanguages===true
   }catch{say('Local server unavailable. Using private mode.',true)}
 }
 $('mode').textContent=live?'Sarvam connected':'Private mode'
@@ -428,7 +455,7 @@ setupLanguages()
 function setupLanguages(){
   const select=$('language'),trigger=$('choose'),menu=$('languages')
   const names=[['en','A'],['ta','அ'],['hi','अ']]
-  if(!live)for(const [name,[code,label]] of Object.entries(regional)){
+  for(const [name,[code,label]] of Object.entries(regional)){
     select.add(new Option(label,name))
     names.push([code,Array.from(label)[0]])
   }
@@ -452,8 +479,15 @@ function setupLanguages(){
     const sample=regional[select.value]?.[4]
     $('nativeExample').hidden=!sample
     if(sample){
-      $('nativeExample').textContent='Try '+option.text+' → '+sample
-      $('nativeExample').onclick=()=>openKit(localPlan(sample,select.value))
+      $('nativeExample').textContent=(live?'Load ':'Try ')+option.text+' → '+sample
+      $('nativeExample').onclick=()=>{
+        if(!live)return openKit(localPlan(sample,select.value))
+        if(busy||((source||$('input').value)&&!confirm('Replace the current notice with this sample?')))return
+        $('clear').click()
+        $('input').value=sample
+        $('input').focus()
+        say('Choose Create plan to process this sample with Sarvam 105B.')
+      }
     }
     $('examplesTitle').textContent=sample?'English examples':'Try an example'
     trigger.querySelector('span').textContent=option.text
@@ -470,6 +504,7 @@ function setupLanguages(){
     menu.scrollIntoView({block:'nearest'})
     trigger.setAttribute('aria-expanded','true')
     choices[select.selectedIndex].focus({preventScroll:true})
+    choices[select.selectedIndex].scrollIntoView({block:'nearest'})
   }
   trigger.onclick=()=>menu.hidden?open():close(true)
   trigger.onkeydown=e=>{

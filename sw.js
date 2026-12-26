@@ -1,4 +1,4 @@
-const release = 'b7ec90f'
+const release = '8941f07'
 const cacheName = 'suvadu-app-' + release
 const shell = new URL('./', self.location.href).href
 const assets = ['app.js', 'examples.js', 'plan.js', 'saved.js', 'style.css']

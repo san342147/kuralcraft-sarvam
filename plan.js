@@ -9,6 +9,10 @@ export const regional={
   Odia:['or','ଓଡ଼ିଆ','ମୋର ସୂଚନା','ନମସ୍କାର, ସୂଚନା ପାଇଁ ଧନ୍ୟବାଦ। ଆଉ କିଛି ଦଲିଲ ଦରକାର କି?','୨୮ ଡିସେମ୍ବର ୨୦୨୬ ସୁଦ୍ଧା ରିପୋର୍ଟ ଦାଖଲ କରନ୍ତୁ।']
 }
 const asciiDigits=s=>s.replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/gu,d=>String((d.charCodeAt(0)-0x966)%128))
+// Mayura and Bulbul use od-IN. Intl uses or for Odia.
+const targets=new Map([['English','en-IN'],['Hindi','hi-IN'],['Tamil','ta-IN'],
+  ...Object.entries(regional).map(([name,[code]])=>[name,(code==='or'?'od':code)+'-IN'])])
+export const languageCode=name=>targets.get(name)
 // An exact quote can still be paired with the wrong date by the model.
 const months=new Map()
 for(const locale of ['en','ta','hi',...Object.values(regional).map(v=>v[0])]){
