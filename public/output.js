@@ -141,7 +141,7 @@ export function setupOutput(api){
       kit.done[i]=box.checked
       if(box.checked){
         if(!kit.earned[i]){kit.earned[i]=true;activity('task')}
-        if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('[data-motion="reduced"]'))$('outCount').animate?.([{transform:'scale(1.1)'},{transform:'scale(1)'}],180)
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('[data-motion="reduce"]'))$('outCount').animate?.([{transform:'scale(1.1)'},{transform:'scale(1)'}],180)
       }
       update()
       persist()
@@ -157,7 +157,7 @@ export function setupOutput(api){
     $('tasks').append(row)
     bind(row,kit.tasks.push(text)-1)
     kit.done.push(false)
-    kit.priority.push(false)
+    kit.priority[kit.tasks.length-1]=false
     form.reset()
     $('priorityPick').selectedIndex=0
     update()

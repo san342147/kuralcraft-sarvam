@@ -10,6 +10,8 @@ The recording shows an English robotics notice becoming a Tamil checklist and re
 
 ## Start with a small action
 
+Watch the four animated walkthroughs on YouTube. [Scan a circular](https://youtube.com/shorts/QqG9FRJ9pkc) · [Resolve an unclear deadline](https://youtube.com/shorts/gMLkTucXE-U) · [Translate a voice reminder](https://youtube.com/shorts/VCd9HtWGXfc) · [Start a focus sprint](https://youtube.com/shorts/zs_GcOT2Ur4)
+
 Pick a task, start a two-minute timer and mark one step done. Profile tracks active days and focus minutes in this browser. Use Ctrl/Cmd + K to jump to a plan. In connected mode, open Sarvam Engine to see request counts and elapsed time. The recordings show earlier versions.
 
 Run **npm run build** for static output in dist. Run **node verify-evidence.js --live** with Connect.cmd active for two billable checks of Prism and Token Factory.

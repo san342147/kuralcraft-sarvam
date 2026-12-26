@@ -10,6 +10,9 @@
 #status{position:relative}
 @keyframes beam{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .working #status{overflow:hidden;padding-bottom:6px}
+.working #composer:not(:has(#mic.active)) textarea{background-image:linear-gradient(90deg,transparent,var(--border-subtle),transparent);background-size:200% 100%}
+.working #status::before,#content:has(>span:empty)::before{content:"";display:block;width:50%;height:5px;background:var(--border-strong);border-radius:8px;margin-bottom:6px;animation:loadingBand 1.15s ease-in-out infinite alternate;transform-origin:left}
+@keyframes loadingBand{from{transform:scaleX(.25);opacity:.55}to{transform:scaleX(1);opacity:1}}
 .engineGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:16px}
 .engineGrid>div{padding:14px;border:1px solid var(--border-strong);border-radius:14px;background:var(--bg-input);display:grid;gap:6px;white-space:normal}
 .engineGrid b{display:flex;align-items:center;gap:8px}
