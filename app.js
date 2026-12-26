@@ -1,10 +1,10 @@
-import {setupEngine} from './engine.js?v=32dd92216467'
-import {setupStudio} from './studio.js?v=32dd92216467'
-import {setupOutput} from './output.js?v=32dd92216467'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=32dd92216467'
-import {localPlan,regional} from './plan.js?v=32dd92216467'
-import {calendar} from './plan.js?v=32dd92216467'
-import {examples} from './examples.js?v=32dd92216467'
+import {setupEngine} from './engine.js?v=4c1bb9e942d0'
+import {setupStudio} from './studio.js?v=4c1bb9e942d0'
+import {setupOutput} from './output.js?v=4c1bb9e942d0'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=4c1bb9e942d0'
+import {localPlan,regional} from './plan.js?v=4c1bb9e942d0'
+import {calendar} from './plan.js?v=4c1bb9e942d0'
+import {examples} from './examples.js?v=4c1bb9e942d0'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
