@@ -1,0 +1,283 @@
+import {readPlans,savePlan,removePlan} from './saved.js?v=011873c3ab9c'
+
+export function setupStudio({$,open,recent,reset,focus,engine}) {
+  const key='suvadu.studio.v1'
+  const state={name:'',role:'Student',org:'',accent:'Indigo',speed:1,speaker:'shubh',lead:1440,
+    theme:'dark',reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,days:{}}
+  try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+  const settings=()=>({speed:state.speed,speaker:state.speaker,lead:state.lead})
+  const el=(p,tag,text='',cls='')=>{
+    const node=document.createElement(tag)
+    node.className=cls
+    node.textContent=text
+    p.append(node)
+    return node
+  }
+  const btn=(p,title,fn,cls='')=>{
+    const b=el(p,'button',title,cls)
+    b.type='button'
+    b.onclick=fn
+    return b
+  }
+  const dialog=el(document.body,'dialog','','sv-panel')
+  dialog.setAttribute('aria-labelledby','sv-title')
+  const stack=el(document.body,'div','','sv-stack')
+  stack.setAttribute('aria-live','polite')
+  function toast(message,undo){
+    if(stack.childElementCount>=3)stack.firstElementChild.remove()
+    const row=el(stack,'div','','sv-toast')
+    el(row,'span','ⓘ  '+message)
+    if(typeof undo==='function')btn(row,'Undo',()=>{row.remove();undo()})
+    btn(row,'×',()=>row.remove()).setAttribute('aria-label','Dismiss')
+    setTimeout(()=>row.remove(),undo?9000:4000)
+  }
+  dialog.addEventListener('close',()=>{if(!dialog.open)document.body.append(stack)})
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+  function panel(title,compact=false){
+    dialog.classList.toggle('sv-compact',compact)
+    dialog.replaceChildren()
+    const body=el(dialog,'div','','sv-body')
+    const h=el(body,'div','','sv-row')
+    h.classList.add('sv-head')
+    el(h,'h2',title).id='sv-title'
+    btn(h,'×',()=>dialog.close()).setAttribute('aria-label','Close')
+    dialog.append(stack)
+    if(!dialog.open)dialog.showModal()
+    dialog.scrollTop=0
+    return body
+  }
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('Settings could not be saved.')}}
+  const plans=()=>{try{return readPlans(localStorage)}catch{toast('Saved plans unavailable.');return []}}
+  const day=(offset=0)=>new Date(Date.now()+19800000+offset*86400000).toISOString().slice(0,10)
+  function streak(){
+    let i=0
+    while(state.days[day(-i)])i++
+    return i
+  }
+  function paint(){
+    const root=document.documentElement
+    root.dataset.theme=state.theme
+    root.dataset.motion=state.reduce?'reduce':'full'
+    const light=state.theme==='light'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#F7F6F3':'#07090F')
+    if($('theme')){
+      $('theme').title='Switch to '+(light?'dark':'light')+' theme'
+      $('theme').setAttribute('aria-label',$('theme').title)
+    }
+    const avatar=$('avatar')
+    if(!avatar)return
+    avatar.replaceChildren()
+    const initials=state.name.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()||'S'
+    el(avatar,'span',initials,'sv-avatar').dataset.accent=state.accent
+    el(avatar,'small',streak()+'d')
+    avatar.setAttribute('aria-label','Profile and settings, '+streak()+' day streak')
+  }
+  paint()
+  const theme=()=>{state.theme=state.theme==='dark'?'light':'dark';paint();save()}
+  function activity(type,n=1){
+    if(!['task','minute','notice'].includes(type)||!(n>0))return
+    const d=state.days[day()]??={task:0,minute:0,notice:0}
+    d[type]+=n
+    save();paint()
+  }
+  const language=value=>{
+    $('language').value=value
+    $('language').dispatchEvent(new Event('change'))
+  }
+  function profile(){
+    const body=panel('Profile & settings')
+    el(body,'p','Stored locally in your browser · '+($('mode')?.textContent||'Private mode'))
+    const stats=el(body,'div','','sv-grid')
+    const total=k=>Object.values(state.days).reduce((n,d)=>n+d[k],0)
+    const xp=10*total('task')+total('minute')+5*total('notice')
+    for(const [name,value] of [['Action streak',streak()+' days'],['Tasks completed',total('task')],['Focus minutes',total('minute')],['Notices converted',total('notice')]]){
+      const card=el(stats,'div','','sv-stat')
+      el(card,'strong',value)
+      el(card,'small',name)
+    }
+    el(body,'h3','Level '+(1+Math.floor(xp/100))+' · '+xp+' XP · Last 7 days')
+    const week=el(body,'div','','sv-week')
+    for(let i=-6;i<=0;i++){
+      const d=state.days[day(i)],cell=el(week,'span',day(i).slice(-2))
+      cell.title=day(i)+' · '+(d?d.task+' tasks, '+d.minute+' min, '+d.notice+' notices':'No activity')
+      if(d)cell.style.background='color-mix(in srgb,var(--accent-primary) '+Math.min(55,20+d.task*5+d.minute+d.notice*5)+'%,var(--bg-input))'
+    }
+    el(body,'h3','Your details')
+    const grid=el(body,'div','','sv-grid')
+    function field(label,k,values){
+      const row=el(grid,'label',label)
+      const input=el(row,values?'select':'input')
+      if(values)for(const v of values){
+        const [value,text]=Array.isArray(v)?v:[v,v]
+        input.add(new Option(text,value))
+      }
+      else input.maxLength=48
+      input.value=k==='language'?$('language').value:state[k]
+      input.oninput=()=>{
+        if(k==='language')return language(input.value)
+        state[k]=typeof state[k]==='number'?Number(input.value):input.value
+        paint();save()
+      }
+    }
+    field('Display name','name')
+    field('Role','role',['Student','Developer','Founder','Working Pro'])
+    field('College or organisation','org')
+    field('Avatar colour','accent',['Indigo','Cyan','Saffron'])
+    field('Default language','language',Array.from($('language').options,o=>[o.value,o.text]))
+    field('Theme','theme',[['dark','Dark'],['light','Light']])
+    field('Bulbul voice','speaker',[['shubh','Shubh'],['kavitha','Kavitha']])
+    field('Playback speed','speed',[[.8,'0.8×'],[1,'1×'],[1.25,'1.25×']])
+    field('Reminder lead time','lead',[[1440,'1 day'],[120,'2 hours'],[30,'30 minutes']])
+    const label=el(grid,'label','Reduce motion ')
+    const box=el(label,'input')
+    box.type='checkbox';box.checked=state.reduce
+    box.onchange=()=>{state.reduce=box.checked;paint();save()}
+    const controls=el(body,'div','','sv-row')
+    btn(controls,'Recent',history)
+    btn(controls,'Keyboard shortcuts',shortcuts)
+    if(window.canInstall)btn(controls,'Install app',()=>window.dispatchEvent(new Event('installapp')))
+    btn(controls,'Export my data (.json)',()=>{
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([JSON.stringify({profile:state,language:$('language').value,plans:plans(),recent},null,2)],{type:'application/json'}))
+      a.download='suvadu-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+    })
+    btn(controls,'Clear history',()=>{
+      if(!confirm('Remove all saved plans and recent history? This also clears upcoming reminders.'))return
+      try{localStorage.removeItem('suvadu.saved-plans.v1');recent.length=0;reset();dialog.close();toast('History cleared.')}
+      catch{toast('Unable to clear history.')}
+    })
+  }
+  const launch=fn=>()=>{dialog.close();fn()}
+  function empty(root,text){
+    const block=el(root,'div','','sv-empty')
+    block.innerHTML='<svg width="72" height="58" viewBox="0 0 72 58" fill="none" stroke="currentColor" stroke-width="2"><rect x="12" y="8" width="44" height="42" rx="8"/><path d="M12 21h44M24 3v10M44 3v10M24 34l6 6 12-13M60 30h10m-5-5v10"/></svg>'
+    el(block,'p',text)
+    btn(block,'Try a sample',launch(()=>{reset();$('samples').querySelector('button')?.click()}))
+  }
+  function search(body,placeholder){
+    const input=el(body,'input')
+    input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder)
+    input.focus()
+    return input
+  }
+  function history(){
+    const body=panel('Recent')
+    const input=search(body,'Search saved plans and this session')
+    const list=el(body,'div')
+    function draw(){
+      list.replaceChildren()
+      const saved=plans()
+      const all=[...saved,...recent.filter(k=>!saved.some(s=>s.id===k.id))]
+      const rows=all.filter(k=>[k.title,k.prompt,k.source].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))
+      if(!rows.length)return empty(list,all.length?'No matches.':'Save your first notice or open a sample.')
+      for(const kit of rows){
+        const row=el(list,'div','','sv-row sv-plan')
+        const title=btn(row,kit.title,launch(()=>open(kit)))
+        el(title,'small',kit.id?'Saved on device':'This session')
+        const pin=btn(row,kit.pinned?'★':'☆',()=>{
+          try{const next=savePlan(localStorage,{...kit,pinned:!kit.pinned});Object.assign(kit,next);for(const k of recent)if(k.id===next.id)k.pinned=next.pinned;draw()}
+          catch{toast('Could not save the pin.')}
+        })
+        pin.setAttribute('aria-label',(kit.pinned?'Unpin ':'Pin and save ')+kit.title)
+        btn(row,'Delete',()=>{
+          const matches=k=>k===kit||(kit.id&&k.id===kit.id)
+          try{if(kit.id)removePlan(localStorage,kit.id)}catch{return toast('Unable to remove this plan.')}
+          for(let i=recent.length-1;i>=0;i--)if(matches(recent[i]))recent.splice(i,1)
+          const refresh=()=>{draw();if(!$('deadlineDesk').hidden)$('deadlines').click()}
+          refresh()
+          toast('Plan removed',()=>{
+            try{if(kit.id)savePlan(localStorage,kit);else recent.unshift(kit);refresh()}
+            catch{toast('Could not restore the plan.')}
+          })
+        })
+      }
+    }
+    input.oninput=draw;draw()
+  }
+  function shortcuts(){
+    const body=panel('Quick actions',true)
+    const input=search(body,'Search commands, languages or saved plans')
+    el(body,'p','⌘ / Ctrl + K opens this menu. ⌘ / Ctrl + Enter creates a plan.')
+    const list=el(body,'div','','sv-commands')
+    const actions=[['Workspace',reset],['Deadlines',()=>$('deadlines').click()],['Recent',history],['Focus timer',focus],['Sarvam Engine',engine],['Toggle theme',theme],['Profile & settings',profile],
+      ...plans().map(k=>['Open · '+k.title,()=>open(k)]),
+      ...Array.from($('language').options,o=>['Language · '+o.value+' '+o.text,()=>language(o.value)])]
+    function draw(){
+      list.replaceChildren()
+      for(const [name,fn] of actions)if(name.toLowerCase().includes(input.value.trim().toLowerCase()))btn(list,name,launch(fn))
+      if(!list.childElementCount)el(list,'p','No matching actions.')
+    }
+    input.oninput=draw;draw()
+    input.onkeydown=e=>{
+      if(e.key==='Enter')list.firstElementChild?.click()
+      if(e.key==='ArrowDown')list.firstElementChild?.focus()
+    }
+    list.onkeydown=e=>{
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return
+      e.preventDefault()
+      if(e.key==='ArrowDown')e.target.nextElementSibling?.focus()
+      else (e.target.previousElementSibling||input).focus()
+    }
+  }
+  document.addEventListener('keydown',e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();shortcuts()}
+  })
+  let ticker
+  function deadlines(){
+    clearInterval(ticker)
+    const root=$('upcoming')
+    const items=plans().flatMap(plan=>plan.events.flatMap((event,i)=>plan.include[i]?[{plan,event,i}]:[])).sort((a,b)=>a.event.date.localeCompare(b.event.date))
+    root.replaceChildren()
+    if(!items.length)return empty(root,'Save a plan with a date to start your timeline.')
+    const labels=['Overdue','Today','This Week','Later']
+    const filters=el(root,'div','','sv-row sv-filters')
+    const timeline=el(root,'div')
+    let filter='All',today=day()
+    function tick(){
+      if($('deadlineDesk').hidden)return clearInterval(ticker)
+      if(day()!==today)return $('deadlines').click()
+      for(const node of timeline.querySelectorAll('time')){
+        const diff=Date.parse(node.dateTime+'T00:00:00+05:30')+86400000-Date.now()
+        const mins=Math.ceil(Math.abs(diff)/60000)
+        node.textContent=node.dateTime+' · '+(mins>=1440?Math.floor(mins/1440)+'d ':'')+Math.floor(mins%1440/60)+'h '+mins%60+'m '+(diff>0?'left':'overdue')
+      }
+    }
+    function draw(){
+      timeline.replaceChildren()
+      for(const b of filters.children)b.setAttribute('aria-pressed',String(b.textContent===filter))
+      const groups=new Map()
+      for(const {event,plan,i} of items){
+        const d=(Date.parse(event.date)-Date.parse(today))/86400000
+        const group=labels[d<0?0:d===0?1:d<=6-(new Date(today).getUTCDay()+6)%7?2:3]
+        if(filter!=='All'&&filter!==group)continue
+        if(!groups.has(group)){el(timeline,'h4',group);groups.set(group,true)}
+        const row=el(timeline,'div','','sv-event')
+        const time=el(row,'time')
+        time.dateTime=event.date
+        if(items.some(x=>x.event.date===event.date&&x.plan.id!==plan.id))el(row,'small','Multiple plans due')
+        const title=btn(row,event.title,()=>open(plan))
+        const next=plan.tasks.find((_,j)=>!plan.done?.[j])
+        el(title,'small',next?'Next · '+next:'All tasks complete')
+        btn(row,'Mark done',()=>{
+          function update(value){
+            try{
+              const fresh=plans().find(k=>k.id===plan.id)
+              fresh.include[i]=value
+              savePlan(localStorage,fresh)
+              if(!$('deadlineDesk').hidden)$('deadlines').click()
+              return true
+            }catch{toast('Unable to update the reminder.')}
+          }
+          if(update(false))toast('Reminder removed from upcoming dates.',()=>update(true))
+        })
+      }
+      if(!timeline.childElementCount)el(timeline,'p','No reminders in this group.')
+      tick()
+    }
+    for(const label of ['All',...labels])btn(filters,label,()=>{filter=label;draw()})
+    draw()
+    el(root,'small','Countdown to the end of each day in India. Check the notice for exact times.')
+    ticker=setInterval(tick,30000)
+  }
+  return {settings,activity,toast,profile,history,shortcuts,theme,deadlines}
+}

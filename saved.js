@@ -26,3 +26,4 @@ export function upcomingReminders(plans, today) {
     return [{...event, plan}]
   })).sort((a, b) => a.date.localeCompare(b.date))
 }
+

@@ -1,43 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suvadu · Notice planner</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English or ten Indian languages."><link rel="stylesheet" href="./style.css?v=db60f60"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6041df"><link rel="apple-touch-icon" href="./icon-192.png"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Suvadu · Notice planner</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English or ten Indian languages."><link rel="stylesheet" href="./style.css?v=011873c3ab9c"><link rel="stylesheet" href="./engine.css?v=011873c3ab9c"><link rel="stylesheet" href="./studio.css?v=011873c3ab9c"><link rel="stylesheet" href="./output.css?v=011873c3ab9c"><link rel="manifest" href="./manifest.webmanifest?v=011873c3ab9c"><meta name="theme-color" content="#07090F"><link rel="icon" href="./favicon.svg?v=011873c3ab9c"><link rel="apple-touch-icon" href="./icon-180.png?v=011873c3ab9c"></head>
 <body>
-<header><nav><a href="./" class="brand"><svg viewBox="0 0 44 44" width="40" aria-hidden="true"><rect width="44" height="44" fill="#6143e8" rx="13"/><path d="M6 21L37 8 29 36 20 27 15 32 15 25Z" fill="white"/><path d="M15 25L37 8 20 27 15 32Z" fill="#afa3ff"/></svg>Suvadu</a>
-<div class="right"><button id="deadlines" data-icon="calendar">My deadlines</button><button id="history" data-icon="clock">Recent</button><button id="about">Sarvam tools</button><button id="mode">Connecting…</button></div></nav></header>
+<header class="appbar"><nav aria-label="Main">
+<a href="./" class="brand"><img src="./favicon.svg?v=011873c3ab9c" alt="" width="34" height="34">Suvadu</a>
+<div class="segments"><button id="workspace"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Workspace</button><button id="deadlines" data-icon="calendar">Deadlines</button><button id="history" data-icon="clock">Recent</button></div>
+<div class="right"><button id="about"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v12l5 3 3-2 3 2 5-3V6l-5-3-3 2zM12 5v14M4 9l4 2v3M20 15l-4-2v-3"/></svg>Sarvam Engine</button><button id="mode">Connecting…</button><button id="theme" aria-label="Switch theme"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button><button id="avatar" aria-label="Profile and settings">S</button></div>
+</nav></header>
 <main>
 <section id="home">
-<div class="hero"><div class="lead"><div class="overline"><i></i> STUDENT PLANNER</div>
-<h1>Turn notices into <em>action.</em></h1>
-<p>Get a checklist, calendar reminders and a reply draft<br class="wide"> from a college notice or voice note.</p></div><svg class="heroart" viewBox="0 0 500 260" aria-hidden="true">
-<defs>
-<linearGradient id="fold" x2=".6" y2="1"><stop stop-color="#9884ff"/><stop offset="1" stop-color="#4221cf"/></linearGradient>
-<linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ebeaff"/></linearGradient>
-<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffae69"/><stop offset="1" stop-color="#ff6538"/></linearGradient>
-<linearGradient id="mint" x2=".5" y2="1"><stop stop-color="#65ead7"/><stop offset="1" stop-color="#079084"/></linearGradient>
-<filter id="shade" x="-70%" y="-70%" width="250%" height="260%"><feDropShadow dx="1" dy="11" stdDeviation="9" flood-color="#3618a9" flood-opacity=".24"/></filter>
-<path id="spark" d="M0 -15 Q1 -1 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -1 0 -15"/>
-</defs>
-<path class="trail" d="M-8 170C95 275 199 61 87 83C-6 102 240 313 402 91" fill="none" stroke="#9a84ec" stroke-width="2.3" stroke-dasharray="6 7"/>
-<g fill="#7962ef"><use href="#spark" x="119" y="44"/><use href="#spark" x="440" y="164"/><use href="#spark" transform="translate(458 144) scale(.48)"/></g>
-<g fill="#ff8954"><use href="#spark" x="45" y="127"/><circle cx="357" cy="30" r="5"/></g>
-<g class="float"><g transform="translate(158 32) rotate(-10 90 96)" filter="url(#shade)">
-<rect y="7" width="173" height="188" rx="20" fill="#9482ef"/>
-<rect width="173" height="189" rx="20" fill="url(#paper)" stroke="#fff" stroke-width="2"/>
-<rect x="22" y="27" width="54" height="11" rx="5" fill="#6546e5"/>
-<path d="M24 56H148 M24 70H118" stroke="#d2cef4" stroke-width="6" stroke-linecap="round"/>
-<g fill="url(#fold)"><rect x="22" y="92" width="21" height="21" rx="6"/><rect x="22" y="124" width="21" height="21" rx="6"/></g>
-<path d="M27 102l4 4 7-8m-11 36 4 4 7-8" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
-<rect x="23" y="156" width="19" height="19" rx="5" fill="none" stroke="#c2b8fa" stroke-width="2"/>
-<path d="M56 102H146 M56 134H127 M56 166H112" stroke="#bbb2ef" stroke-width="7" stroke-linecap="round"/>
-</g></g>
-<g class="cal"><g transform="translate(311 130) rotate(12 49 50)" filter="url(#shade)">
-<rect width="103" height="99" y="6" rx="18" fill="#e8a694"/><rect width="103" height="99" rx="18" fill="#fffcf8"/>
-<path d="M0 34V17Q0 0 18 0H85Q103 0 103 17V34Z" fill="url(#orange)"/>
-<path d="M24 -4V12M78 -4V12" stroke="#55346f" stroke-width="9" stroke-linecap="round"/>
-<text x="51" y="82" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="48" fill="#332359">28</text>
-</g></g>
-<g class="tick"><g transform="translate(133 158)" filter="url(#shade)"><circle r="37" cy="4" fill="#068679"/><circle r="37" fill="url(#mint)"/><path d="M-16 1L-5 12 17 -11" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-<g class="fly"><g transform="translate(358 23) rotate(6 50 46)" filter="url(#shade)"><path d="M0 47L108 0 79 92 49 66 29 87 28 59Z" fill="url(#fold)"/><path d="M0 47L108 0 28 59Z" fill="#9885ff"/><path d="M28 59L108 0 40 64 29 87Z" fill="#c9bfff"/><path d="M29 87L40 64 51 69Z" fill="#3525a8"/></g></g></svg></div>
+<div class="hero"><div class="lead"><h1>Turn any notice into <em>your next 2-minute move.</em></h1>
+<p>Get a checklist, deadlines and a reply in your language. Start with one small step.</p></div></div>
 <dialog id="scan" aria-labelledby="scanTitle"><form method="dialog">
 <h2 id="scanTitle">Read this notice</h2>
 <p>Send a non-sensitive document to Sarvam Document AI. Choose the language printed on the page.</p>
@@ -49,8 +22,8 @@
 <div class="line"><h2>Your notice</h2><div id="picker">
 <select hidden id="language"><option>English</option><option value="Tamil">தமிழ்</option><option value="Hindi">हिन्दी</option></select>
 <button type="button" id="choose" aria-haspopup="menu" aria-expanded="false" aria-controls="languages">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg>
-<span>English</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 5 4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg>
+<span>English</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 5 4 4 4-4" stroke="currentColor" stroke-width="1.75" fill="none"/></svg></button>
 <div id="languages" role="menu" aria-label="Response language" hidden>
 <small>Response language</small>
 </div></div>
@@ -58,14 +31,14 @@
 <div class="editor"><div id="attachment" hidden><button type="button" id="filename"></button><button type="button" id="remove" aria-label="Remove attachment">×</button></div>
 <textarea id="input" maxlength="3000" placeholder="Paste a circular, deadline or message here…" aria-label="Notice or instructions"></textarea>
 <div class="bar"><input type="file" hidden id="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
-<button id="attach" type="button" data-icon="clip">Upload file</button>
+<button id="attach" type="button" data-icon="clip">Scan photo / PDF / .txt</button>
 <button id="mic" type="button" data-icon="mic">Record voice</button>
 <button type="button" id="clear">Clear</button></div></div>
 <div class="line tools"><button type="button" id="translate" data-icon="lang">Translate</button>
 <button type="button" id="listen" data-icon="speaker">Listen</button>
-<button id="go">Create plan <span>→</span></button></div></form>
+<button id="go">Create Action Plan <span>→</span></button></div></form>
 <div id="status" role="status"></div><button type="button" id="nativeExample" hidden></button></div>
-<aside class="surface"><div class="line"><h2 id="examplesTitle">Try an example</h2><small>Free preview</small></div><div id="samples"></div></aside></div>
+<aside class="surface"><div class="line"><h2 id="examplesTitle">Quick examples</h2><small>Free preview</small></div><div id="samples"></div></aside></div>
 <div id="services"><span>Powered by <b>sarvam</b></span><button data-for="attach">Document AI</button><button data-for="mic">Saaras</button><button data-for="go">Sarvam 105B</button><button data-for="translate">Mayura</button><button data-for="listen">Bulbul</button></div>
 </section>
 <section id="results" hidden>
@@ -112,6 +85,13 @@
 </section>
 </main>
 
-<footer><a id="watch" href="https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4" target="_blank" rel="noopener">▶ Watch demo · 24s</a><button id="new" data-icon="plus">New notice</button><button id="replay">Replay motion</button><a href="https://github.com/san342147/kuralcraft-sarvam" rel="noopener noreferrer" target="_blank">GitHub ↗</a></footer>
+<footer class="sitefoot">
+<span><img src="./favicon.svg?v=011873c3ab9c" width="20" height="20" alt="Suvadu"> Resolution 05 · Stop Procrastinating</span>
+<a href="https://www.sarvam.ai/" target="_blank" rel="noopener">Powered by Sarvam</a>
+<a id="watch" href="https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4" target="_blank" rel="noopener">Watch demo</a>
+<a href="https://github.com/san342147/kuralcraft-sarvam" rel="noopener noreferrer" target="_blank">GitHub</a>
+<button data-nav="profile">Privacy</button><button data-nav="shortcuts">Keyboard shortcuts</button><span class="footmode"></span>
+<button id="new" hidden>New notice</button><button id="replay" hidden>Replay motion</button></footer>
+<nav class="dock" aria-label="Mobile"><button data-nav="plan"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Plan</button><button data-nav="deadlines"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15h3"/></svg>Deadlines</button><button data-nav="focus"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6m-3 0v3m6 2 2-2M12 9v5m8-1a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg>Focus</button><button data-nav="engine"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v12l5 3 3-2 3 2 5-3V6l-5-3-3 2zM12 5v14M4 9l4 2v3M20 15l-4-2v-3"/></svg>Engine</button><button data-nav="profile"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 1 1 16 0"/></svg>Profile</button></nav>
 <dialog id="panel" aria-labelledby="heading"><button id="close" aria-label="Close">×</button><h3 id="heading"></h3><div id="content"></div></dialog>
-<script type="module" src="./app.js?v=db60f60"></script></body></html>
+<script type="module" src="./app.js?v=011873c3ab9c"></script></body></html>
