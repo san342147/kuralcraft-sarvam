@@ -125,3 +125,9 @@ input,textarea{font-size:16px}
 #choose,#mode{min-height:44px}
 @media(max-width:900px){.dock button{flex-direction:column;gap:4px;min-height:56px;font-size:11px}}
 @media(max-width:400px){#home .hero h1{font-size:8vw}}
+
+#home .tools :is(#translate,#listen):not(:disabled){color:var(--ink);background:var(--surface-2);gap:5px;font-size:12px}
+@media(max-width:620px){
+ #home .tools :is(#translate,#listen):not(:disabled){flex-direction:column;gap:3px;font-size:10px!important;padding:4px 2px}
+ #home .tools :is(#translate,#listen) svg{height:17px;width:17px}
+}

@@ -1,6 +1,6 @@
-@font-face{font-family:"Plus Jakarta Sans";src:url("./jakarta.woff2?v=4631c48e3e4f") format("woff2");font-display:swap;font-weight:400 800}
-@font-face{font-family:"JetBrains Mono";src:url("./mono.woff2?v=4631c48e3e4f") format("woff2");font-display:swap;font-weight:400 800}
-@font-face{font-family:"Instrument Serif";src:url("./instrument.woff2?v=4631c48e3e4f") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("./jakarta.woff2?v=3585afb6f21e") format("woff2");font-display:swap;font-weight:400 800}
+@font-face{font-family:"JetBrains Mono";src:url("./mono.woff2?v=3585afb6f21e") format("woff2");font-display:swap;font-weight:400 800}
+@font-face{font-family:"Instrument Serif";src:url("./instrument.woff2?v=3585afb6f21e") format("woff2");font-style:italic;font-weight:400;font-display:swap}
 :root{
  color-scheme:light;--bg:#F6F3EC;--surface:#fff;--surface-2:#EFECE4;--border:#E2DDD2;--border-strong:#C9C1B2;--ink:#181715;--muted:#635E56;
  --accent:#D94E28;--accent-hover:#BC3F1D;--cobalt:#2434B8;--soft-peach:#F4D5C0;--soft-blue:#DCE2F9;--live:#157A4F;
