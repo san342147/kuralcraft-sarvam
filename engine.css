@@ -1,4 +1,4 @@
-#services{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:16px;margin:20px 0;box-shadow:var(--shadow);overflow:hidden}
+#services{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:16px;margin:20px 0;box-shadow:var(--shadow);overflow:hidden}
 #services button{display:grid;grid-template-columns:auto 1fr;position:relative;overflow:hidden;justify-items:start;align-content:center;gap:8px 10px;padding:16px 18px;min-height:83px;border:0;border-radius:0;background:transparent;color:var(--text-primary);text-align:left;font-size:13px;transition:background .14s,transform .14s}
 #services button+button{border-left:1px solid var(--border-subtle)}
 #services button svg{width:17px;height:17px;justify-self:end}

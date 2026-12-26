@@ -1,3 +1,4 @@
+import {setupExports} from './exports.js?v=91f9e014981b'
 export function setupOutput(api){
   const {$,post,live,toast,activity,settings,language}=api
   const root=$('results'), grid=root.querySelector('.grid')
@@ -66,6 +67,7 @@ export function setupOutput(api){
   $('subject').before(create('div',`
     <button id="outEmail">Formal Email</button><button id="outChat">WhatsApp Note</button>
     <select id="outTone" aria-label="Reply tone"><option>Polite</option><option>Concise</option><option>Firm</option></select>`,'outRow'))
+  const resetExport=setupExports($,()=>kit)
   let kit,tab=0,index=-1
   const indicator=nav.querySelector('span')
   function place(){
@@ -338,7 +340,7 @@ export function setupOutput(api){
         reset(25)
         index=-1
       }
-      kit=next
+      kit=next;resetExport()
       kit.priority??=[]
       kit.earned??=kit.done.slice()
       $('priorityPick').selectedIndex=0

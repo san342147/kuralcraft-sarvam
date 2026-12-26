@@ -1,12 +1,14 @@
-import {setupEngine} from './engine.js?v=3585afb6f21e'
-import {setupStudio} from './studio.js?v=3585afb6f21e'
-import {setupOutput} from './output.js?v=3585afb6f21e'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=3585afb6f21e'
-import {localPlan,regional} from './plan.js?v=3585afb6f21e'
-import {calendar} from './plan.js?v=3585afb6f21e'
-import {examples} from './examples.js?v=3585afb6f21e'
+import {setupDictate} from './dictate.js?v=91f9e014981b'
+setupDictate()
+import {setupEngine} from './engine.js?v=91f9e014981b'
+import {setupStudio} from './studio.js?v=91f9e014981b'
+import {setupOutput} from './output.js?v=91f9e014981b'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=91f9e014981b'
+import {localPlan,regional} from './plan.js?v=91f9e014981b'
+import {calendar} from './plan.js?v=91f9e014981b'
+import {examples} from './examples.js?v=91f9e014981b'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=3585afb6f21e'
+import {desk} from './desk.js?v=91f9e014981b'
 const paths={
  spark:'M10 4l2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6ZM19 1v7m-3.5-3.5h7',
  zap:'M14 2 3 14h8l-1 8 11-13h-8z',
@@ -65,7 +67,7 @@ async function request(path,body,headers={}){
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Check your connection and try again.')})
   const data=await res.json()
-  if(!res.ok)throw Error(({search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
+  if(!res.ok)throw Error(({search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
 let extended=false,regionalLive=false
@@ -193,7 +195,7 @@ $('mic').onclick=async()=>{
   consent.showModal()
   await closed
   if(consent.returnValue!=='record')return
-  const spoken=$('spoken').value
+  const spoken=$('spoken').value,clean=$('useDictate').checked
   lock(true)
   let stream
   try{
@@ -209,13 +211,13 @@ $('mic').onclick=async()=>{
       $('mic').innerHTML=icon('mic')+'Voice'
       $('mic').disabled=true
       $('mic').setAttribute('aria-label','Record a voice note')
-      say('Transcribing with Saaras…')
+      say(clean?'Cleaning with Dictate…':'Transcribing with Saaras…')
       try{
-        const response=await post('speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
+        const response=await post(clean?'dictate':'speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
-        say('Check your transcript, then choose Plan.')
+        say(response.degraded?'Cleanup unavailable. Review the raw transcript.':'Check your transcript, then choose Plan.')
       }catch(e){say(e.message,true)}finally{lock(false)}
     }
     recorder.start()
