@@ -46,6 +46,27 @@ Alternatively, set `SARVAM_API_KEY` in the server environment and run `npm start
 
 Connected operations send the relevant content through your local server to Sarvam and may consume credits. Use non-sensitive samples. Language availability can vary by tool. If a tool fails, check the named service, account access and credits. A working chat connection does not verify OCR, speech or translation.
 
+## Live translation checks
+
+We sent “Submit your report tomorrow.” through Suvadu’s local `/translate` route to Mayura v1. Hindi and Tamil ran first, followed by eight languages after restarting the server. These are the actual responses. Each returned the expected script. This checks the integration, not translation accuracy or voice and OCR coverage.
+
+| Target language | Response |
+| --- | --- |
+| Hindi | कल अपनी रिपोर्ट जमा कर दीजिए। |
+| Tamil | உங்கள் அறிக்கையை நாளை சமர்ப்பிக்கவும். |
+| Telugu | మీ నివేదికను రేపు సమర్పించండి. |
+| Kannada | ನಿಮ್ಮ ವರದಿಯನ್ನು ನಾಳೆ ಸಲ್ಲಿಸಬೇಕು. |
+| Malayalam | താങ്കളുടെ റിപ്പോർട്ട് നാളെ സമർപ്പിക്കുക. |
+| Bengali | আপনার প্রতিবেদনটি আগামীকাল জমা দিন। |
+| Marathi | तुमचा अहवाल उद्या सादर करा. |
+| Gujarati | તમારો અહેવાલ કાલે submit કરશો. |
+| Punjabi | ਆਪਣੀ ਰਿਪੋਰਟ ਕੱਲ੍ਹ ਜਮ੍ਹਾਂ ਕਰੋ। |
+| Odia | ଆପଣ ଆପଣଙ୍କର ରିପୋର୍ଟ ଆସନ୍ତାକାଲି ଦାଖଲ କରନ୍ତୁ। |
+
+Gujarati retained the English verb “submit”. Check wording before sharing. Hindi and Marathi share a script, so inspect the wording as well.
+
+To repeat a single test, start Connect.cmd and run `node verify-translations.js --live Gujarati` in another terminal. Omit the language to test all ten. Each language uses one billable request. For a free check of local planning, saved notices and calendar exports, run `node --test languages.test.js`.
+
 ## Check dates before importing
 
 [The validator](public/plan.js) discards impossible calendar dates and reminders without an exact source quotation. When a quote contains a recognized explicit date, the proposed date must match one of the dates in that quote. Relative wording or an incorrect transcript can still lead to mistakes. Check the original notice, especially when several dates appear together.
