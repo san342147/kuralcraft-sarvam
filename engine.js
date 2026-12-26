@@ -1,9 +1,9 @@
 const services=[
  ['document','Document AI','doc-ai/v1','Read a scanned circular or PDF','clip'],
  ['speech','Saaras','saaras:v4','Transcribe a spoken instruction','mic'],
- ['plan','Sarvam 105B','sarvam-105b-conversations','Plan tasks and draft replies','list'],
- ['triage','Prism','sarvam-prism','Check actions and date ambiguity','clock'],
- ['search','Token Factory','embeddinggemma-2','Rank original lines by meaning','book'],
+ ['plan','Sarvam 105B','sarvam-105b-conversations','Plan tasks and draft replies','spark'],
+ ['triage','Prism','sarvam-prism','Check actions and date ambiguity','zap'],
+ ['search','Token Factory','embeddinggemma-2','Rank original lines by meaning','layers'],
  ['translate','Mayura','mayura:v1','Translate into your chosen language','lang'],
  ['listen','Bulbul','bulbul:v3','Read text aloud','speaker']
 ]
