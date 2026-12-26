@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: suvadu
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+      - key: SUVADU_HOSTED
+        value: "1"
+      - key: SUVADU_ACCESS
+        generateValue: true
+      - key: SARVAM_API_KEY
+        sync: false

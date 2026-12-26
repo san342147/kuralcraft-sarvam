@@ -1,4 +1,5 @@
 import {createServer} from 'node:http'
+import {authorize} from './hosted.js'
 import {readFile} from 'node:fs/promises'
 import {setTimeout as wait} from 'node:timers/promises'
 import {chat} from './sarvam.js'
@@ -13,6 +14,7 @@ const types={svg:'image/svg+xml',png:'image/png',woff2:'font/woff2',webmanifest:
 const port=Number(process.env.PORT||4317)
 const host='127.0.0.1:'+port
 const key=process.env.SARVAM_API_KEY
+const hosted=process.env.SUVADU_HOSTED==='1'
 let hits=[]
 async function call(path,body){
   const r=await fetch('https://api.sarvam.ai/'+path,{method:body?'POST':'GET',body,
@@ -60,7 +62,9 @@ export const server=createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
   try{
-    const expected='127.0.0.1:'+req.socket.localPort
+    if(hosted&&req.method==='GET'&&req.url==='/healthz')return send(200,{ok:true})
+    const expected=hosted?process.env.RENDER_EXTERNAL_HOSTNAME:'127.0.0.1:'+req.socket.localPort
+    if(hosted&&!authorize(req,res,expected,process.env.SUVADU_ACCESS))return
     if(req.headers.host!==expected)return send(403,{error:'Open the local address printed in the terminal.'})
     if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen','triage','search'],regionalLanguages:true})
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
@@ -69,7 +73,7 @@ export const server=createServer(async(req,res)=>{
       res.writeHead(200,{'Content-Type':types[file.split('.').pop()]+'; charset=utf-8'})
       return res.end(file==='index.html'?head(content.toString()):content)
     }
-    if(req.method!=='POST'||req.headers.origin!=='http://'+expected||req.headers['x-folio']!=='1')return send(403,{error:'Local requests only.'})
+    if(req.method!=='POST'||req.headers.origin!==(hosted?'https://':'http://')+expected||req.headers['x-folio']!=='1')return send(403,{error:'Use the original Suvadu tab.'})
     if(!key)return send(503,{error:'Start Connect.cmd with your own Indus key to use live input.'})
     hits=hits.filter(t=>Date.now()-t<60000)
     if(hits.length>=12)return send(429,{error:'Wait a minute before retrying.'})
@@ -114,4 +118,4 @@ export const server=createServer(async(req,res)=>{
     send(404,{error:'Unknown operation.'})
   }catch(e){send(400,{error:e.constructor===Error?e.message:'Request failed. Check your connection and try again.'})}
 })
-if(!process.env.NODE_TEST_CONTEXT)server.listen(port,'127.0.0.1',()=>console.log('Suvadu • http://'+host+' • '+(key?'Sarvam key loaded':'Sample mode')))
+if(!process.env.NODE_TEST_CONTEXT)server.listen(port,hosted?'0.0.0.0':'127.0.0.1',()=>console.log('Suvadu • '+(hosted?'Hosted':host)+' • '+(key?'Sarvam key loaded':'Sample mode')))

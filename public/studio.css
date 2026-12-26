@@ -18,15 +18,15 @@ dialog.sv-compact{inset:0;margin:auto;width:min(530px,94vw);height:fit-content;m
 .sv-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
 .sv-week span{font-size:12px;padding:10px 0}
 .sv-row,.sv-toast{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.sv-body button,.sv-toast button,.sv-event button,.sv-filters button,.sv-empty button{min-height:40px;padding:8px 12px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:12px;font-size:14px;font-weight:550;line-height:1.4;cursor:pointer;transition:border-color .14s;overflow-wrap:anywhere;white-space:normal;max-width:100%}
-:is(.sv-body,.sv-toast,.sv-event,.sv-filters,.sv-empty) button:is(:hover,[aria-pressed=true]){border-color:var(--accent-primary);background:color-mix(in srgb,var(--accent-primary) 14%,var(--bg-input))}
+.sv-body button,.sv-toast button,.sv-event button,.sv-filters button,.sv-empty button{min-height:44px;padding:8px 12px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:12px;font-size:14px;font-weight:550;line-height:1.4;cursor:pointer;transition:border-color .14s;overflow-wrap:anywhere;white-space:normal;max-width:100%}
+:is(.sv-body,.sv-toast,.sv-event,.sv-filters,.sv-empty) button:is(:hover,[aria-pressed=true]){border-color:var(--border-strong);background:var(--bg-canvas)}
 .sv-body :focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
 .sv-plan{padding:12px 0;border-bottom:1px solid var(--border-subtle)}
 .sv-plan button:first-child,.sv-event button:first-of-type{flex:1 1 110px;min-width:0;text-align:left;background:none;border:0;padding-inline:0;display:block}
 .sv-plan small,.sv-event small{display:block}
 .sv-commands{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
 .sv-commands button{text-align:left}
-.sv-empty{text-align:center;padding:28px 8px;color:var(--accent-primary)}
+.sv-empty{text-align:center;padding:28px 8px;color:var(--text-secondary)}
 .sv-empty p{margin:12px 0;text-align:center}
 .sv-event{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .sv-event time{flex-basis:100%;font-variant-numeric:tabular-nums}
@@ -35,9 +35,17 @@ dialog.sv-compact{inset:0;margin:auto;width:min(530px,94vw);height:fit-content;m
 .sv-panel .sv-stack{position:sticky;bottom:8px;margin:auto}
 .sv-toast{pointer-events:auto;backdrop-filter:blur(16px);background:var(--bg-elevated);font-size:14px;animation:sv-in .24s ease-out}
 .sv-toast span{flex:1;overflow-wrap:anywhere}
-.sv-avatar{display:inline-grid;place-items:center;border-radius:50%;width:32px;height:32px;background:color-mix(in srgb,var(--accent-primary) 25%,var(--bg-canvas));color:var(--text-primary);font-weight:700}
-.sv-avatar[data-accent=Cyan]{background:color-mix(in srgb,var(--accent-cyan) 26%,var(--bg-canvas))}
-.sv-avatar[data-accent=Saffron]{background:color-mix(in srgb,var(--accent-saffron) 30%,var(--bg-canvas))}
+#avatar:has(.sv-avatar){display:grid;place-items:center;flex:none;padding:0;width:44px;height:44px;border:none;background:none;line-height:1}
+.sv-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--text-primary);color:var(--bg-surface);font-weight:700;font-size:14px;letter-spacing:-.02em}
+.sv-avatar[data-accent=Sage]{background:#E2ECE5;color:#181715}
+.sv-avatar[data-accent=Peach]{background:#F4D5C0;color:#181715}
+.sv-event[data-urgent=true]{border-inline-start:3px solid var(--accent-primary)}
+.sv-stat:first-child{border-top:3px solid var(--accent-primary)}
+.sv-stat strong,.sv-event time,.sv-week span{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.sv-body h2,#deadlineDesk h2{letter-spacing:-.035em}
+.sv-toast,.sv-event{background:var(--bg-surface);box-shadow:var(--shadow)}
+.sv-event{border-color:var(--border-subtle);padding:16px}
+.sv-filters button[aria-pressed=true]{background:var(--text-primary);color:var(--bg-surface)}
 @media(max-width:767px){
   .sv-stack,.sv-panel .sv-stack{top:calc(12px + env(safe-area-inset-top));bottom:auto;right:0;left:0;margin:auto}
   dialog.sv-panel{border-radius:0}

@@ -5,11 +5,12 @@
 <header class="appbar"><nav aria-label="Main">
 <a href="./" class="brand"><img src="./favicon.svg" alt="" width="34" height="34">Suvadu</a>
 <div class="segments"><button id="workspace"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Workspace</button><button id="deadlines" data-icon="calendar">Deadlines</button><button id="history" data-icon="clock">Recent</button></div>
-<div class="right"><button id="about"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v12l5 3 3-2 3 2 5-3V6l-5-3-3 2zM12 5v14M4 9l4 2v3M20 15l-4-2v-3"/></svg>Sarvam Engine</button><button id="mode">Connecting…</button><button id="theme" aria-label="Switch theme"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button><button id="avatar" aria-label="Profile and settings">S</button></div>
+<div class="right"><button id="about"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v12l5 3 3-2 3 2 5-3V6l-5-3-3 2zM12 5v14M4 9l4 2v3M20 15l-4-2v-3"/></svg>Sarvam (7)</button><button id="mode">Connecting…</button><button id="theme" aria-label="Switch theme"><svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button><button id="avatar" aria-label="Profile and settings">S</button></div>
 </nav></header>
 <main>
 <section id="home">
-<div class="hero"><div class="lead"><h1>Turn any notice into <em>your next 2-minute move.</em></h1>
+<div class="hero"><div class="lead"><div class="kicker">Resolution 05 · Stop procrastinating</div>
+<h1>Turn any notice into your next <em>2-minute move.</em></h1>
 <p>Get a checklist, deadlines and a reply in your language. Start with one small step.</p></div></div>
 <dialog id="scan" aria-labelledby="scanTitle"><form method="dialog">
 <h2 id="scanTitle">Read this notice</h2>
@@ -29,16 +30,17 @@
 </div></div>
 </div>
 <div class="editor"><div id="attachment" hidden><button type="button" id="filename"></button><button type="button" id="remove" aria-label="Remove attachment">×</button></div>
-<textarea id="input" maxlength="3000" placeholder="Paste a circular, deadline or message here…" aria-label="Notice or instructions"></textarea>
-<div class="bar"><input type="file" hidden id="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
-<button id="attach" type="button" data-icon="clip">Scan photo / PDF / .txt</button>
-<button id="mic" type="button" data-icon="mic">Record voice</button>
-<button type="button" id="clear">Clear</button></div></div>
-<div class="line tools"><button type="button" id="translate" data-icon="lang">Translate</button>
-<button type="button" id="listen" data-icon="speaker">Listen</button>
+<textarea id="input" maxlength="3000" placeholder="Paste a notice, drop a WhatsApp screenshot or PDF, or record a voice note…" aria-label="Notice or instructions"></textarea>
+<div class="preview-chips" aria-label="What you get"><span data-icon="list">Checklist</span><span data-icon="clock">Focus timer</span><span data-icon="calendar">Calendar</span><span data-icon="mail">Reply draft</span></div>
+<button type="button" id="clear" aria-label="Clear notice">Clear</button></div>
+<div class="bar tools"><input type="file" hidden id="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
+<button id="attach" type="button" data-icon="clip" title="Scan photo, PDF or text file" aria-label="Scan photo or PDF">Scan Photo / PDF</button>
+<button id="mic" type="button" data-icon="mic" title="Record voice">Record Voice</button>
+<button type="button" id="translate" data-icon="lang" title="Translate" aria-label="Translate">Translate</button>
+<button type="button" id="listen" data-icon="speaker" title="Listen" aria-label="Listen">Listen</button>
 <button id="go">Create Action Plan <span>→</span></button></div></form>
 <div id="status" role="status"></div><button type="button" id="nativeExample" hidden></button></div>
-<aside class="surface"><div class="line"><h2 id="examplesTitle">Quick examples</h2><small>Free preview</small></div><div id="samples"></div></aside></div>
+<aside class="surface"><div class="line"><h2 id="examplesTitle">Quick examples</h2><small>Try instantly</small></div><div id="samples"></div></aside></div>
 <div id="services"><span>Powered by <b>sarvam</b></span><button data-for="attach">Document AI</button><button data-for="mic">Saaras</button><button data-for="go">Sarvam 105B</button><button data-for="translate">Mayura</button><button data-for="listen">Bulbul</button></div>
 </section>
 <section id="results" hidden>

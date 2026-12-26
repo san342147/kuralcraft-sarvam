@@ -36,7 +36,7 @@ Open the [public app](https://san342147.github.io/kuralcraft-sarvam/), paste the
 
 Use Node.js 24 and a current browser. Clone the repository and open its root folder. No package installation is required.
 
-On Windows, double-click **Connect.cmd** and enter your [Indus key](https://indus.sarvam.ai/key-management) at the hidden prompt. Keep the terminal open and use [the connected tab](http://127.0.0.1:4318) marked **Sarvam connected**. The launcher keeps the key in memory. Its short paid chat check verifies Sarvam 105B only.
+On Windows, double-click **Connect.cmd** and enter your [Indus key](https://indus.sarvam.ai/key-management) at the hidden prompt. Keep the terminal open and use [the connected tab](http://127.0.0.1:4318) marked **Live**. Choose Y to remember the key encrypted under your Windows profile outside the project. Choose N for memory only. Run Connect.cmd clear to forget a saved key. Its short paid chat check verifies Sarvam 105B only.
 
 Alternatively, set `SARVAM_API_KEY` in the server environment and run `npm start`. Open the address printed in the terminal. Without a key, this starts a private preview. Keep keys out of browser code, screenshots, synced folders and Git.
 
@@ -104,4 +104,4 @@ Use your browser’s **Install App** or **Add to Home Screen** command. After an
 - `npm run smoke` uses a shell-provided `SARVAM_API_KEY` for a short paid chat test.
 - For a combined live test, upload a screenshot of [sample.txt](sample.txt), record “List the deadlines and draft a reply”, then create a plan. Check both dates and their excerpts before export.
 
-The server listens on loopback. Keep it private. Hosting a connected API publicly requires authentication, spending controls and a deployment-specific origin policy.
+The default server listens on loopback. For an HTTPS phone demo, deploy render.yaml as a Render Blueprint and set SARVAM_API_KEY privately in the hosting dashboard. The generated SUVADU_ACCESS is a separate demo password for username suvadu. Give that password only to trusted reviewers through a private channel. Rotate after judging. Set a credit limit with the provider where available. The app limits live calls to 12 per minute per process. Static GitHub Pages has no server credentials.
