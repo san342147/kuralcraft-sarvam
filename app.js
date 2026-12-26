@@ -1,14 +1,14 @@
-import {setupDictate} from './dictate.js?v=91f9e014981b'
+import {setupDictate} from './dictate.js?v=52cb559e216d'
 setupDictate()
-import {setupEngine} from './engine.js?v=91f9e014981b'
-import {setupStudio} from './studio.js?v=91f9e014981b'
-import {setupOutput} from './output.js?v=91f9e014981b'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=91f9e014981b'
-import {localPlan,regional} from './plan.js?v=91f9e014981b'
-import {calendar} from './plan.js?v=91f9e014981b'
-import {examples} from './examples.js?v=91f9e014981b'
+import {setupEngine} from './engine.js?v=52cb559e216d'
+import {setupStudio} from './studio.js?v=52cb559e216d'
+import {setupOutput} from './output.js?v=52cb559e216d'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=52cb559e216d'
+import {localPlan,regional} from './plan.js?v=52cb559e216d'
+import {calendar} from './plan.js?v=52cb559e216d'
+import {examples} from './examples.js?v=52cb559e216d'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=91f9e014981b'
+import {desk} from './desk.js?v=52cb559e216d'
 const paths={
  spark:'M10 4l2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6ZM19 1v7m-3.5-3.5h7',
  zap:'M14 2 3 14h8l-1 8 11-13h-8z',
