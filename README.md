@@ -6,7 +6,29 @@ A student gets a circular with an abstract due on Monday and a lab visit on Wedn
 
 [Watch the 15-second live Sarvam 105B demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/) · [Run connected mode](#live-mode)
 
-The recording shows an English robotics notice becoming a Tamil checklist and reply. The public site runs in your browser without an API key. To reproduce the recording with Sarvam, use the connected server below.
+The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
+
+## Judge walkthrough
+
+1. Open [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) and paste “Submit the project report by 28 December 2026. Bring your college ID.”
+2. Select Tamil and choose **Translate**. Compare the date against the original. Close the translation and choose **Plan →** to generate a checklist.
+3. Check the deadline against its source, then open **Focus** to start the first task. Return to **Workspace** and select **Live** to inspect the calls made in this tab.
+
+### Render checks · 26 December 2026
+
+All seven routes returned HTTP 200 on the public deployment using synthetic inputs.
+
+| Product | Route | Observed result |
+| --- | --- | --- |
+| Document AI | `/document` | Read “Submit report by 28 December 2026.” from a PNG. |
+| Saaras | `/speech` | Transcribed the Bulbul audio as “Please submit the report on Monday.” |
+| Sarvam 105B | `/plan` | Generated “Project Report Submission Action Kit”. |
+| Sarvam Prism | `/triage` | Returned action and timing classifications with confidence values. |
+| Token Factory | `/search` | Ranked “Bring your college ID.” first for “What should I bring?” |
+| Mayura | `/translate` | Translated the walkthrough notice into Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia. |
+| Bulbul | `/listen` | Produced the English speech used for the Saaras check. |
+
+The ten-language check covered translation only. The audio round trip used English and the scan used English text. The [local translation examples](#live-translation-checks) below use a different notice.
 
 ## Start with a small action
 
@@ -18,7 +40,7 @@ Run **npm run build** for static output in dist. Run **node verify-evidence.js -
 
 ## Try it in a minute
 
-Open the [public app](https://san342147.github.io/kuralcraft-sarvam/), paste these lines in **Your notice** and choose **Create Action Plan**.
+Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarvam/), paste these lines and choose **Plan →**.
 
 > Please submit a two-page abstract by 28 December 2026.
 >
@@ -42,13 +64,13 @@ Alternatively, set `SARVAM_API_KEY` in the server environment and run `npm start
 
 ![Connected workspace with the notice editor and Sarvam controls](Suvadu-connected.jpg)
 
-**Reproduce the recording.** Choose Tamil, paste “Robotics club: Submit your team report by 28 December 2026. Include a circuit diagram and email the PDF to your mentor.” and choose **Create Action Plan**. Check off a task and compare the reminder against the notice. Generated phrasing can vary.
+**Reproduce the recording.** Choose Tamil, paste “Robotics club: Submit your team report by 28 December 2026. Include a circuit diagram and email the PDF to your mentor.” and choose **Plan →**. Check off a task and compare the reminder against the notice. Generated phrasing can vary.
 
 | What to try | Sarvam service | What to check |
 | --- | --- | --- |
 | Upload a PDF, PNG or JPEG up to 4 MB | [Document AI](https://docs.sarvam.ai/doc-ai/parse/response-format) | Compare extracted dates with the scan. TXT files are read locally. |
 | Record a voice instruction up to 25 seconds | [Saaras v4](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) | Review the transcript before creating the plan. |
-| Choose **Create Action Plan** with your own notice | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) | Review the tasks, quotes, dates and editable reply. |
+| Choose **Plan →** with your own notice | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) | Review the tasks, quotes, dates and editable reply. |
 | Choose **Translate** on up to 1,000 characters | [Mayura](https://docs.sarvam.ai/api/api-guides-tutorials/models/mayura) | Compare the translation with the unchanged source. |
 | Choose **Listen** on up to 1,500 characters | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api) | Play the notice, translation or draft aloud. |
 
@@ -58,7 +80,7 @@ Connected operations send the relevant content through your local server to Sarv
 
 Try “Submit the report tomorrow. Bring your ID card. Lunch is free.” in connected mode.
 
-1. Choose **Create Action Plan**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
+1. Choose **Plan →**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
 2. Ask “What identification is needed?” and select **Find evidence**. [Token Factory embeddings](https://docs.sarvam.ai/api/token-factory/embeddings-api) ranked “Bring your ID card.” first in our live test. The browser displays exact lines, which may still be irrelevant. Both tools send the original input to Sarvam on demand. Demo Preview searches keywords locally.
 3. Use **Save on this device → Deadlines → Start 5 min**. Work on the first unfinished task, pause as needed, then choose **Mark done** to save progress and advance. Keep the tab open for the timer.
 

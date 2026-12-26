@@ -36,7 +36,12 @@ function modal(title,body){
 $('close').onclick=()=>$('panel').close()
 function syncControls(){
   const empty=!($('input').value.trim()||source)
-  for(const id of ['translate','listen','clear'])$(id).disabled=busy||empty
+  $('clear').disabled=busy||empty
+  for(const id of ['translate','listen']){
+    const label=id==='translate'?'Translate':'Listen'
+    $(id).disabled=busy
+    $(id).title=empty?label+' with a sample notice':label+' selected text or full notice'
+  }
 }
 $('input').addEventListener('input',syncControls)
 function say(message='',bad=false){
@@ -58,7 +63,7 @@ function post(path,body,headers={}){
 async function request(path,body,headers={}){
   if(!regionalLive&&regional[$('language').value]&&['plan','translate','listen'].includes(path))
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
-  const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Reopen Connect.cmd and keep its window open on port 4318.')})
+  const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Check your connection and try again.')})
   const data=await res.json()
   if(!res.ok)throw Error(({search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
@@ -102,7 +107,26 @@ const speakOrTranslate=async(path,passage,language=$('language').value)=>{
 }
 for(const path of ['translate','listen'])$(path).onclick=()=>{
   const box=$('input')
-  speakOrTranslate(path,box.value.slice(box.selectionStart,box.selectionEnd)||box.value||source)
+  if(!live){
+    modal('Use live Sarvam','Translation and audio are available in the public app. Your notice stays here until you paste it there.')
+    const link=add('content','a','Open live Suvadu ↗')
+    link.href='https://suvadu-kuralcraft.onrender.com/'
+    link.target='_blank'; link.rel='noopener'
+    return
+  }
+  const selected=box.value.slice(box.selectionStart,box.selectionEnd).trim()
+  let passage=selected||box.value.trim()||source
+  if(!passage){
+    const language=$('language').value
+    const tamil='வெள்ளிக்கிழமைக்குள் உங்கள் அறிக்கையைச் சமர்ப்பிக்கவும்.'
+    const english='Submit your report by Friday.'
+    passage=path==='translate'?(language==='English'?tamil:english):
+      language==='Tamil'?tamil:regional[language]?.[4]||(language==='Hindi'?'शुक्रवार तक अपनी रिपोर्ट जमा करें।':english)
+    box.value=passage
+    box.dispatchEvent(new Event('input'))
+    say('Sample loaded. Replace it with your own notice anytime.')
+  }
+  speakOrTranslate(path,passage)
 }
 $('readDraft').onclick=()=>speakOrTranslate('listen',$('draft').value)
 $('filename').onclick=()=>modal('Extracted notice',source)
