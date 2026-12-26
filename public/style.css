@@ -58,7 +58,26 @@ body:has(#home:not([hidden])) #workspace:after,body:has(#deadlineDesk:not([hidde
 #avatar .sv-avatar{border:1px solid var(--border)}
 .dock{display:none}
 main{flex:1;padding-block:clamp(24px,4.7vh,48px) 32px}
-.hero{margin-bottom:clamp(20px,3.5vh,32px)}
+.hero{margin-bottom:clamp(20px,3.5vh,32px);position:relative}
+.hero em{position:relative;display:inline-block}
+.underline{position:absolute;top:91%;width:98%;height:10px;left:1%;pointer-events:none}
+.underline path{stroke-dasharray:1;animation:ink .68s .27s var(--ease) backwards}
+@keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.flight{position:absolute;width:18%;right:1%;top:0;pointer-events:none;overflow:visible}
+.fly{transform-origin:172px 51px;animation:glide 1.05s var(--ease) backwards;filter:drop-shadow(0 9px 6px #7b341524)}
+@keyframes glide{0%{opacity:0;transform:translate(-115px,60px) rotate(28deg) scale(.55)}58%{opacity:1;transform:translate(-24px,30px) rotate(-14deg)}100%{transform:none}}
+@media(min-width:980px){.hero h1{max-width:78%;font-size:clamp(40px,4.55vw,62px);text-wrap:pretty}.hero .flight{top:7%}}
+@media(max-width:979px){.flight{display:none}}
+.workspace aside.surface{animation-delay:90ms}
+#samples button:nth-child(2){animation-delay:110ms}
+#samples button:nth-child(3){animation-delay:160ms}
+#samples button:nth-child(4){animation-delay:210ms}
+#results:not([hidden]) .moveCard,#results:not([hidden]) .outDeck,#tasks label{animation:unfold .48s var(--ease) backwards}
+#results:not([hidden]) .outDeck{animation-delay:90ms}
+#tasks label:nth-child(2){animation-delay:.14s}
+#tasks label:nth-child(3){animation-delay:.2s}
+#tasks label:nth-child(n+4){animation-delay:.25s}
+@keyframes unfold{from{opacity:0;transform:perspective(900px) translateY(14px) rotateX(-8deg)}to{opacity:1;transform:none}}
 .kicker{font:500 .71rem/1.5 var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.105em;margin-bottom:10px}
 h1{font-size:clamp(2rem,4.05vw,3.36rem);font-weight:800;letter-spacing:-.055em;line-height:1.12;text-wrap:balance}
 h1 em{font:italic 400 1.19em/1 "Instrument Serif",Georgia,serif;letter-spacing:-.035em;color:var(--accent);white-space:nowrap}
