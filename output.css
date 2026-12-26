@@ -3,10 +3,10 @@
 #results :is(button,select){min-height:44px}
 #results :is(input:not([type=checkbox]),select,textarea){background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:10px;padding:10px;font:inherit}
 #results :is(select,button){text-overflow:ellipsis;overflow:hidden}
-#results :is(button[aria-pressed=true],#moveSprint,#focusRun){color:var(--text-primary);background:color-mix(in srgb,var(--accent-primary) 25%,var(--bg-elevated));border:1px solid var(--accent-primary)}
-.moveCard,.outDeck{border:1px solid var(--border-strong);border-radius:20px;padding:20px;background:var(--bg-surface);backdrop-filter:blur(16px)}
+#results :is(button[aria-pressed=true],#moveSprint,#focusRun){color:var(--text-primary);background:color-mix(in srgb,var(--accent-primary) 10%,var(--bg-elevated));border:1px solid var(--accent-primary)}
+.moveCard,.outDeck{border:1px solid var(--border-strong);border-radius:20px;padding:20px;background:var(--bg-surface);box-shadow:var(--shadow)}
 .moveCard,.outRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.moveCard{justify-content:space-between;margin:16px 0;background:linear-gradient(115deg,color-mix(in srgb,var(--accent-primary) 17%,var(--bg-surface)),var(--bg-surface))}
+.moveCard{justify-content:space-between;margin:16px 0;background:var(--bg-surface);border-left:4px solid var(--accent-primary)}
 .moveCard>div:first-child{flex:1 1 320px}
 .moveCard small,#outDue,#outPrism{font-weight:700;color:var(--text-primary)}
 .moveCard h3{margin:8px 0;font-size:1.15rem}
@@ -15,7 +15,7 @@
 .outNav{position:relative;display:flex;margin-bottom:12px;border-bottom:1px solid var(--border-strong)}
 .outNav button{flex:1;padding:8px 4px;border:0;background:none;color:var(--text-secondary);line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .outNav [aria-selected=true]{color:var(--text-primary);font-weight:700}
-.outNav span{position:absolute;bottom:0;left:0;height:3px;width:1px;background:var(--accent-primary);transform-origin:left;transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.outNav span{position:absolute;bottom:0;left:0;height:3px;width:1px;background:var(--text-primary);transform-origin:left;transition:transform .24s cubic-bezier(.22,1,.36,1)}
 .outDeck article{margin:0;border:0;background:none;box-shadow:none;padding:0;animation:outIn .24s both}
 .outDeck :is(label,textarea,progress){width:100%}
 .outDeck textarea{min-height:170px;resize:vertical;display:block}
@@ -24,16 +24,16 @@
 #tasks label{border-bottom:1px solid var(--border-subtle)}
 #tasks label button{margin-left:auto;flex:none;min-width:44px;display:grid;place-items:center}
 #tasks label:has(:checked){text-decoration:line-through;color:var(--text-secondary)}
-#tasks label input,#events input{width:20px;height:20px;flex:none;accent-color:var(--accent-primary)}
+#tasks label input,#events input{width:20px;height:20px;flex:none;accent-color:var(--text-primary)}
 #tasks label input:checked{animation:outIn .14s}
 #events .quote{white-space:normal;text-align:left;color:var(--text-secondary)}
 .outDeck form input{flex:1 1 160px}
 .outEmpty{text-align:center;padding:16px;color:var(--text-secondary)}
 .outEmpty svg{color:var(--accent-primary)}
-#outPrism:not(:empty),#outDue{display:inline-block;border-radius:999px;padding:5px 10px;font-size:.78rem;border:1px solid var(--border-strong);background:color-mix(in srgb,var(--accent-saffron) 10%,var(--bg-surface))}
+#outPrism:not(:empty),#outDue{display:inline-block;border-radius:999px;padding:5px 10px;font-size:.78rem;border:1px solid var(--border-strong);background:color-mix(in srgb,var(--text-secondary) 6%,var(--bg-surface))}
 #focusDial{position:relative;max-width:230px;aspect-ratio:1;margin:20px auto;display:grid;place-items:center}
 #focusDial svg{position:absolute;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:var(--border-strong);stroke-width:5}
-#focusArc{stroke:var(--accent-cyan);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+#focusArc{stroke:var(--accent-primary);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 #focusDial.running:before{content:"";position:absolute;inset:10%;border-radius:50%;background:color-mix(in srgb,var(--accent-primary) 15%,transparent);animation:outBreathe 3s ease-in-out infinite alternate}
 #focusClock{position:relative;font:600 2.5rem 'JetBrains Mono',monospace;color:var(--text-primary)}
 .focusView{text-align:center}
@@ -45,7 +45,7 @@
 .voiceWave{display:flex;gap:3px;height:32px;align-items:center}
 .voiceWave i{background:var(--accent-cyan);width:3px;border-radius:2px}
 .playing .voiceWave i{animation:outPulse .5s ease infinite alternate}
-#voiceSeek{width:120px;accent-color:var(--accent-primary)}
+#voiceSeek{width:120px;accent-color:var(--accent-cyan)}
 .outDeck [aria-busy=true] #voiceStatus{display:block;animation:outBreathe .7s infinite alternate}
 @keyframes outPulse{to{transform:scaleY(.2)}}
 @keyframes outBreathe{to{opacity:.6;transform:scale(.97)}}
@@ -59,3 +59,10 @@
 #results .outNav button:first-of-type{flex:1.15}
 }
 @media(prefers-reduced-motion:reduce){#results *,#results *:before{transition:none!important;animation:none!important}}
+
+#outCount,#outDue,#outPrism,.moveCard small{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+#results button[aria-pressed=true]{background:var(--text-primary);color:var(--bg-surface);border-color:var(--text-primary)}
+#results .outDeck textarea{resize:none}
+#results .outDeck :is(input:not([type=checkbox]),select){min-height:44px}
+#results .outDeck .proof{box-shadow:none;margin-top:16px;background:var(--bg-input)}
+#results .outDeck #outPrism:not(:empty){color:var(--accent-cyan)}

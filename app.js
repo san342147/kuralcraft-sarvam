@@ -1,10 +1,10 @@
-import {setupEngine} from './engine.js?v=445baa083b5f'
-import {setupStudio} from './studio.js?v=445baa083b5f'
-import {setupOutput} from './output.js?v=445baa083b5f'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=445baa083b5f'
-import {localPlan,regional} from './plan.js?v=445baa083b5f'
-import {calendar} from './plan.js?v=445baa083b5f'
-import {examples} from './examples.js?v=445baa083b5f'
+import {setupEngine} from './engine.js?v=0199539ef15e'
+import {setupStudio} from './studio.js?v=0199539ef15e'
+import {setupOutput} from './output.js?v=0199539ef15e'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=0199539ef15e'
+import {localPlan,regional} from './plan.js?v=0199539ef15e'
+import {calendar} from './plan.js?v=0199539ef15e'
+import {examples} from './examples.js?v=0199539ef15e'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
@@ -30,7 +30,13 @@ function modal(title,body){
   $('panel').showModal()
 }
 $('close').onclick=()=>$('panel').close()
+function syncControls(){
+  const empty=!($('input').value.trim()||source)
+  for(const id of ['translate','listen','clear'])$(id).disabled=busy||empty
+}
+$('input').addEventListener('input',syncControls)
 function say(message='',bad=false){
+  syncControls()
   $('status').textContent=message
   $('status').className=bad?'error':''
 }
@@ -39,7 +45,7 @@ function lock(value){
   document.body.classList.toggle('working',value)
   $('replay').disabled=value
   document.querySelectorAll('#composer button,#composer select,#samples button,#new,#history,#services button,#readDraft').forEach(b=>b.disabled=value)
-  $('input').readOnly=value
+  $('input').readOnly=value;syncControls()
 }
 const engine=setupEngine({$,icon,live:()=>live})
 function post(path,body,headers={}){
@@ -165,7 +171,7 @@ $('mic').onclick=async()=>{
       clearTimeout(timer)
       stream.getTracks().forEach(t=>t.stop())
       $('mic').classList.remove('active')
-      $('mic').innerHTML=icon('mic')+'Record voice'
+      $('mic').innerHTML=icon('mic')+'Record Voice'
       $('mic').disabled=true
       $('mic').setAttribute('aria-label','Record a voice note')
       say('Transcribing with Saaras…')
@@ -551,7 +557,7 @@ for(const b of document.querySelectorAll('[data-for]'))b.onclick=()=>{
   if(b.dataset.for==='go'){$('input').focus();say('Add a notice and choose Create Action Plan to run Sarvam 105B.');return}
   $(b.dataset.for).click()
 }
-if(localHost){
+if(localHost||location.hostname.endsWith('.onrender.com')){
   try{
     const state=await (await fetch('/status')).json()
     live=state.configured===true
@@ -559,19 +565,20 @@ if(localHost){
     regionalLive=state.regionalLanguages===true
   }catch{say('Local server unavailable. Using Demo Preview.',true)}
 }
-$('mode').textContent=live?'Live Sarvam':'Demo Preview'
+$('mode').textContent=live?'Live':'Demo Preview'
 $('mode').title=live?'Server key configured · view session activity':'Local examples and text planning · no live Sarvam key'
 $('mode').classList.toggle('live',live)
 if(!live){
   $('mic').title=$('translate').title=$('listen').title='Requires the connected local app'
   $('file').accept='.txt'
-  $('attach').innerHTML=icon('clip')+'Upload .txt'
+  $('attach').innerHTML=icon('clip')+'Text file';$('attach').title='Upload a text file';$('attach').ariaLabel='Upload a text file'
   $('input').placeholder='Paste a notice, one task per line. Try “Submit project by 28 December 2026.”'
   $('status').textContent='Local text planning · Connect Sarvam for scans and voice.'
 }else{
-  say('Sarvam 105B · Upload PDF, JPG, PNG or TXT up to 4 MB. Review before sharing.')
+  say('Supports 10 Indian languages · Instant .ics export · Max 4 MB PDF/JPG/PNG')
 }
 setupLanguages()
+syncControls()
 function setupLanguages(){
   const select=$('language'),trigger=$('choose'),menu=$('languages')
   const names=[['en','A'],['ta','அ'],['hi','अ']]

@@ -1,9 +1,9 @@
-import {readPlans,savePlan,removePlan} from './saved.js?v=445baa083b5f'
+import {readPlans,savePlan,removePlan} from './saved.js?v=0199539ef15e'
 
 export function setupStudio({$,open,recent,reset,focus,engine}) {
   const key='suvadu.studio.v1'
-  const state={name:'',role:'Student',org:'',accent:'Indigo',speed:1,speaker:'shubh',lead:1440,
-    theme:'dark',reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,days:{}}
+  const state={name:'',role:'Student',org:'',accent:'Paper',speed:1,speaker:'shubh',lead:1440,
+    theme:'light',reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,days:{}}
   try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
   const settings=()=>({speed:state.speed,speaker:state.speaker,lead:state.lead})
   const el=(p,tag,text='',cls='')=>{
@@ -59,18 +59,26 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     root.dataset.theme=state.theme
     root.dataset.motion=state.reduce?'reduce':'full'
     const light=state.theme==='light'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#F7F6F3':'#07090F')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#F6F3EC':'#0C0C0E')
     if($('theme')){
       $('theme').title='Switch to '+(light?'dark':'light')+' theme'
       $('theme').setAttribute('aria-label',$('theme').title)
+      $('theme').querySelector('svg path')?.setAttribute('d',light
+        ?'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z'
+        :'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0')
     }
     const avatar=$('avatar')
     if(!avatar)return
     avatar.replaceChildren()
     const initials=state.name.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()||'S'
     el(avatar,'span',initials,'sv-avatar').dataset.accent=state.accent
-    el(avatar,'small',streak()+'d')
-    avatar.setAttribute('aria-label','Profile and settings, '+streak()+' day streak')
+    avatar.setAttribute('aria-label','Profile and settings')
+  }
+  if(!state.paperTheme){
+    state.paperTheme=true
+    state.theme='light'
+    state.accent=state.accent==='Cyan'?'Sage':state.accent==='Saffron'?'Peach':'Paper'
+    save()
   }
   paint()
   const theme=()=>{state.theme=state.theme==='dark'?'light':'dark';paint();save()}
@@ -122,9 +130,9 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     field('Display name','name')
     field('Role','role',['Student','Developer','Founder','Working Pro'])
     field('College or organisation','org')
-    field('Avatar colour','accent',['Indigo','Cyan','Saffron'])
+    field('Avatar colour','accent',['Paper','Sage','Peach'])
     field('Default language','language',Array.from($('language').options,o=>[o.value,o.text]))
-    field('Theme','theme',[['dark','Dark'],['light','Light']])
+    field('Theme','theme',[['light','Warm Studio Paper'],['dark','Graphite Noir']])
     field('Bulbul voice','speaker',[['shubh','Shubh'],['kavitha','Kavitha']])
     field('Playback speed','speed',[[.8,'0.8×'],[1,'1×'],[1.25,'1.25×']])
     field('Reminder lead time','lead',[[1440,'1 day'],[120,'2 hours'],[30,'30 minutes']])
@@ -150,7 +158,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
   const launch=fn=>()=>{dialog.close();fn()}
   function empty(root,text){
     const block=el(root,'div','','sv-empty')
-    block.innerHTML='<svg width="72" height="58" viewBox="0 0 72 58" fill="none" stroke="currentColor" stroke-width="2"><rect x="12" y="8" width="44" height="42" rx="8"/><path d="M12 21h44M24 3v10M44 3v10M24 34l6 6 12-13M60 30h10m-5-5v10"/></svg>'
+    block.innerHTML='<svg width="72" height="58" viewBox="0 0 72 58" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="12" y="8" width="44" height="42" rx="8"/><path d="M12 21h44M24 3v10M44 3v10M24 34l6 6 12-13M60 30h10m-5-5v10"/></svg>'
     el(block,'p',text)
     btn(block,'Try a sample',launch(()=>{reset();$('samples').querySelector('button')?.click()}))
   }
@@ -252,6 +260,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
         if(filter!=='All'&&filter!==group)continue
         if(!groups.has(group)){el(timeline,'h4',group);groups.set(group,true)}
         const row=el(timeline,'div','','sv-event')
+        row.dataset.urgent=String(d<=0)
         const time=el(row,'time')
         time.dateTime=event.date
         if(items.some(x=>x.event.date===event.date&&x.plan.id!==plan.id))el(row,'small','Multiple plans due')

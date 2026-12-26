@@ -5,17 +5,17 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07090F",
-  "theme_color": "#07090F",
+  "background_color": "#F6F3EC",
+  "theme_color": "#F6F3EC",
   "description": "Turn college notices into checklists and calendar reminders.",
   "icons": [
     {
-      "src": "./icon-192.png?v=445baa083b5f",
+      "src": "./icon-192.png?v=0199539ef15e",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png?v=445baa083b5f",
+      "src": "./icon-512.png?v=0199539ef15e",
       "sizes": "512x512",
       "type": "image/png"
     }

@@ -15,8 +15,8 @@ export function setupEngine({$,icon,live}){
     const chip=document.createElement('button')
     chip.type='button'
     chip.title=role
-    chip.innerHTML=icon(symbol)+'<span>'+name+'</span><small></small>'
-    chip.onclick=open
+    chip.innerHTML='<b>'+String(stats.size+1).padStart(2,'0')+'</b>'+icon(symbol)+'<span>'+name+'</span><small></small>'
+    chip.onclick=()=>open(path)
     strip.append(chip)
     stats.set(path,{chip,count:0,name,model,role,symbol})
   }
@@ -29,7 +29,7 @@ export function setupEngine({$,icon,live}){
       stat.textContent=count?({pending:'Running',ok:'Passed',error:'Failed'})[status]+' · '+count+' request'+(count===1?'':'s')+' · '+ms+' ms':live()?'Ready · untested':'Demo · idle'
     }
   }
-  function open(){
+  function open(selected){
     $('heading').textContent='Sarvam Engine'
     const box=$('content')
     box.textContent=live()?'Live Sarvam · Requests and round-trip time in this tab. Only the tools you use consume credits.':'Demo Preview · Examples and text planning run locally. Start Connect.cmd for live requests.'
@@ -43,14 +43,15 @@ export function setupEngine({$,icon,live}){
     const grid=document.createElement('div')
     grid.className='engineGrid'
     box.append(grid)
-    for(const item of stats.values()){
+    for(const [path,item] of stats){
       const el=document.createElement('div')
       el.innerHTML='<b>'+icon(item.symbol)+item.name+'</b><code>'+item.model+'</code><p>'+item.role+'</p><small></small>'
+      if(path===selected)el.className='inspected'
       grid.append(el)
       item.stat=el.querySelector('small')
       draw(item)
     }
-    $('panel').showModal()
+    $('panel').showModal();grid.querySelector('.inspected')?.scrollIntoView({block:'nearest'})
   }
   async function track(path,request){
     const item=stats.get(path)
