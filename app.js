@@ -1,10 +1,10 @@
-import {setupEngine} from './engine.js?v=0199539ef15e'
-import {setupStudio} from './studio.js?v=0199539ef15e'
-import {setupOutput} from './output.js?v=0199539ef15e'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=0199539ef15e'
-import {localPlan,regional} from './plan.js?v=0199539ef15e'
-import {calendar} from './plan.js?v=0199539ef15e'
-import {examples} from './examples.js?v=0199539ef15e'
+import {setupEngine} from './engine.js?v=32dd92216467'
+import {setupStudio} from './studio.js?v=32dd92216467'
+import {setupOutput} from './output.js?v=32dd92216467'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=32dd92216467'
+import {localPlan,regional} from './plan.js?v=32dd92216467'
+import {calendar} from './plan.js?v=32dd92216467'
+import {examples} from './examples.js?v=32dd92216467'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
@@ -158,7 +158,14 @@ $('mic').onclick=async()=>{
   if(recorder?.state==='recording'){recorder.stop();return}
   if(!live)return explain()
   if(!navigator.mediaDevices||!window.MediaRecorder)return say('Microphone unavailable. Type your instructions.',true)
-  if(!confirm('Record up to 25 seconds and send the clip to Sarvam Saaras for transcription?'))return
+  const consent=$('voiceConsent')
+  $('spoken').replaceChildren(new Option('Detect automatically',''),...Array.from($('language').options,o=>new Option(o.text,o.value)))
+  consent.returnValue=''
+  const closed=new Promise(resolve=>consent.addEventListener('close',resolve,{once:true}))
+  consent.showModal()
+  await closed
+  if(consent.returnValue!=='record')return
+  const spoken=$('spoken').value
   lock(true)
   let stream
   try{
@@ -176,7 +183,7 @@ $('mic').onclick=async()=>{
       $('mic').setAttribute('aria-label','Record a voice note')
       say('Transcribing with Saaras…')
       try{
-        const response=await post('speech',new Blob(parts,{type:recorder.mimeType}))
+        const response=await post('speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
