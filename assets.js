@@ -1,5 +1,5 @@
-export const scripts=['app','plan','saved','examples','engine','studio','output'].map(n=>n+'.js')
-export const styles=['style','engine','studio','output'].map(n=>n+'.css')
+export const scripts=['app','plan','saved','examples','engine','studio','output','desk'].map(n=>n+'.js')
+export const styles=['style','engine','studio','output','desk'].map(n=>n+'.css')
 export const binary=['icon-180.png','icon-192.png','icon-512.png','jakarta.woff2','mono.woff2','instrument.woff2']
 export const textFiles=['index.html','manifest.webmanifest','favicon.svg','jakarta-license.txt','mono-license.txt','instrument-license.txt',...scripts,...styles]
 export function head(html){

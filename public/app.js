@@ -6,7 +6,11 @@ import {localPlan,regional} from './plan.js'
 import {calendar} from './plan.js'
 import {examples} from './examples.js'
 const $=id=>document.getElementById(id)
+import {desk} from './desk.js'
 const paths={
+ spark:'M10 4l2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6ZM19 1v7m-3.5-3.5h7',
+ zap:'M14 2 3 14h8l-1 8 11-13h-8z',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
  speaker:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6M19 5q6 7 0 14',
  clock:'M3 12a9 9 0 1 0 2-5.7L3 9m0-5v5h5m4-2v5l3 2',
@@ -178,7 +182,7 @@ $('mic').onclick=async()=>{
       clearTimeout(timer)
       stream.getTracks().forEach(t=>t.stop())
       $('mic').classList.remove('active')
-      $('mic').innerHTML=icon('mic')+'Record Voice'
+      $('mic').innerHTML=icon('mic')+'Voice'
       $('mic').disabled=true
       $('mic').setAttribute('aria-label','Record a voice note')
       say('Transcribing with Saaras…')
@@ -572,15 +576,15 @@ if(localHost||location.hostname.endsWith('.onrender.com')){
     regionalLive=state.regionalLanguages===true
   }catch{say('Local server unavailable. Using Demo Preview.',true)}
 }
-$('mode').textContent=live?'Live':'Demo Preview'
+$('mode').textContent=live?'Live':'Demo mode'
 $('mode').title=live?'Server key configured · view session activity':'Local examples and text planning · no live Sarvam key'
 $('mode').classList.toggle('live',live)
 if(!live){
   $('mic').title=$('translate').title=$('listen').title='Requires the connected local app'
   $('file').accept='.txt'
-  $('attach').innerHTML=icon('clip')+'Text file';$('attach').title='Upload a text file';$('attach').ariaLabel='Upload a text file'
+  $('attach').title='Text files in demo mode. Live mode also scans PDF, JPG and PNG.'
   $('input').placeholder='Paste a notice, one task per line. Try “Submit project by 28 December 2026.”'
-  $('status').textContent='Local text planning · Connect Sarvam for scans and voice.'
+  $('status').textContent='Paste text or upload TXT. Scans and voice need live access.'
 }else{
   say('Supports 10 Indian languages · Instant .ics export · Max 4 MB PDF/JPG/PNG')
 }
@@ -761,3 +765,5 @@ form.ondrop=e=>{
   $('file').files=e.dataTransfer.files
   $('file').dispatchEvent(new Event('change'))
 }
+
+desk({$,examples,studio,live,calendar,download,speakOrTranslate})

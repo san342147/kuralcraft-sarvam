@@ -9,13 +9,10 @@
 </nav></header>
 <main>
 <section id="home">
-<div class="hero"><div class="lead"><div class="kicker">Resolution 05 · Stop procrastinating</div>
-<h1>Turn any notice into your next <em>2-minute move.<svg class="underline" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 11Q144 -2 316 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"/></svg></em></h1>
-<svg class="flight" viewBox="0 0 230 140" aria-hidden="true">
-<path d="M8 104C46 134 130 128 112 77C101 44 44 78 85 97C108 108 146 92 168 60" stroke="var(--muted)" stroke-dasharray="4 6" stroke-linecap="round" stroke-width="1.6" fill="none"/>
-<g class="fly"><path d="M124 35L218 8L164 91L157 54Z" fill="#D94E28"/><path d="M124 35L218 8L157 54Z" fill="#F69164"/><path d="M157 54L218 8L169 60L164 91Z" fill="#92341E"/><path d="M169 60L218 8L199 79Z" fill="#EF643C"/><path d="M157 54L218 8" stroke="#FFDFBF" stroke-width="1.4"/></g>
-</svg>
-<p>Get a checklist, deadlines and a reply in your language. Start with one small step.</p></div></div>
+<div class="spread"><div class="write"><div class="hero"><div class="lead"><div class="kicker">Resolution 05 · Stop procrastinating</div>
+<h1>Turn chaotic notices<br>into one <em>2-minute move.<svg class="underline" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 11Q144 -2 316 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"/></svg></em></h1>
+
+<p>Get a checklist, calendar reminders and a reply in your language.</p></div></div>
 <dialog id="voiceConsent" aria-labelledby="voiceTitle"><form method="dialog">
 <h2 id="voiceTitle">Record a voice note</h2>
 <p>Send up to 25 seconds of audio to Sarvam Saaras for transcription. Review the text before creating a plan.</p>
@@ -40,18 +37,32 @@
 </div></div>
 </div>
 <div class="editor"><div id="attachment" hidden><button type="button" id="filename"></button><button type="button" id="remove" aria-label="Remove attachment">×</button></div>
-<textarea id="input" maxlength="3000" placeholder="Paste a notice, drop a WhatsApp screenshot or PDF, or record a voice note…" aria-label="Notice or instructions"></textarea>
+<textarea rows="2" id="input" maxlength="3000" placeholder="Paste a notice, drop a WhatsApp screenshot or PDF, or record a voice note…" aria-label="Notice or instructions"></textarea>
 <div class="preview-chips" aria-label="What you get"><span data-icon="list">Checklist</span><span data-icon="clock">Focus timer</span><span data-icon="calendar">Calendar</span><span data-icon="mail">Reply draft</span></div>
 <button type="button" id="clear" aria-label="Clear notice">Clear</button></div>
 <div class="bar tools"><input type="file" hidden id="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
 <button id="attach" type="button" data-icon="clip" title="Scan photo, PDF or text file" aria-label="Scan photo or PDF">Scan Photo / PDF</button>
-<button id="mic" type="button" data-icon="mic" title="Record voice">Record Voice</button>
+<button id="mic" type="button" data-icon="mic" title="Record voice">Voice</button>
 <button type="button" id="translate" data-icon="lang" title="Translate" aria-label="Translate">Translate</button>
 <button type="button" id="listen" data-icon="speaker" title="Listen" aria-label="Listen">Listen</button>
-<button id="go">Create Action Plan <span>→</span></button></div></form>
+<button id="go">Plan <span>→</span></button></div></form>
 <div id="status" role="status"></div><button type="button" id="nativeExample" hidden></button></div>
-<aside class="surface"><div class="line"><h2 id="examplesTitle">Quick examples</h2><small>Try instantly</small></div><div id="samples"></div></aside></div>
+<div id="samples" aria-label="Try a sample"></div></div></div>
+<section id="scene" aria-label="Sample transformation">
+<div class="caption"><span>01 / INBOX</span><span>● &nbsp; SAMPLE</span></div>
+<div class="memo"><b>Final year review</b><p>Submit your abstract by <mark>28 Dec</mark>. Bring a printout and your college ID to Lab 3 on the 30th!</p></div>
+<svg class="trail" viewBox="0 0 340 80" aria-hidden="true"><path d="M88 0C88 59 249 9 249 80"/><path d="M88 0C88 59 249 9 249 80"/></svg>
+<div class="step"><small>02 / FIRST MOVE</small><button id="startSample">Outline your abstract ↗</button>
+<div class="stepFoot"><button id="soundSample" aria-label="Hear Tamil sample with Bulbul"><span id="wave"></span> தமிழ்</button><span>Prism · High priority</span></div>
+<button class="dial" id="stageClock" aria-label="Start or pause focus timer">25:00</button></div>
+</section></div>
+<div class="engineTitle">Sarvam Engine <small>01 → 07</small></div>
 <div id="services"><span>Powered by <b>sarvam</b></span><button data-for="attach">Document AI</button><button data-for="mic">Saaras</button><button data-for="go">Sarvam 105B</button><button data-for="translate">Mayura</button><button data-for="listen">Bulbul</button></div>
+<div class="tiles">
+<section class="scripts"><small>10 INDIAN LANGUAGES</small><div id="scriptLine"></div><button id="pickLang">Choose language ↗</button></section>
+<section class="pom"><small>FOCUS SPRINT</small><div><button id="two">2 min</button><button id="long">25 min</button></div><button id="run">Start sprint</button><button id="miniClock" class="dial">25:00</button></section>
+<section class="sendTile"><small>EXPORT & SHARE · SAMPLE</small><p>I’ll submit my abstract by 28 December.</p><div><button id="sampleCal">↓ .ics</button><button id="sampleCopy">Copy reply</button></div></section>
+</div>
 </section>
 <section id="results" hidden>
 <div class="line result-actions"><button id="back">← &nbsp; Edit request</button><button id="sampleEdit" hidden>Edit example →</button><button id="keepPlan">Save on this device</button></div><div id="badge"></div><p id="savedStatus" role="status"></p>
