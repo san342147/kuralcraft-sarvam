@@ -1,3 +1,4 @@
+import {dictate} from './dictate.js'
 import {createServer} from 'node:http'
 import {authorize,dailyBudget} from './hosted.js'
 import {readFile} from 'node:fs/promises'
@@ -69,7 +70,7 @@ export const server=createServer(async(req,res)=>{
     if(shared&&req.headers['x-forwarded-proto']!=='https')return send(403,{error:'Use HTTPS.'})
     if(hosted&&!shared&&!authorize(req,res,expected,process.env.SUVADU_ACCESS))return
     if(req.headers.host!==expected)return send(403,{error:'Open the local address printed in the terminal.'})
-    if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen','triage','search'],regionalLanguages:true})
+    if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen','triage','search','dictate'],regionalLanguages:true})
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
       const file=files[req.url]
       const content=await readFile(new URL('public/'+file,import.meta.url))
@@ -94,6 +95,7 @@ export const server=createServer(async(req,res)=>{
     const body=Buffer.concat(parts)
     if(req.url==='/search')return send(200,await evidence(JSON.parse(body.toString()),call))
     const type=req.headers['content-type']?.split(';')[0]
+    if(req.url==='/dictate')return send(200,await dictate(body,type,req.headers['x-spoken'],call))
     if(req.url==='/translate'||req.url==='/listen'){
       const {text,language,speaker}=JSON.parse(body.toString())
       const target=languageCode(language)

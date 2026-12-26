@@ -1,3 +1,5 @@
+import {setupDictate} from './dictate.js'
+setupDictate()
 import {setupEngine} from './engine.js'
 import {setupStudio} from './studio.js'
 import {setupOutput} from './output.js'
@@ -65,7 +67,7 @@ async function request(path,body,headers={}){
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Check your connection and try again.')})
   const data=await res.json()
-  if(!res.ok)throw Error(({search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
+  if(!res.ok)throw Error(({search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
 let extended=false,regionalLive=false
@@ -193,7 +195,7 @@ $('mic').onclick=async()=>{
   consent.showModal()
   await closed
   if(consent.returnValue!=='record')return
-  const spoken=$('spoken').value
+  const spoken=$('spoken').value,clean=$('useDictate').checked
   lock(true)
   let stream
   try{
@@ -209,13 +211,13 @@ $('mic').onclick=async()=>{
       $('mic').innerHTML=icon('mic')+'Voice'
       $('mic').disabled=true
       $('mic').setAttribute('aria-label','Record a voice note')
-      say('Transcribing with Saaras…')
+      say(clean?'Cleaning with Dictate…':'Transcribing with Saaras…')
       try{
-        const response=await post('speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
+        const response=await post(clean?'dictate':'speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
-        say('Check your transcript, then choose Plan.')
+        say(response.degraded?'Cleanup unavailable. Review the raw transcript.':'Check your transcript, then choose Plan.')
       }catch(e){say(e.message,true)}finally{lock(false)}
     }
     recorder.start()

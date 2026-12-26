@@ -5,7 +5,8 @@ const services=[
  ['triage','Prism','sarvam-prism','Check actions and date ambiguity','zap'],
  ['search','Token Factory','embeddinggemma-2','Rank original lines by meaning','layers'],
  ['translate','Mayura','mayura:v1','Translate into your chosen language','lang'],
- ['listen','Bulbul','bulbul:v3','Read text aloud','speaker']
+ ['listen','Bulbul','bulbul:v3','Read text aloud','speaker'],
+ ['dictate','Dictate','v2/dictate','Clean spoken corrections before planning','mic']
 ]
 export function setupEngine({$,icon,live}){
   const stats=new Map()

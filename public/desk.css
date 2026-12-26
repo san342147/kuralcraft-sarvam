@@ -131,3 +131,19 @@ input,textarea{font-size:16px}
  #home .tools :is(#translate,#listen):not(:disabled){flex-direction:column;gap:3px;font-size:10px!important;padding:4px 2px}
  #home .tools :is(#translate,#listen) svg{height:17px;width:17px}
 }
+
+#home .bar.tools{gap:7px;align-items:center}
+#home .tools :is(#translate,#listen){padding-inline:11px;min-height:44px}
+@media(max-width:1150px){
+ #home .bar.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:4px}
+ #home .bar.tools button:not(#go){flex-direction:column;font-size:11px!important;gap:3px;padding:5px 1px;white-space:normal;line-height:1.2;min-height:54px;border-radius:13px}
+ #home .bar.tools #go{grid-column:auto;width:auto;margin:0;min-width:68px!important;padding:8px}
+ #home .bar.tools #attach{font-size:0!important;gap:0}
+ #home .bar.tools #attach:after{content:'Scan';font-size:11px;margin-top:3px}
+}
+#useDictate{width:20px;height:20px;vertical-align:middle}
+.handoff{margin:18px 0;padding:16px;background:var(--surface);border-radius:16px}
+.handoff textarea{width:100%;font-size:16px}
+.destinations{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.destinations button{min-height:44px;background:var(--surface-2)}
+.destinations button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
