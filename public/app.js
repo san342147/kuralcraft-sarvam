@@ -158,7 +158,14 @@ $('mic').onclick=async()=>{
   if(recorder?.state==='recording'){recorder.stop();return}
   if(!live)return explain()
   if(!navigator.mediaDevices||!window.MediaRecorder)return say('Microphone unavailable. Type your instructions.',true)
-  if(!confirm('Record up to 25 seconds and send the clip to Sarvam Saaras for transcription?'))return
+  const consent=$('voiceConsent')
+  $('spoken').replaceChildren(new Option('Detect automatically',''),...Array.from($('language').options,o=>new Option(o.text,o.value)))
+  consent.returnValue=''
+  const closed=new Promise(resolve=>consent.addEventListener('close',resolve,{once:true}))
+  consent.showModal()
+  await closed
+  if(consent.returnValue!=='record')return
+  const spoken=$('spoken').value
   lock(true)
   let stream
   try{
@@ -176,7 +183,7 @@ $('mic').onclick=async()=>{
       $('mic').setAttribute('aria-label','Record a voice note')
       say('Transcribing with Saaras…')
       try{
-        const response=await post('speech',new Blob(parts,{type:recorder.mimeType}))
+        const response=await post('speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
