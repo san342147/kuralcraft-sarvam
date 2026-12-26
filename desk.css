@@ -119,3 +119,9 @@ input,textarea{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [data-motion=reduce] *{animation:none!important;transition:none!important}
+
+#home .hero h1{text-wrap:wrap;word-spacing:.04em}
+#home .hero h1 em{font-size:1.07em}
+#choose,#mode{min-height:44px}
+@media(max-width:900px){.dock button{flex-direction:column;gap:4px;min-height:56px;font-size:11px}}
+@media(max-width:400px){#home .hero h1{font-size:8vw}}

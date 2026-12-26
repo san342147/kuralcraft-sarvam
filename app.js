@@ -1,12 +1,12 @@
-import {setupEngine} from './engine.js?v=c83cfb699491'
-import {setupStudio} from './studio.js?v=c83cfb699491'
-import {setupOutput} from './output.js?v=c83cfb699491'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=c83cfb699491'
-import {localPlan,regional} from './plan.js?v=c83cfb699491'
-import {calendar} from './plan.js?v=c83cfb699491'
-import {examples} from './examples.js?v=c83cfb699491'
+import {setupEngine} from './engine.js?v=b0e7761f4f7a'
+import {setupStudio} from './studio.js?v=b0e7761f4f7a'
+import {setupOutput} from './output.js?v=b0e7761f4f7a'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=b0e7761f4f7a'
+import {localPlan,regional} from './plan.js?v=b0e7761f4f7a'
+import {calendar} from './plan.js?v=b0e7761f4f7a'
+import {examples} from './examples.js?v=b0e7761f4f7a'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=c83cfb699491'
+import {desk} from './desk.js?v=b0e7761f4f7a'
 const paths={
  spark:'M10 4l2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6ZM19 1v7m-3.5-3.5h7',
  zap:'M14 2 3 14h8l-1 8 11-13h-8z',
@@ -122,7 +122,7 @@ $('back').onclick=()=>{
   $('deadlineDesk').hidden=true
   $('results').hidden=true
   $('home').hidden=false
-  if(current.example||current.local){$('clear').click();$('input').value=current.source;$('input').focus();say(live?'Choose Create Action Plan to run Sarvam 105B on this example.':'Edit the text and choose Create Action Plan.');return}
+  if(current.example||current.local){$('clear').click();$('input').value=current.source;$('input').focus();say(live?'Choose Plan to run Sarvam 105B on this example.':'Edit the text and choose Plan.');return}
   source=current.source
   $('attachment').hidden=!source
   $('filename').textContent=current.name
@@ -191,7 +191,7 @@ $('mic').onclick=async()=>{
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
-        say('Check your transcript, then choose Create Action Plan.')
+        say('Check your transcript, then choose Plan.')
       }catch(e){say(e.message,true)}finally{lock(false)}
     }
     recorder.start()
@@ -565,7 +565,7 @@ $('replay').onclick=()=>{
 }
 for(const b of document.querySelectorAll('[data-for]'))b.onclick=()=>{
   if(!live)return explain()
-  if(b.dataset.for==='go'){$('input').focus();say('Add a notice and choose Create Action Plan to run Sarvam 105B.');return}
+  if(b.dataset.for==='go'){$('input').focus();say('Add a notice and choose Plan to run Sarvam 105B.');return}
   $(b.dataset.for).click()
 }
 if(localHost||location.hostname.endsWith('.onrender.com')){
@@ -624,10 +624,10 @@ function setupLanguages(){
         $('clear').click()
         $('input').value=sample
         $('input').focus()
-        say('Choose Create Action Plan to process this sample with Sarvam 105B.')
+        say('Choose Plan to process this sample with Sarvam 105B.')
       }
     }
-    $('examplesTitle').textContent=sample?'English examples':'Quick examples'
+    $('samples').setAttribute('aria-label',sample?'English examples':'Quick examples')
     trigger.querySelector('span').textContent=option.text
     trigger.setAttribute('aria-label','Response language: '+option.value)
     choices.forEach((b,i)=>b.setAttribute('aria-checked',String(i===select.selectedIndex)))

@@ -1,7 +1,7 @@
-const release = 'c83cfb699491'
+const release = 'b0e7761f4f7a'
 const cacheName = 'suvadu-app-' + release
 const shell = new URL('./', self.location.href).href
-const assets = (["manifest.webmanifest?v=c83cfb699491","favicon.svg?v=c83cfb699491","app.js?v=c83cfb699491","plan.js?v=c83cfb699491","saved.js?v=c83cfb699491","examples.js?v=c83cfb699491","engine.js?v=c83cfb699491","studio.js?v=c83cfb699491","output.js?v=c83cfb699491","desk.js?v=c83cfb699491","style.css?v=c83cfb699491","engine.css?v=c83cfb699491","studio.css?v=c83cfb699491","output.css?v=c83cfb699491","desk.css?v=c83cfb699491","icon-180.png?v=c83cfb699491","icon-192.png?v=c83cfb699491","icon-512.png?v=c83cfb699491","jakarta.woff2?v=c83cfb699491","mono.woff2?v=c83cfb699491","instrument.woff2?v=c83cfb699491"]).map(file=>new URL(file,shell).href)
+const assets = (["manifest.webmanifest?v=b0e7761f4f7a","favicon.svg?v=b0e7761f4f7a","app.js?v=b0e7761f4f7a","plan.js?v=b0e7761f4f7a","saved.js?v=b0e7761f4f7a","examples.js?v=b0e7761f4f7a","engine.js?v=b0e7761f4f7a","studio.js?v=b0e7761f4f7a","output.js?v=b0e7761f4f7a","desk.js?v=b0e7761f4f7a","style.css?v=b0e7761f4f7a","engine.css?v=b0e7761f4f7a","studio.css?v=b0e7761f4f7a","output.css?v=b0e7761f4f7a","desk.css?v=b0e7761f4f7a","icon-180.png?v=b0e7761f4f7a","icon-192.png?v=b0e7761f4f7a","icon-512.png?v=b0e7761f4f7a","jakarta.woff2?v=b0e7761f4f7a","mono.woff2?v=b0e7761f4f7a","instrument.woff2?v=b0e7761f4f7a"]).map(file=>new URL(file,shell).href)
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll([shell, ...assets])))
