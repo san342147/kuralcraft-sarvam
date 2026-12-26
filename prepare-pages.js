@@ -12,6 +12,7 @@ const entries=files.map(name=>{
   return '100644 blob '+hash+'\t'+name
 })
 entries.unshift('100644 blob '+git(['rev-parse','HEAD:Suvadu-demo.mp4'])+'\tSuvadu-demo.mp4')
+entries.unshift('100644 blob '+git(['rev-parse','HEAD:Suvadu-checkpoint2.mp4'])+'\tSuvadu-checkpoint2.mp4')
 for(const icon of ['icon-192.png','icon-512.png']){
   entries.push('100644 blob '+git(['rev-parse','HEAD:public/'+icon])+'\t'+icon)
 }
