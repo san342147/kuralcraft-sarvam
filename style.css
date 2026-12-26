@@ -1,5 +1,5 @@
-@font-face{font-family:"Plus Jakarta Sans";src:url("./jakarta.woff2?v=011873c3ab9c") format("woff2");font-display:swap;font-weight:400 800}
-@font-face{font-family:"JetBrains Mono";src:url("./mono.woff2?v=011873c3ab9c") format("woff2");font-display:swap;font-weight:400 800}
+@font-face{font-family:"Plus Jakarta Sans";src:url("./jakarta.woff2?v=445baa083b5f") format("woff2");font-display:swap;font-weight:400 800}
+@font-face{font-family:"JetBrains Mono";src:url("./mono.woff2?v=445baa083b5f") format("woff2");font-display:swap;font-weight:400 800}
 :root{
  color-scheme:dark;--bg-canvas:#07090F;--bg-surface:rgba(17,22,34,.78);--bg-elevated:rgba(24,31,48,.90);--bg-input:rgba(10,14,24,.85);
  --border-subtle:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.16);
@@ -166,4 +166,4 @@ dialog::backdrop{background:#030510a6;backdrop-filter:blur(5px)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-[data-motion=reduced] *,[data-reduced=true] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+[data-motion=reduce] *,[data-reduced=true] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}

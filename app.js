@@ -1,10 +1,10 @@
-import {setupEngine} from './engine.js?v=011873c3ab9c'
-import {setupStudio} from './studio.js?v=011873c3ab9c'
-import {setupOutput} from './output.js?v=011873c3ab9c'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=011873c3ab9c'
-import {localPlan,regional} from './plan.js?v=011873c3ab9c'
-import {calendar} from './plan.js?v=011873c3ab9c'
-import {examples} from './examples.js?v=011873c3ab9c'
+import {setupEngine} from './engine.js?v=445baa083b5f'
+import {setupStudio} from './studio.js?v=445baa083b5f'
+import {setupOutput} from './output.js?v=445baa083b5f'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=445baa083b5f'
+import {localPlan,regional} from './plan.js?v=445baa083b5f'
+import {calendar} from './plan.js?v=445baa083b5f'
+import {examples} from './examples.js?v=445baa083b5f'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
@@ -112,7 +112,7 @@ $('back').onclick=()=>{
   $('deadlineDesk').hidden=true
   $('results').hidden=true
   $('home').hidden=false
-  if(current.example||current.local){$('clear').click();$('input').value=current.source;$('input').focus();say(live?'Choose Create plan to run Sarvam 105B on this example.':'Edit the text and choose Create plan.');return}
+  if(current.example||current.local){$('clear').click();$('input').value=current.source;$('input').focus();say(live?'Choose Create Action Plan to run Sarvam 105B on this example.':'Edit the text and choose Create Action Plan.');return}
   source=current.source
   $('attachment').hidden=!source
   $('filename').textContent=current.name
@@ -141,7 +141,7 @@ $('file').onchange=async()=>{
   try{
     const text=plain?await f.text():(await post('document',f,{'X-Language':$('scanLang').value})).text
     if(!text.trim()||text.length>16000)throw Error('Use 1 to 16,000 characters.')
-    if(!live){if(text.length>2000)throw Error('Private mode accepts up to 2,000 characters.');$('input').value=text;say('Text loaded. Private mode supports up to 2,000 characters.');return}
+    if(!live){if(text.length>2000)throw Error('Demo Preview accepts up to 2,000 characters.');$('input').value=text;say('Text loaded. Demo Preview supports up to 2,000 characters.');return}
     source=text
     $('attachment').hidden=false
     $('filename').textContent=f.name
@@ -174,7 +174,7 @@ $('mic').onclick=async()=>{
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
-        say('Check your transcript, then choose Create plan.')
+        say('Check your transcript, then choose Create Action Plan.')
       }catch(e){say(e.message,true)}finally{lock(false)}
     }
     recorder.start()
@@ -277,7 +277,7 @@ function render(kit){
   $('home').hidden=true
   $('results').hidden=false
   $('back').textContent='← Back to notice'
-  $('badge').textContent=kit.local?'Private mode · Original sentences and template reply · No AI':kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
+  $('badge').textContent=kit.local?'Demo Preview · Original sentences and template reply · No AI':kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
   const script={Tamil:'Tamil',Hindi:'Devanagari',Marathi:'Devanagari',Punjabi:'Gurmukhi',Odia:'Oriya',Telugu:'Telugu',Kannada:'Kannada',Malayalam:'Malayalam',Bengali:'Bengali',Gujarati:'Gujarati'}
   const lang=kit.requestedLanguage
   if(live&&Object.hasOwn(script,lang)&&!new RegExp('\\p{Script='+script[lang]+'}','u').test(kit.tasks.join(' '))){
@@ -548,7 +548,7 @@ $('replay').onclick=()=>{
 }
 for(const b of document.querySelectorAll('[data-for]'))b.onclick=()=>{
   if(!live)return explain()
-  if(b.dataset.for==='go'){$('input').focus();say('Add a notice and choose Create plan to run Sarvam 105B.');return}
+  if(b.dataset.for==='go'){$('input').focus();say('Add a notice and choose Create Action Plan to run Sarvam 105B.');return}
   $(b.dataset.for).click()
 }
 if(localHost){
@@ -557,7 +557,7 @@ if(localHost){
     live=state.configured===true
     extended=state.tools?.includes('listen')
     regionalLive=state.regionalLanguages===true
-  }catch{say('Local server unavailable. Using private mode.',true)}
+  }catch{say('Local server unavailable. Using Demo Preview.',true)}
 }
 $('mode').textContent=live?'Live Sarvam':'Demo Preview'
 $('mode').title=live?'Server key configured · view session activity':'Local examples and text planning · no live Sarvam key'
@@ -606,7 +606,7 @@ function setupLanguages(){
         $('clear').click()
         $('input').value=sample
         $('input').focus()
-        say('Choose Create plan to process this sample with Sarvam 105B.')
+        say('Choose Create Action Plan to process this sample with Sarvam 105B.')
       }
     }
     $('examplesTitle').textContent=sample?'English examples':'Quick examples'
