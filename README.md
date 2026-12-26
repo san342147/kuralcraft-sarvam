@@ -8,6 +8,18 @@ A student gets a circular with an abstract due on Monday and a lab visit on Wedn
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
 
+## Voice cleanup and plan exports
+
+**Dictate** is the eighth direct service. Choose Voice, enable cleanup, and speak a correction within 25 seconds. The server posts the clip to `v2/dictate`. In a live Render test, “Tuesday. Sorry, I mean Wednesday” became Wednesday. Review dates before planning.
+
+**Use this plan in Sarvam** exports editable text after a plan opens. Copy the text and paste it in your signed-in Indus workspace. No workspace credentials or plan details are passed through links. We tested the college circular with three companion workflows on 26 December.
+
+- **Content Studio** generated downloadable narration from the checklist and dates.
+- **Cowork** turned the brief into a schedule and flagged the missing submission channel.
+- **Voice Agents** received the first task in the private Suvadu Focus Coach chat simulator and suggested writing the first two lines. This was a simulator test, with no public voice call. To reproduce in your workspace, create a coach with the instruction “Ask what is due, offer one two-minute action, and ask for a commitment. Never invent dates or claim to send reminders.” Open Test Agent → Chat and paste the exported prompt.
+
+These three workflows require manual handoff. They do not run through the public app's API key.
+
 ## Judge walkthrough
 
 1. Open [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) and paste “Submit the project report by 28 December 2026. Bring your college ID.”

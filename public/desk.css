@@ -138,8 +138,8 @@ input,textarea{font-size:16px}
  #home .bar.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:4px}
  #home .bar.tools button:not(#go){flex-direction:column;font-size:11px!important;gap:3px;padding:5px 1px;white-space:normal;line-height:1.2;min-height:54px;border-radius:13px}
  #home .bar.tools #go{grid-column:auto;width:auto;margin:0;min-width:68px!important;padding:8px}
- #home .bar.tools #attach{font-size:0!important;gap:0}
- #home .bar.tools #attach:after{content:'Scan';font-size:11px;margin-top:3px}
+ #home .bar.tools button#attach:not(#go){font-size:0!important;gap:3px}
+ #home .bar.tools #attach:after{content:'Scan';font-size:11px}
 }
 #useDictate{width:20px;height:20px;vertical-align:middle}
 .handoff{margin:18px 0;padding:16px;background:var(--surface);border-radius:16px}
