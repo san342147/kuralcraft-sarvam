@@ -36,14 +36,14 @@ export function validate(data,input){
     typeof e.quote==='string'&&e.quote.trim()&&input.includes(e.quote)&&consistentDate(e)&&typeof e.title==='string'&&e.title.trim())
   return {title:required(data.title),tasks,events,subject:required(data.subject),draft:required(data.draft)}
 }
-export function calendar(events){
+export function calendar(events,lead){
   const escape=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&').replace(/\r/g,'')
   const fmt=d=>d.toISOString().slice(0,10).replaceAll('-','')
   const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
   const rows=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KuralCraft//Suvadu//EN']
   for(const e of events)rows.push('BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@suvadu.local','DTSTAMP:'+stamp,
     'DTSTART;VALUE=DATE:'+e.date.replaceAll('-',''),'DTEND;VALUE=DATE:'+fmt(new Date(Date.parse(e.date)+86400000)),
-    'SUMMARY:'+escape(e.title),'DESCRIPTION:'+escape(e.quote),'END:VEVENT')
+    'SUMMARY:'+escape(e.title),'DESCRIPTION:'+escape(e.quote),...([1440,120,30].includes(lead)?['BEGIN:VALARM','TRIGGER:-PT'+lead+'M','ACTION:DISPLAY','DESCRIPTION:'+escape(e.title),'END:VALARM']:[]),'END:VEVENT')
   const enc=new TextEncoder()
   return [...rows,'END:VCALENDAR',''].map(row=>{
     let line='',out=''

@@ -6,8 +6,10 @@ import {triage} from './prism.js'
 import {evidence} from './evidence.js'
 import {validate,languageCode} from './public/plan.js'
 
-const files={'/saved.js':'saved.js','/':'index.html','/app.js':'app.js','/plan.js':'plan.js','/style.css':'style.css','/examples.js':'examples.js'}
-const types={html:'text/html',js:'text/javascript',css:'text/css'}
+import {head,binary,textFiles} from './assets.js'
+const files=Object.fromEntries([...binary,...textFiles].map(n=>['/'+n,n]))
+files['/']='index.html'
+const types={svg:'image/svg+xml',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css'}
 const port=Number(process.env.PORT||4317)
 const host='127.0.0.1:'+port
 const key=process.env.SARVAM_API_KEY
@@ -53,7 +55,7 @@ async function plan(body){
   catch{throw Error('Could not verify the plan. Try a shorter, clearer request.')}
 }
 export const server=createServer(async(req,res)=>{
-  res.setHeader('Content-Security-Policy',"default-src 'self'; media-src 'self' blob: data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
@@ -65,7 +67,7 @@ export const server=createServer(async(req,res)=>{
       const file=files[req.url]
       const content=await readFile(new URL('public/'+file,import.meta.url))
       res.writeHead(200,{'Content-Type':types[file.split('.').pop()]+'; charset=utf-8'})
-      return res.end(content)
+      return res.end(file==='index.html'?head(content.toString()):content)
     }
     if(req.method!=='POST'||req.headers.origin!=='http://'+expected||req.headers['x-folio']!=='1')return send(403,{error:'Local requests only.'})
     if(!key)return send(503,{error:'Start Connect.cmd with your own Indus key to use live input.'})
@@ -82,14 +84,14 @@ export const server=createServer(async(req,res)=>{
     if(req.url==='/search')return send(200,await evidence(JSON.parse(body.toString()),call))
     const type=req.headers['content-type']?.split(';')[0]
     if(req.url==='/translate'||req.url==='/listen'){
-      const {text,language}=JSON.parse(body.toString())
+      const {text,language,speaker}=JSON.parse(body.toString())
       const target=languageCode(language)
       const speech=req.url==='/listen'
       const limit=speech?1500:1000
       if(!target||typeof text!=='string'||!text.trim()||text.length>limit)
         throw Error('Use 1 to '+limit+' characters and select a language.')
       if(speech){
-        const data=await call('text-to-speech',JSON.stringify({text,target_language_code:target,model:'bulbul:v3',speaker:'shubh',output_audio_codec:'wav'}))
+        const data=await call('text-to-speech',JSON.stringify({text,target_language_code:target,model:'bulbul:v3',speaker:speaker==='kavitha'?'kavitha':'shubh',output_audio_codec:'wav'}))
         if(!data.audios?.[0])throw Error('No audio returned. Try a shorter passage.')
         return send(200,{audio:data.audios[0]})
       }
@@ -102,7 +104,7 @@ export const server=createServer(async(req,res)=>{
     if(req.url==='/document')return send(200,await parse(body,type,req.headers['x-language']||'indic'))
     if(req.url==='/speech'){
       const form=new FormData()
-      form.append('file',new Blob([body],{type}),'voice.'+(type==='audio/mp4'?'mp4':type==='audio/wav'?'wav':'webm'))
+      form.append('file',new Blob([body],{type}),'voice.'+(type==='audio/mp4'?'mp4':type==='audio/wav'?'wav':type==='audio/ogg'?'ogg':'webm'))
       form.append('model','saaras:v4')
       form.append('mode','codemix')
       const {transcript}=await call('speech-to-text',form)

@@ -1,0 +1,27 @@
+#services{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+#services button{display:inline-flex;gap:5px;align-items:center;position:relative;overflow:hidden;border:0;background:transparent;color:var(--text-secondary);font-size:12px;padding:6px 3px;min-height:36px}
+#services button svg{width:15px;height:15px}
+#services small:empty{display:none}
+#services button:hover{color:var(--text-primary)}
+#services [data-state=ok] svg,.engineGrid [data-state=ok]{color:var(--success)}
+#services [data-state=error],.engineGrid [data-state=error]{color:var(--danger)}
+#services [data-state=pending]{color:var(--accent-cyan)}
+#services [data-state=pending]::after,.working #status::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--accent-cyan),transparent);animation:beam 1s linear infinite}
+#status{position:relative}
+@keyframes beam{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.working #status{overflow:hidden;padding-bottom:6px}
+.engineGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:16px}
+.engineGrid>div{padding:14px;border:1px solid var(--border-strong);border-radius:14px;background:var(--bg-input);display:grid;gap:6px;white-space:normal}
+.engineGrid b{display:flex;align-items:center;gap:8px}
+.engineGrid code,.engineGrid small{font:12px 'JetBrains Mono',monospace;overflow-wrap:anywhere;color:var(--text-secondary)}
+.engineGrid p{margin:0;font-size:13px}
+#panel:has(.engineGrid){margin:0 0 0 auto;max-width:100%;width:600px;height:100dvh;max-height:100dvh;border-radius:18px 0 0 18px;overflow:auto}
+#panel:has(.engineGrid)[open]{animation:engineIn .3s cubic-bezier(.22,1,.36,1)}
+@keyframes engineIn{from{transform:translateX(60px);opacity:0}}
+.voiceBars{display:inline-flex;align-items:center;gap:3px;height:22px;margin-inline:8px;color:var(--accent-cyan)}
+.voiceBars i{background:currentColor;width:3px;height:17px;border-radius:4px;animation:voicePulse .55s ease-in-out infinite alternate}
+@keyframes voicePulse{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#composer.dragging{outline:2px dashed var(--accent-cyan)}
+@media(max-width:767px){#services button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

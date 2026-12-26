@@ -1,12 +1,12 @@
 {
-  "name": "Suvadu Student Planner",
+  "name": "Suvadu — Action Engine",
   "short_name": "Suvadu",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8fc",
-  "theme_color": "#6041df",
+  "background_color": "#07090F",
+  "theme_color": "#07090F",
   "description": "Turn college notices into checklists and calendar reminders.",
   "icons": [
     {

@@ -1,3 +1,6 @@
+import {setupEngine} from './engine.js'
+import {setupStudio} from './studio.js'
+import {setupOutput} from './output.js'
 import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js'
 import {localPlan,regional} from './plan.js'
 import {calendar} from './plan.js'
@@ -38,7 +41,11 @@ function lock(value){
   document.querySelectorAll('#composer button,#composer select,#samples button,#new,#history,#services button,#readDraft').forEach(b=>b.disabled=value)
   $('input').readOnly=value
 }
-async function post(path,body,headers={}){
+const engine=setupEngine({$,icon,live:()=>live})
+function post(path,body,headers={}){
+  return engine.track(path,()=>request(path,body,headers))
+}
+async function request(path,body,headers={}){
   if(!regionalLive&&regional[$('language').value]&&['plan','translate','listen'].includes(path))
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Reopen Connect.cmd and keep its window open on port 4318.')})
@@ -48,31 +55,7 @@ async function post(path,body,headers={}){
 }
 let extended=false,regionalLive=false
 const localHost=['127.0.0.1','localhost'].includes(location.hostname)
-function explain(){
-  modal(live?'Sarvam tools':'Connect Sarvam AI',live?
-    'Live AI uses your Sarvam credits. Try a sample for free.':
-    'Private mode works in this browser. Paste short instructions with dates or upload a text file. For live AI, run Connect.cmd on your computer, then use the tab on port 4318.')
-  if(!live){
-    const link=add('content','a',localHost?'Open live server ↗':'Get the local app ↗')
-    link.href='http://127.0.0.1:4318/'
-    link.textContent='Open connected app on this computer ↗'
-    link.target='_blank'
-    link.rel='noopener noreferrer'
-    if(!localHost)add('content','a','Download and setup instructions ↗').href='https://github.com/san342147/kuralcraft-sarvam#live-mode'
-  }
-  for(const [name,info] of [
-    ['Sarvam Prism','Check the action and deadline wording after creating a plan.'],
-    ['Token Factory','Find evidence by meaning in the original notice with embeddings.'],
-    ['Document AI','Upload a PDF or photo to extract and review the text.'],
-    ['Saaras v4','Record a voice note to add a transcript.'],
-    ['Sarvam 105B','Create a checklist, calendar reminders and a draft reply.'],
-    ['Mayura','Translate into your selected language.'],
-    ['Bulbul','Listen to the text or the reply draft.']
-  ]){
-    add('content','h4',name)
-    add('content','p',info)
-  }
-}
+const explain=engine.open
 $('mode').onclick=$('about').onclick=explain
 $('panel').onclose=()=>$('content').querySelector('audio')?.pause()
 const speakOrTranslate=async(path,passage,language=$('language').value)=>{
@@ -85,12 +68,15 @@ const speakOrTranslate=async(path,passage,language=$('language').value)=>{
   modal(listening?'Bulbul · '+language:'Mayura · '+language,listening?'Preparing audio…':'Translating…')
   const pending=add('content','span','')
   try{
-    const result=await post(path,JSON.stringify({text,language}))
+    const result=await post(path,JSON.stringify({text,language,speaker:studio.settings().speaker}))
     if(!pending.isConnected||!$('panel').open)return
     $('content').replaceChildren()
     if(listening){
       const audio=add('content','audio','')
       audio.controls=true
+      audio.playbackRate=studio.settings().speed
+      audio.onplaying=()=>bars(audio.parentNode)
+      audio.onpause=()=>audio.parentNode?.querySelector('.voiceBars')?.remove()
       audio.src='data:audio/wav;base64,'+result.audio
       add('content','p',text)
       audio.play().catch(()=>{})
@@ -171,7 +157,8 @@ $('mic').onclick=async()=>{
   let stream
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true})
-    recorder=new MediaRecorder(stream)
+    const mimeType=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported?.(t))
+    recorder=new MediaRecorder(stream,mimeType?{mimeType}:{})
     const parts=[]
     recorder.ondataavailable=e=>parts.push(e.data)
     recorder.onstop=async()=>{
@@ -193,7 +180,7 @@ $('mic').onclick=async()=>{
     recorder.start()
     $('mic').disabled=false
     $('mic').classList.add('active')
-    $('mic').textContent='Stop'
+    $('mic').textContent='Stop';bars($('mic'))
     $('mic').setAttribute('aria-label','Stop recording')
     say('Listening for up to 25 seconds…')
     timer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},25000)
@@ -231,6 +218,7 @@ function add(parent,tag,text){
   return el
 }
 function openKit(kit){
+  if(!kit.example)studio.activity('notice')
   kit.done=kit.tasks.map(()=>false)
   kit.include=kit.events.map(()=>true)
   recent.unshift(kit)
@@ -256,6 +244,8 @@ async function inspectNotice(triage){
     const result=await post(triage?'triage':'search',JSON.stringify({text,query}))
     if(version!==proofVersion)return
     if(triage){
+      current.prism=result
+      $('proofAnswer').dispatchEvent(new CustomEvent('prism',{detail:result}))
       const caution=result.timing!=='explicit'||result.timingConfidence<.8
       const action=result.actionConfidence<.8?'unclear':result.action
       answer.textContent='Sarvam Prism · Suggested action: '+action+' · '+(caution?'Confirm the exact deadline with the sender before scheduling.':'Date wording looks explicit. Check the source before importing.')
@@ -342,7 +332,7 @@ function render(kit){
   count()
   $('save').hidden=!kit.events.length
   if(!kit.events.length)add('events','p','No date with a matching excerpt. Edit the request to add one.')
-  $('save').onclick=()=>download('suvadu.ics',calendar(kit.events.filter((_,i)=>kit.include[i])),'text/calendar;charset=utf-8')
+  $('save').onclick=()=>download('suvadu.ics',calendar(kit.events.filter((_,i)=>kit.include[i]),studio.settings().lead),'text/calendar;charset=utf-8')
   $('export').onclick=()=>download('checklist.txt',kit.tasks.map((t,i)=>(kit.done[i]?'[x] ':'[ ] ')+t).join('\n'),'text/plain')
   for(const id of ['subject','draft']){
     $(id).value=kit[id]
@@ -353,6 +343,7 @@ function render(kit){
     try{await navigator.clipboard.writeText(kit.subject+'\n\n'+kit.draft);$('copy').textContent='Copied ✓'}
     catch{modal('Clipboard unavailable','Select the draft and copy it manually.')}
   }
+  output.render(kit)
   window.scrollTo(0,0)
 }
 $('keepPlan').onclick=()=>{
@@ -369,6 +360,9 @@ let sprint, sprintInterval
 
 function refreshSprint(){
   const ms=sprint.end?Math.max(0,sprint.end-Date.now()):sprint.remaining
+  const minutes=Math.floor((sprintDuration-ms)/60000)
+  if(minutes>(sprint.credited||0))studio.activity('minute',minutes-(sprint.credited||0))
+  sprint.credited=minutes
   const seconds=Math.ceil(ms/1000)
   $('sprintClock').textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
   $('sprintClock').style.setProperty('--elapsed',100*(1-ms/sprintDuration)+'%')
@@ -426,6 +420,7 @@ function showSprint(plans,reminders){
         return
       }
       latest.done[index]=true
+      if(!latest.earned?.[index]){(latest.earned??=[])[index]=true;studio.activity('task')}
       savePlan(localStorage,latest)
       for(const entry of [current,...recent]){
         if(entry?.id===plan.id&&entry.tasks[index]===plan.tasks[index])entry.done[index]=true
@@ -490,7 +485,7 @@ function showDeadlines(){
     $('exportUpcoming').hidden=false
     $('exportUpcoming').onclick=()=>{
       const unique=[...new Map(reminders.map(({date,title,quote})=>[JSON.stringify([date,title,quote]),{date,title,quote}])).values()]
-      download('suvadu-upcoming.ics',calendar(unique),'text/calendar;charset=utf-8')
+      download('suvadu-upcoming.ics',calendar(unique,studio.settings().lead),'text/calendar;charset=utf-8')
     }
   }
   if(!plans.length)add('savedPlans','p','Create a plan or try an example, then choose Save on this device.')
@@ -520,16 +515,13 @@ function showDeadlines(){
     }
     row.append(label,remove)
   }
+  studio.deadlines()
   window.scrollTo(0,0)
 }
 
 $('deadlines').onclick=showDeadlines
 $('deskBack').onclick=reset
 
-$('history').onclick=()=>{
-  modal('Recent tasks',recent.length?'This tab only. Refreshing clears your history.':'Your last eight tasks will appear here until you refresh.')
-  recent.forEach(kit=>add('content','button',kit.title).onclick=()=>{$('panel').close();render(kit)})
-}
 function tryExample(example){
   const locale=$('language').value
   const alt=translations[example.name]?.[locale]
@@ -567,14 +559,15 @@ if(localHost){
     regionalLive=state.regionalLanguages===true
   }catch{say('Local server unavailable. Using private mode.',true)}
 }
-$('mode').textContent=live?'Sarvam connected':'Private mode'
+$('mode').textContent=live?'Live Sarvam':'Demo Preview'
+$('mode').title=live?'Server key configured · view session activity':'Local examples and text planning · no live Sarvam key'
 $('mode').classList.toggle('live',live)
 if(!live){
   $('mic').title=$('translate').title=$('listen').title='Requires the connected local app'
   $('file').accept='.txt'
   $('attach').innerHTML=icon('clip')+'Upload .txt'
   $('input').placeholder='Paste a notice, one task per line. Try “Submit project by 28 December 2026.”'
-  $('status').textContent='Private mode · Text planning works here. Connect Sarvam for voice, scans, translation and audio.'
+  $('status').textContent='Local text planning · Connect Sarvam for scans and voice.'
 }else{
   say('Sarvam 105B · Upload PDF, JPG, PNG or TXT up to 4 MB. Review before sharing.')
 }
@@ -616,7 +609,7 @@ function setupLanguages(){
         say('Choose Create plan to process this sample with Sarvam 105B.')
       }
     }
-    $('examplesTitle').textContent=sample?'English examples':'Try an example'
+    $('examplesTitle').textContent=sample?'English examples':'Quick examples'
     trigger.querySelector('span').textContent=option.text
     trigger.setAttribute('aria-label','Response language: '+option.value)
     choices.forEach((b,i)=>b.setAttribute('aria-checked',String(i===select.selectedIndex)))
@@ -706,4 +699,51 @@ const translations={
 }
 if(location.origin==='https://san342147.github.io' && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Could not enable offline mode:',error.message))
+}
+
+function bars(parent){
+  if(!parent||parent.querySelector('.voiceBars'))return
+  const node=document.createElement('span')
+  node.className='voiceBars'
+  node.ariaHidden='true'
+  for(let i=0;i<9;i++)node.appendChild(document.createElement('i')).style.animationDelay=(-i*.18)+'s'
+  parent.append(node)
+}
+let install
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;window.canInstall=true})
+window.addEventListener('installapp',async()=>{if(install){await install.prompt();install=null;window.canInstall=false}})
+function focus(){
+  if(!current)try{current=readPlans(localStorage)[0]}catch{}
+  if(!current){studio.toast('Create a plan or pick an example first.');reset();return}
+  if($('results').hidden)render(current)
+  output.focus()
+}
+const studio=setupStudio({$,open:render,recent,reset,focus,engine:engine.open,examples,openKit})
+const output=setupOutput({$,post,live:()=>live,save:()=>$('keepPlan').click(),toast:studio.toast,activity:studio.activity,language:()=>$('language').value,settings:studio.settings})
+$('avatar').onclick=studio.profile
+$('theme').onclick=studio.theme
+$('history').onclick=studio.history
+function workspace(){
+  if(busy)return
+  if(!$('results').hidden)$('back').click()
+  else if(!$('deadlineDesk').hidden){$('deadlineDesk').hidden=true;$('home').hidden=false}
+  window.scrollTo(0,0)
+}
+$('workspace').onclick=workspace
+const nav={plan:workspace,profile:studio.profile,engine:engine.open,deadlines:showDeadlines,focus,shortcuts:studio.shortcuts}
+for(const b of document.querySelectorAll('[data-nav]'))b.onclick=()=>nav[b.dataset.nav]()
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('home').hidden&&!document.querySelector('dialog[open]')){
+    e.preventDefault();$('composer').requestSubmit()
+  }
+})
+const input=$('input'),form=$('composer')
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight+4,280)+'px'})
+form.ondragover=e=>{e.preventDefault();form.classList.add('dragging')}
+form.ondragleave=()=>form.classList.remove('dragging')
+form.ondrop=e=>{
+  e.preventDefault();form.classList.remove('dragging')
+  if(busy||!e.dataTransfer.files.length)return
+  $('file').files=e.dataTransfer.files
+  $('file').dispatchEvent(new Event('change'))
 }

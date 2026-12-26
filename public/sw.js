@@ -1,8 +1,7 @@
 const release = 'SUVADU_RELEASE'
 const cacheName = 'suvadu-app-' + release
 const shell = new URL('./', self.location.href).href
-const assets = ['app.js', 'examples.js', 'plan.js', 'saved.js', 'style.css']
-  .map(file => new URL(file + '?v=' + release, shell).href)
+const assets = (/*ASSETS*/[]).map(file=>new URL(file,shell).href)
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll([shell, ...assets])))

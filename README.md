@@ -8,9 +8,15 @@ A student gets a circular with an abstract due on Monday and a lab visit on Wedn
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. The public site runs in your browser without an API key. To reproduce the recording with Sarvam, use the connected server below.
 
+## Start with a small action
+
+Pick a task, start a two-minute timer and mark one step done. Profile tracks active days and focus minutes in this browser. Use Ctrl/Cmd + K to jump to a plan. In connected mode, open Sarvam Engine to see request counts and elapsed time. The recordings show earlier versions.
+
+Run **npm run build** for static output in dist. Run **node verify-evidence.js --live** with Connect.cmd active for two billable checks of Prism and Token Factory.
+
 ## Try it in a minute
 
-Open the [public app](https://san342147.github.io/kuralcraft-sarvam/), paste these lines in **Your notice** and choose **Create plan**.
+Open the [public app](https://san342147.github.io/kuralcraft-sarvam/), paste these lines in **Your notice** and choose **Create Action Plan**.
 
 > Please submit a two-page abstract by 28 December 2026.
 >
@@ -18,11 +24,11 @@ Open the [public app](https://san342147.github.io/kuralcraft-sarvam/), paste the
 >
 > Please reply to confirm attendance.
 
-1. Expect three checklist items and two dates. Click the quotation under **30 December** to highlight the lab instructions in the original.
+1. Expect three checklist items and two dates. Start a two-minute sprint in **Focus**, then open **Calendar**. Click the quotation under **30 December** to highlight the lab instructions in the original.
 2. Uncheck the lab visit and download the calendar file. Only the abstract deadline should remain in the `.ics` file.
-3. Edit the reply before copying it. Suvadu never sends email or writes to your calendar automatically.
+3. In **Reply**, edit the reply before copying it. Suvadu never sends email or writes to your calendar automatically.
 
-**Private mode** preserves your sentences and uses a template reply. Enter up to seven instructions and 2,000 characters. Use explicit dates such as `2026-12-28` or `28 December 2026`. Try a regional sample to check local month names and digits. The planner covers Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia and English. Prepared example cards also run without API credits.
+**Demo Preview** preserves your sentences and uses a template reply. Enter up to seven instructions and 2,000 characters. Use explicit dates such as `2026-12-28` or `28 December 2026`. Try a regional sample to check local month names and digits. The planner covers Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia and English. Prepared example cards also run without API credits.
 
 ## Live mode
 
@@ -34,13 +40,13 @@ Alternatively, set `SARVAM_API_KEY` in the server environment and run `npm start
 
 ![Connected workspace with the notice editor and Sarvam controls](Suvadu-connected.jpg)
 
-**Reproduce the recording.** Choose Tamil, paste “Robotics club: Submit your team report by 28 December 2026. Include a circuit diagram and email the PDF to your mentor.” and choose **Create plan**. Check off a task and compare the reminder against the notice. Generated phrasing can vary.
+**Reproduce the recording.** Choose Tamil, paste “Robotics club: Submit your team report by 28 December 2026. Include a circuit diagram and email the PDF to your mentor.” and choose **Create Action Plan**. Check off a task and compare the reminder against the notice. Generated phrasing can vary.
 
 | What to try | Sarvam service | What to check |
 | --- | --- | --- |
 | Upload a PDF, PNG or JPEG up to 4 MB | [Document AI](https://docs.sarvam.ai/doc-ai/parse/response-format) | Compare extracted dates with the scan. TXT files are read locally. |
 | Record a voice instruction up to 25 seconds | [Saaras v4](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) | Review the transcript before creating the plan. |
-| Choose **Create plan** with your own notice | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) | Review the tasks, quotes, dates and editable reply. |
+| Choose **Create Action Plan** with your own notice | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) | Review the tasks, quotes, dates and editable reply. |
 | Choose **Translate** on up to 1,000 characters | [Mayura](https://docs.sarvam.ai/api/api-guides-tutorials/models/mayura) | Compare the translation with the unchanged source. |
 | Choose **Listen** on up to 1,500 characters | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api) | Play the notice, translation or draft aloud. |
 
@@ -50,9 +56,9 @@ Connected operations send the relevant content through your local server to Sarv
 
 Try “Submit the report tomorrow. Bring your ID card. Lunch is free.” in connected mode.
 
-1. Choose **Create plan**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
-2. Ask “What identification is needed?” and select **Find evidence**. [Token Factory embeddings](https://docs.sarvam.ai/api/token-factory/embeddings-api) ranked “Bring your ID card.” first in our live test. The browser displays exact lines, which may still be irrelevant. Both tools send the original input to Sarvam on demand. Private mode searches keywords locally.
-3. Use **Save on this device → My deadlines → Start 5 min**. Work on the first unfinished task, pause as needed, then choose **Mark done** to save progress and advance. Keep the tab open for the timer.
+1. Choose **Create Action Plan**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
+2. Ask “What identification is needed?” and select **Find evidence**. [Token Factory embeddings](https://docs.sarvam.ai/api/token-factory/embeddings-api) ranked “Bring your ID card.” first in our live test. The browser displays exact lines, which may still be irrelevant. Both tools send the original input to Sarvam on demand. Demo Preview searches keywords locally.
+3. Use **Save on this device → Deadlines → Start 5 min**. Work on the first unfinished task, pause as needed, then choose **Mark done** to save progress and advance. Keep the tab open for the timer.
 
 Run `node verify-services.js --live` with Connect.cmd running for a billable check of document extraction, planning, translation and a speech round trip. If the generated checklist misses the selected Indian script, use the translation option and review the result.
 
@@ -85,7 +91,7 @@ Calendar entries are **all-day events**. For the lab example, set the 10 AM aler
 
 ## Keep track on your phone
 
-Use your browser’s **Install App** or **Add to Home Screen** command. After an online visit, the private planner and saved plans can open offline. **Save on this device** stores the plan, source and draft in this browser. Open **My deadlines** to revisit saved plans and export upcoming dates. Clearing browser data removes saved plans. **Recent** lasts only until refresh.
+Use your browser’s **Install App** or **Add to Home Screen** command. After an online visit, the private planner and saved plans can open offline. **Save on this device** stores the plan, source and draft in this browser. Open **Deadlines** to revisit saved plans and export upcoming dates. Clearing browser data removes saved plans. **Recent** includes saved plans and temporary plans for this tab.
 
 [View the mobile deadlines screen](Suvadu-mobile.jpg) · [Watch the 24-second visual walkthrough](https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4)
 
