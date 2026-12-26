@@ -4,7 +4,7 @@
 
 A student gets a circular with an abstract due on Monday and a lab visit on Wednesday. Which deadline goes in the calendar? Suvadu turns the notice into a checklist, shows the original sentence behind each date and drafts a reply. The student chooses what to import.
 
-[Watch the 15-second live Sarvam 105B demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Try the private planner](https://san342147.github.io/kuralcraft-sarvam/) · [Run connected mode](#live-mode)
+[Watch the 15-second live Sarvam 105B demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/) · [Run connected mode](#live-mode)
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. The public site runs in your browser without an API key. To reproduce the recording with Sarvam, use the connected server below.
 
@@ -104,4 +104,4 @@ Use your browser’s **Install App** or **Add to Home Screen** command. After an
 - `npm run smoke` uses a shell-provided `SARVAM_API_KEY` for a short paid chat test.
 - For a combined live test, upload a screenshot of [sample.txt](sample.txt), record “List the deadlines and draft a reply”, then create a plan. Check both dates and their excerpts before export.
 
-The default server listens on loopback. For an HTTPS phone demo, deploy render.yaml as a Render Blueprint and set SARVAM_API_KEY privately in the hosting dashboard. The generated SUVADU_ACCESS is a separate demo password for username suvadu. Give that password only to trusted reviewers through a private channel. Rotate after judging. Set a credit limit with the provider where available. The app limits live calls to 12 per minute per process. Static GitHub Pages has no server credentials.
+The default server listens on loopback. For an HTTPS phone demo, deploy render.yaml as a Render Blueprint and set SARVAM_API_KEY privately in the hosting dashboard. The public hackathon instance at suvadu-kuralcraft.onrender.com allows 60 live requests including five scans per day per process, resetting at midnight IST or on restart. These are app requests, not a billing limit. Use synthetic notices. Set SUVADU_PRIVATE=1 to restore authentication. Other hosts require authentication by default. The generated SUVADU_ACCESS is a separate demo password for username suvadu. Give that password only to trusted reviewers through a private channel. Rotate after judging. Set a credit limit with the provider where available. The app limits live calls to 12 per minute per process. Static GitHub Pages has no server credentials.

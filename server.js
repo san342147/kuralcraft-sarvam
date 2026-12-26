@@ -1,5 +1,5 @@
 import {createServer} from 'node:http'
-import {authorize} from './hosted.js'
+import {authorize,dailyBudget} from './hosted.js'
 import {readFile} from 'node:fs/promises'
 import {setTimeout as wait} from 'node:timers/promises'
 import {chat} from './sarvam.js'
@@ -15,6 +15,8 @@ const port=Number(process.env.PORT||4317)
 const host='127.0.0.1:'+port
 const key=process.env.SARVAM_API_KEY
 const hosted=process.env.SUVADU_HOSTED==='1'
+const spend=dailyBudget()
+const shared=hosted&&process.env.RENDER_EXTERNAL_HOSTNAME==='suvadu-kuralcraft.onrender.com'&&process.env.SUVADU_PRIVATE!=='1'
 let hits=[]
 async function call(path,body){
   const r=await fetch('https://api.sarvam.ai/'+path,{method:body?'POST':'GET',body,
@@ -64,7 +66,8 @@ export const server=createServer(async(req,res)=>{
   try{
     if(hosted&&req.method==='GET'&&req.url==='/healthz')return send(200,{ok:true})
     const expected=hosted?process.env.RENDER_EXTERNAL_HOSTNAME:'127.0.0.1:'+req.socket.localPort
-    if(hosted&&!authorize(req,res,expected,process.env.SUVADU_ACCESS))return
+    if(shared&&req.headers['x-forwarded-proto']!=='https')return send(403,{error:'Use HTTPS.'})
+    if(hosted&&!shared&&!authorize(req,res,expected,process.env.SUVADU_ACCESS))return
     if(req.headers.host!==expected)return send(403,{error:'Open the local address printed in the terminal.'})
     if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen','triage','search'],regionalLanguages:true})
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
@@ -77,6 +80,10 @@ export const server=createServer(async(req,res)=>{
     if(!key)return send(503,{error:'Start Connect.cmd with your own Indus key to use live input.'})
     hits=hits.filter(t=>Date.now()-t<60000)
     if(hits.length>=12)return send(429,{error:'Wait a minute before retrying.'})
+    if(shared){
+      const error=spend(req.url)
+      if(error)return send(429,{error})
+    }
     hits.push(Date.now())
     let size=0,parts=[]
     for await(const chunk of req){

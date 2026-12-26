@@ -586,7 +586,7 @@ if(!live){
   $('input').placeholder='Paste a notice, one task per line. Try “Submit project by 28 December 2026.”'
   $('status').textContent='Paste text or upload TXT. Scans and voice need live access.'
 }else{
-  say('Supports 10 Indian languages · Instant .ics export · Max 4 MB PDF/JPG/PNG')
+  say('10 Indian languages · 4 MB max · Use non-sensitive notices. Live requests go to Sarvam.')
 }
 setupLanguages()
 syncControls()
