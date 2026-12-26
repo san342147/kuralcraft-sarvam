@@ -1,12 +1,12 @@
-import {setupEngine} from './engine.js?v=b0e7761f4f7a'
-import {setupStudio} from './studio.js?v=b0e7761f4f7a'
-import {setupOutput} from './output.js?v=b0e7761f4f7a'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=b0e7761f4f7a'
-import {localPlan,regional} from './plan.js?v=b0e7761f4f7a'
-import {calendar} from './plan.js?v=b0e7761f4f7a'
-import {examples} from './examples.js?v=b0e7761f4f7a'
+import {setupEngine} from './engine.js?v=4631c48e3e4f'
+import {setupStudio} from './studio.js?v=4631c48e3e4f'
+import {setupOutput} from './output.js?v=4631c48e3e4f'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=4631c48e3e4f'
+import {localPlan,regional} from './plan.js?v=4631c48e3e4f'
+import {calendar} from './plan.js?v=4631c48e3e4f'
+import {examples} from './examples.js?v=4631c48e3e4f'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=b0e7761f4f7a'
+import {desk} from './desk.js?v=4631c48e3e4f'
 const paths={
  spark:'M10 4l2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6ZM19 1v7m-3.5-3.5h7',
  zap:'M14 2 3 14h8l-1 8 11-13h-8z',
@@ -586,7 +586,7 @@ if(!live){
   $('input').placeholder='Paste a notice, one task per line. Try “Submit project by 28 December 2026.”'
   $('status').textContent='Paste text or upload TXT. Scans and voice need live access.'
 }else{
-  say('Supports 10 Indian languages · Instant .ics export · Max 4 MB PDF/JPG/PNG')
+  say('10 Indian languages · 4 MB max · Use non-sensitive notices. Live requests go to Sarvam.')
 }
 setupLanguages()
 syncControls()
