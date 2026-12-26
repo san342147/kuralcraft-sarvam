@@ -3,7 +3,7 @@
 <title>Suvadu · Notice planner</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English, Tamil or Hindi."><link rel="stylesheet" href="./style.css"></head>
 <body>
 <header><nav><a href="./" class="brand"><svg viewBox="0 0 44 44" width="40" aria-hidden="true"><rect width="44" height="44" fill="#6143e8" rx="13"/><path d="M6 21L37 8 29 36 20 27 15 32 15 25Z" fill="white"/><path d="M15 25L37 8 20 27 15 32Z" fill="#afa3ff"/></svg>Suvadu</a>
-<div class="right"><button id="history" data-icon="clock">Recent</button><button id="about">Sarvam tools</button><button id="mode">Connecting…</button></div></nav></header>
+<div class="right"><button id="deadlines" data-icon="calendar">My deadlines</button><button id="history" data-icon="clock">Recent</button><button id="about">Sarvam tools</button><button id="mode">Connecting…</button></div></nav></header>
 <main>
 <section id="home">
 <div class="hero"><div class="lead"><div class="overline"><i></i> STUDENT PLANNER</div>
@@ -63,7 +63,7 @@
 <div id="services"><span>Powered by <b>sarvam</b></span><button data-for="attach">Document AI</button><button data-for="mic">Saaras</button><button data-for="go">Sarvam 105B</button><button data-for="translate">Mayura</button><button data-for="listen">Bulbul</button></div>
 </section>
 <section id="results" hidden>
-<button id="back">← &nbsp; Edit request</button><button id="sampleEdit" hidden>Edit example →</button><div id="badge"></div>
+<div class="line result-actions"><button id="back">← &nbsp; Edit request</button><button id="sampleEdit" hidden>Edit example →</button><button id="keepPlan">Save on this device</button></div><div id="badge"></div><p id="savedStatus" role="status"></p>
 <h2 id="title"></h2>
 <div class="grid"><div>
 <article><h3 data-icon="list">Checklist</h3><progress id="meter" value="0" max="1"></progress><div id="tasks"></div><button id="export">Save checklist</button></article>
@@ -71,6 +71,16 @@
 <div><article><h3 data-icon="mail">Email draft</h3><input id="subject" aria-label="Subject"><textarea id="draft" aria-label="Draft body"></textarea><button id="readDraft">Listen to draft</button> <button id="copy">Copy draft</button></article>
 <details><summary>Review original input</summary><p id="original"></p></details></div></div>
 <p class="note">Review dates before importing. Calendar entries are all-day reminders. No email has been sent.</p></section>
+<section id="deadlineDesk" hidden>
+<button id="deskBack">← New notice</button>
+<h2>Your deadlines</h2>
+<p id="deadlineCount"></p>
+<div class="grid deadline-grid">
+<article><h3 data-icon="calendar">Upcoming</h3><div id="upcoming"></div><button id="exportUpcoming" hidden>Export upcoming reminders</button></article>
+<article><h3 data-icon="list">Saved plans</h3><div id="savedPlans"></div></article>
+</div>
+<p class="note">Saved plans include the source text, checklist and draft. They stay in this browser on this device.</p>
+</section>
 </main>
 
 <footer><a id="watch" href="https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4" target="_blank" rel="noopener">▶ Watch demo · 24s</a><button id="new" data-icon="plus">New notice</button><button id="replay">Replay motion</button><a href="https://github.com/san342147/kuralcraft-sarvam" rel="noopener noreferrer" target="_blank">GitHub ↗</a></footer>

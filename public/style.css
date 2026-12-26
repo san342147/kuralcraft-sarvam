@@ -167,3 +167,17 @@ nav{height:64px}.brand{font-size:22px;gap:6px}.brand svg{width:32px}
 #watch{margin:0 auto 0 0;font-weight:650}
 footer{flex-wrap:wrap;gap:3px}
 @media(max-width:570px){#watch{width:100%;margin-bottom:4px}}
+#deadlines,#keepPlan,#exportUpcoming{background:#eee9ff;color:#5033b4}
+#deadlineDesk{max-width:980px;margin:28px auto 42px}
+#deadlineDesk>h2{font-size:clamp(30px,5vw,46px)}
+#deadlineCount{color:var(--muted);margin:5px 0 20px}
+#deskBack{color:var(--violet);padding-left:0;margin-bottom:10px}
+.deadline-grid{align-items:start}
+.deadline-item,.saved-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.deadline-item time{flex:none;background:var(--soft);color:var(--violet);font-size:12px;padding:7px;border-radius:7px}
+.deadline-item button,.saved-row button{text-align:left;overflow-wrap:anywhere;padding:5px}
+.saved-row{justify-content:space-between}
+.saved-row small{display:block;padding-left:5px}
+#savedStatus{font-size:13px;color:var(--muted)}
+.result-actions{justify-content:start;flex-wrap:wrap;gap:6px 12px}
+@media(max-width:480px){#mode{display:none}#deadlines{padding-inline:7px}#deadlines svg{width:15px}}

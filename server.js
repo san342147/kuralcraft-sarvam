@@ -4,7 +4,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 import {chat} from './sarvam.js'
 import {validate} from './public/plan.js'
 
-const files={'/':'index.html','/app.js':'app.js','/plan.js':'plan.js','/style.css':'style.css','/examples.js':'examples.js'}
+const files={'/saved.js':'saved.js','/':'index.html','/app.js':'app.js','/plan.js':'plan.js','/style.css':'style.css','/examples.js':'examples.js'}
 const types={html:'text/html',js:'text/javascript',css:'text/css'}
 const port=Number(process.env.PORT||4317)
 const host='127.0.0.1:'+port

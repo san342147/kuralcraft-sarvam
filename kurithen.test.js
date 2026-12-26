@@ -99,3 +99,20 @@ for(const [language,[,,title,reply,sample]] of Object.entries(regional)){
     assert.ok(calendar(kit.events).includes('DTSTART;VALUE=DATE:20261228'))
   })
 }
+import {readPlans, savePlan, removePlan, upcomingReminders} from './public/saved.js'
+test('saved plans persist edits and export only selected upcoming dates',()=>{
+  const stored=new Map()
+  const storage={getItem:key=>stored.get(key),setItem:(key,value)=>stored.set(key,value)}
+  const kit={...examples[0],done:[false,false,false],include:[true,true]}
+  const saved=savePlan(storage,kit)
+  saved.done[0]=true
+  saved.include[1]=false
+  savePlan(storage,saved)
+  const plans=readPlans(storage)
+  assert.equal(plans.length,1)
+  assert.equal(plans[0].done[0],true)
+  assert.deepEqual(upcomingReminders(plans,'2026-12-28').map(event=>event.date),['2026-12-28'])
+  assert.deepEqual(upcomingReminders(plans,'2026-12-29'),[])
+  removePlan(storage,saved.id)
+  assert.deepEqual(readPlans(storage),[])
+})

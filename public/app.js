@@ -1,3 +1,4 @@
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js'
 import {localPlan,regional} from './plan.js'
 import {calendar} from './plan.js'
 import {examples} from './examples.js'
@@ -108,6 +109,7 @@ $('readDraft').onclick=()=>speakOrTranslate('listen',$('draft').value)
 $('filename').onclick=()=>modal('Extracted notice',source)
 $('clear').onclick=()=>{$('input').value='';$('remove').click();$('input').focus()}
 function reset(){
+  $('deadlineDesk').hidden=true
   $('results').hidden=true
   $('home').hidden=false
   $('input').value=''
@@ -118,6 +120,7 @@ function reset(){
 $('new').onclick=reset
 $('sampleEdit').onclick=()=>$('back').click()
 $('back').onclick=()=>{
+  $('deadlineDesk').hidden=true
   $('results').hidden=true
   $('home').hidden=false
   if(current.example||current.local){$('clear').click();$('input').value=current.source;$('input').focus();say(live?'Choose Create plan to run Sarvam 105B on this example.':'Edit the text and choose Create plan.');return}
@@ -226,6 +229,9 @@ function openKit(kit){
 }
 function render(kit){
   current=kit
+  $('deadlineDesk').hidden=true
+  $('keepPlan').textContent=kit.id?'Update saved plan':'Save on this device'
+  $('savedStatus').textContent=''
   $('readDraft').hidden=!live
   $('sampleEdit').hidden=!kit.example
   $('sampleEdit').textContent=live?'Use this notice with Sarvam →':'Edit example →'
@@ -290,6 +296,83 @@ function render(kit){
   }
   window.scrollTo(0,0)
 }
+$('keepPlan').onclick=()=>{
+  if(!current)return
+  try{
+    Object.assign(current,savePlan(localStorage,current))
+    $('keepPlan').textContent='Update saved plan'
+    $('savedStatus').textContent='Saved in this browser. Open My deadlines to find it.'
+  }catch(error){$('savedStatus').textContent=error.message==='Your list is full. Remove a plan before saving another.'?error.message:'Could not save in this browser. Try downloading the checklist instead.'}
+}
+
+function showDeadlines(){
+  if(busy)return
+  $('home').hidden=true
+  $('results').hidden=true
+  $('deadlineDesk').hidden=false
+  $('upcoming').replaceChildren()
+  $('savedPlans').replaceChildren()
+  $('exportUpcoming').hidden=true
+  let plans
+  try{plans=readPlans(localStorage)}catch{
+    add('savedPlans','p','Saved plans are unavailable in this browser.')
+    return
+  }
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())
+  const reminders=upcomingReminders(plans,today)
+  $('deadlineCount').textContent=reminders.length+' upcoming · '+plans.length+' saved'
+  if(!reminders.length)add('upcoming','p','No upcoming reminders. Save a plan with a selected future date to see it here.')
+  for(const item of reminders){
+    const card=add('upcoming','div','')
+    card.className='deadline-item'
+    const date=document.createElement('time')
+    date.dateTime=item.date
+    date.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(item.date))
+    const open=document.createElement('button')
+    open.textContent=item.title
+    open.onclick=()=>render(item.plan)
+    card.append(date,open)
+  }
+  if(reminders.length){
+    $('exportUpcoming').hidden=false
+    $('exportUpcoming').onclick=()=>{
+      const unique=[...new Map(reminders.map(({date,title,quote})=>[JSON.stringify([date,title,quote]),{date,title,quote}])).values()]
+      download('suvadu-upcoming.ics',calendar(unique),'text/calendar;charset=utf-8')
+    }
+  }
+  if(!plans.length)add('savedPlans','p','Create a plan or try an example, then choose Save on this device.')
+  for(const plan of plans){
+    const row=add('savedPlans','div','')
+    row.className='saved-row'
+    const label=document.createElement('div')
+    const title=document.createElement('button')
+    title.textContent=plan.title
+    title.onclick=()=>render(plan)
+    const count=document.createElement('small')
+    count.textContent=plan.done.filter(Boolean).length+' of '+plan.tasks.length+' tasks done'
+    label.append(title,count)
+    const remove=document.createElement('button')
+    remove.textContent='Remove'
+    remove.setAttribute('aria-label','Remove '+plan.title)
+    remove.onclick=()=>{
+      modal('Remove saved plan?',plan.title)
+      add('content','button','Remove plan').onclick=()=>{
+        try{
+          removePlan(localStorage,plan.id)
+          if(current?.id===plan.id)delete current.id
+          $('panel').close()
+          showDeadlines()
+        }catch{add('content','p','Could not remove this plan.')}
+      }
+    }
+    row.append(label,remove)
+  }
+  window.scrollTo(0,0)
+}
+
+$('deadlines').onclick=showDeadlines
+$('deskBack').onclick=reset
+
 $('history').onclick=()=>{
   modal('Recent tasks',recent.length?'This tab only. Refreshing clears your history.':'Your last eight tasks will appear here until you refresh.')
   recent.forEach(kit=>add('content','button',kit.title).onclick=()=>{$('panel').close();render(kit)})
@@ -458,4 +541,7 @@ const translations={
       ['एग्मोर स्टेशन · सुबह 6 बजे IST'],
       'नमस्ते दोस्तों,\n\n9 जनवरी को सुबह 6 बजे एग्मोर स्टेशन के किस प्लेटफ़ॉर्म पर मिलें? मैं टिकट और पहचान पत्र साथ लाऊँगा।']
   }
+}
+if(location.origin==='https://san342147.github.io' && 'serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Could not enable offline mode:',error.message))
 }

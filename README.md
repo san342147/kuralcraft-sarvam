@@ -10,6 +10,12 @@ Turn a notice and a spoken instruction into a checklist, an importable calendar 
 
 [Watch the 24-second demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4) · Silent walkthrough using screens from a connected Tamil session.
 
+## Keep track on your phone
+
+![Suvadu’s My deadlines view at phone width](Suvadu-mobile.jpg)
+
+Open the public app and use your browser’s Install App or Add to Home Screen command. After an online visit, the private planner and saved plans can open offline. Tap **Save on this device** from any plan and open **My deadlines** to revisit its checklist and export upcoming reminders. Source text and drafts are stored locally only when you save. Clearing browser data removes them.
+
 ## Try the local demo
 
 Use Node 24 and a current browser. No package installation required.
