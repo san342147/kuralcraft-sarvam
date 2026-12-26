@@ -184,8 +184,29 @@ footer{flex-wrap:wrap;gap:3px}
 .deadline-detail{margin-top:4px;font-weight:400;color:#52546c;white-space:normal}
 .deadline-item button{min-width:0;white-space:normal;height:auto}
 .deadline-item time{max-width:40%;white-space:normal}
+.proof{margin:16px 0 22px;padding:16px;border-radius:18px;background:linear-gradient(105deg,#eeeaff,#edf9f9);border:1px solid #e4e0fa}
+#proofForm{display:flex;gap:8px;flex-wrap:wrap}
+#proofForm input{flex:1 1 220px;min-width:0;border:1px solid #d5cfee;border-radius:12px;padding:12px;background:white;font:inherit}
+#proofForm button{padding:11px 14px;border-radius:12px;background:white;color:#5033b4;justify-content:center}
+#proofForm #findProof{background:#5033b4;color:white}
+#proofHint{display:block;color:#534f6a;margin-top:9px}
+#proofAnswer:not(:empty){margin-top:12px;overflow-wrap:anywhere}
+#proofAnswer blockquote{margin:8px 0 0;padding:12px;background:#ffffffcf;border-left:3px solid #6041df;border-radius:0 10px 10px 0;max-height:175px;overflow:auto}
+@media(max-width:600px){#proofForm input{flex-basis:100%}#proofForm button{flex:1;padding:10px 6px;font-size:13px}}
 .saved-row{justify-content:space-between}
 .saved-row small{display:block;padding-left:5px}
 #savedStatus{font-size:13px;color:var(--muted)}
 .result-actions{justify-content:start;flex-wrap:wrap;gap:6px 12px}
 @media(max-width:480px){#mode{display:none}#deadlines{padding-inline:7px}#deadlines svg{width:15px}}
+#sprint{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:clamp(16px,3vw,28px);margin:0 0 18px;border-radius:22px;background:radial-gradient(circle at 87% 145%,#7150ec,transparent 52%),#211d47;color:white}
+.sprint-copy{flex:1 1 290px;min-width:0;overflow-wrap:anywhere}
+#sprintLabel{color:#b2f4df;font-size:13px;font-weight:650}
+#sprintTask{display:block;margin:8px 0;font-size:clamp(19px,2.5vw,26px);line-height:1.35;color:white}
+#sprintHint{color:#eceaff;font-size:14px;margin:0}
+#sprintControls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#sprintClock{width:92px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,#292254 88%,transparent 90%),conic-gradient(#83f0d3 var(--elapsed,0%),#ffffff40 0)}
+.sprint-actions{display:grid;gap:6px}
+#sprint button{background:white;color:#372479;min-height:44px;justify-content:center;padding:10px 14px}
+#sprint #sprintDone{background:#adf5e2;color:#15443a}
+#sprint button:focus-visible{outline:3px solid #ffcd68;outline-offset:2px}
+@media(max-width:490px){#sprintControls{width:100%;justify-content:space-between}.sprint-actions{flex:1}#sprintClock{width:78px;font-size:18px}}

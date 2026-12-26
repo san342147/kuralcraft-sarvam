@@ -1,7 +1,7 @@
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=8941f07'
-import {localPlan,regional} from './plan.js?v=8941f07'
-import {calendar} from './plan.js?v=8941f07'
-import {examples} from './examples.js?v=8941f07'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=db60f60'
+import {localPlan,regional} from './plan.js?v=db60f60'
+import {calendar} from './plan.js?v=db60f60'
+import {examples} from './examples.js?v=db60f60'
 const $=id=>document.getElementById(id)
 const paths={
  lang:'M3 5h12M9 2v3M5 9c2 4 5 7 8 8M13 5c-1 5-5 10-10 12M13 22l5-13 5 13m-8-4h6',
@@ -43,7 +43,7 @@ async function post(path,body,headers={}){
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Reopen Connect.cmd and keep its window open on port 4318.')})
   const data=await res.json()
-  if(!res.ok)throw Error(({document:'Document AI',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
+  if(!res.ok)throw Error(({search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
 let extended=false,regionalLive=false
@@ -61,6 +61,8 @@ function explain(){
     if(!localHost)add('content','a','Download and setup instructions ↗').href='https://github.com/san342147/kuralcraft-sarvam#live-mode'
   }
   for(const [name,info] of [
+    ['Sarvam Prism','Check the action and deadline wording after creating a plan.'],
+    ['Token Factory','Find evidence by meaning in the original notice with embeddings.'],
     ['Document AI','Upload a PDF or photo to extract and review the text.'],
     ['Saaras v4','Record a voice note to add a transcript.'],
     ['Sarvam 105B','Create a checklist, calendar reminders and a draft reply.'],
@@ -73,12 +75,11 @@ function explain(){
 }
 $('mode').onclick=$('about').onclick=explain
 $('panel').onclose=()=>$('content').querySelector('audio')?.pause()
-const speakOrTranslate=async(path,passage)=>{
+const speakOrTranslate=async(path,passage,language=$('language').value)=>{
   if(!live)return explain()
   if(!extended)return modal('Restart Connect.cmd','This server predates translation and speech playback. Close it and reopen Connect.cmd.')
   const text=passage.trim()
   const listening=path==='listen',limit=listening?1500:1000
-  const language=$('language').value
   if(!text||text.length>limit)return modal('Check your text','Enter 1 to '+limit+' characters. You can select a shorter passage in the notice box.')
   lock(true)
   modal(listening?'Bulbul · '+language:'Mayura · '+language,listening?'Preparing audio…':'Translating…')
@@ -98,7 +99,7 @@ const speakOrTranslate=async(path,passage)=>{
       add('content','button','Copy translation').onclick=async e=>{
         try{await navigator.clipboard.writeText(result.text);e.target.textContent='Copied ✓'}catch{e.target.textContent='Select the text above to copy'}
       }
-      add('content','button','Listen').onclick=()=>speakOrTranslate('listen',result.text)
+      add('content','button','Listen').onclick=()=>speakOrTranslate('listen',result.text,language)
     }
   }catch(e){if(pending.isConnected)$('content').textContent=e.message}
   finally{lock(false)}
@@ -212,7 +213,7 @@ $('composer').onsubmit=async e=>{
   try{
     const data=await post('plan',JSON.stringify({prompt,source,language:$('language').value}))
     say()
-    openKit({...data,prompt,source,name:$('filename').textContent})
+    openKit({...data,prompt,source,requestedLanguage:$('language').value,name:$('filename').textContent})
   }catch(e){say(e.message,true)}finally{lock(false)}
 }
 $('input').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('composer').requestSubmit()}
@@ -236,7 +237,46 @@ function openKit(kit){
   if(recent.length>8)recent.pop()
   render(kit)
 }
+let proofVersion=0
+async function inspectNotice(triage){
+  const text=$('original').textContent,query=$('question').value.trim()
+  const answer=$('proofAnswer'),version=++proofVersion
+  answer.replaceChildren()
+  if(!text.trim()){answer.textContent='This plan has no source. Paste a notice to check it.';return}
+  if(!live){
+    const words=query.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]
+    const hits=text.split(/\n+|(?<=[.!?।])\s+/u).filter(s=>words.some(w=>s.toLowerCase().includes(w)))
+    for(const hit of hits.slice(0,3))add('proofAnswer','blockquote',hit)
+    if(!hits.length)answer.textContent='No matching words. Try a word from the notice.'
+    return
+  }
+  $('findProof').disabled=$('triage').disabled=true
+  answer.textContent=triage?'Checking deadline wording…':'Looking for relevant lines…'
+  try{
+    const result=await post(triage?'triage':'search',JSON.stringify({text,query}))
+    if(version!==proofVersion)return
+    if(triage){
+      const caution=result.timing!=='explicit'||result.timingConfidence<.8
+      const action=result.actionConfidence<.8?'unclear':result.action
+      answer.textContent='Sarvam Prism · Suggested action: '+action+' · '+(caution?'Confirm the exact deadline with the sender before scheduling.':'Date wording looks explicit. Check the source before importing.')
+      add('proofAnswer','blockquote',text)
+    }else{
+      answer.textContent='Closest lines from your notice. Check that they answer your question.'
+      for(const quote of result.quotes)if(text.includes(quote))add('proofAnswer','blockquote',quote)
+    }
+  }catch(error){if(version===proofVersion)answer.textContent=error.message}
+  finally{if(version===proofVersion)$('findProof').disabled=$('triage').disabled=false}
+}
+$('proofForm').onsubmit=e=>{e.preventDefault();inspectNotice(false)}
+$('triage').onclick=()=>inspectNotice(true)
 function render(kit){
+  proofVersion++
+  $('proofAnswer').replaceChildren()
+  $('question').value=''
+  $('findProof').disabled=$('triage').disabled=false
+  $('triage').hidden=!live
+  $('question').placeholder=live?'What should I bring?':'Search the notice by keyword'
+  $('proofHint').textContent=live?'Token Factory finds related lines. Prism checks timing. Each sends this notice to Sarvam.':'Private keyword search · Connect Sarvam for meaning-based search and deadline checks.'
   current=kit
   $('deadlineDesk').hidden=true
   $('keepPlan').textContent=kit.id?'Update saved plan':'Save on this device'
@@ -248,6 +288,16 @@ function render(kit){
   $('results').hidden=false
   $('back').textContent='← Back to notice'
   $('badge').textContent=kit.local?'Private mode · Original sentences and template reply · No AI':kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
+  const script={Tamil:'Tamil',Hindi:'Devanagari',Marathi:'Devanagari',Punjabi:'Gurmukhi',Odia:'Oriya',Telugu:'Telugu',Kannada:'Kannada',Malayalam:'Malayalam',Bengali:'Bengali',Gujarati:'Gujarati'}
+  const lang=kit.requestedLanguage
+  if(live&&Object.hasOwn(script,lang)&&!new RegExp('\\p{Script='+script[lang]+'}','u').test(kit.tasks.join(' '))){
+    add('badge','p','The checklist may not be in '+lang+'. Review it before sharing.')
+    const list=kit.tasks.join('\n')
+    if(list.length<=1000)add('badge','button','Translate checklist to '+lang).onclick=()=>speakOrTranslate('translate',list,lang)
+    else kit.tasks.forEach((task,i)=>{
+      if(task.length<=1000)add('badge','button','Translate task '+(i+1)+' to '+lang).onclick=()=>speakOrTranslate('translate',task,lang)
+    })
+  }
   $('title').textContent=kit.title
   $('original').textContent=[kit.source,kit.prompt].filter(Boolean).join('\n\n')
   $('tasks').replaceChildren()
@@ -314,11 +364,87 @@ $('keepPlan').onclick=()=>{
   }catch(error){$('savedStatus').textContent=error.message==='Your list is full. Remove a plan before saving another.'?error.message:'Could not save in this browser. Try downloading the checklist instead.'}
 }
 
+const sprintDuration=5*60*1000
+let sprint, sprintInterval
+
+function refreshSprint(){
+  const ms=sprint.end?Math.max(0,sprint.end-Date.now()):sprint.remaining
+  const seconds=Math.ceil(ms/1000)
+  $('sprintClock').textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+  $('sprintClock').style.setProperty('--elapsed',100*(1-ms/sprintDuration)+'%')
+  if(ms===0){
+    clearInterval(sprintInterval)
+    sprint.end=0
+    sprint.remaining=0
+  }
+  $('sprintStart').textContent=sprint.end?'Pause':ms===0?'Start again':ms<sprintDuration?'Resume':'Start 5 min'
+  const hint=ms===0?'Five minutes up. Mark the task done or try another round.':
+    sprint.end?'Focus on this one task. The timer runs while this tab is open.':
+    ms<sprintDuration?'Timer paused. Resume when ready.':'Take five minutes to get started. Mark it done when you finish.'
+  if($('sprintHint').textContent!==hint)$('sprintHint').textContent=hint
+}
+
+function showSprint(plans,reminders){
+  clearInterval(sprintInterval)
+  const unfinished=p=>p.tasks.some((_,i)=>!p.done[i])
+  const closest=reminders.find(r=>unfinished(r.plan))
+  const plan=closest?.plan??plans.find(unfinished)
+  $('sprint').hidden=!plans.length
+  $('sprintControls').hidden=!plan
+  if(!plan){
+    sprint=null
+    $('sprintLabel').textContent='All caught up'
+    $('sprintTask').textContent='Every saved task is complete.'
+    $('sprintHint').textContent='Open a saved plan below to review your work.'
+    return
+  }
+  const index=plan.done.findIndex(v=>!v)
+  const key=JSON.stringify([plan.id,index,plan.tasks[index]])
+  if(sprint?.key!==key)sprint={key,end:0,remaining:sprintDuration}
+  const when=closest?'Due '+new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(closest.date)):'Saved plan'
+  $('sprintLabel').textContent='Focus sprint · '+when+' · '+plan.title
+  $('sprintTask').textContent=plan.tasks[index]
+  refreshSprint()
+  if(sprint.end)sprintInterval=setInterval(refreshSprint,1000)
+  $('sprintStart').onclick=()=>{
+    if(sprint.end){
+      sprint.remaining=Math.max(0,sprint.end-Date.now())
+      sprint.end=0
+      clearInterval(sprintInterval)
+    }else{
+      sprint.end=Date.now()+(sprint.remaining||sprintDuration)
+      sprintInterval=setInterval(refreshSprint,1000)
+    }
+    refreshSprint()
+  }
+  $('sprintDone').onclick=()=>{
+    try{
+      const latest=readPlans(localStorage).find(p=>p.id===plan.id)
+      if(!latest||latest.tasks[index]!==plan.tasks[index]||latest.done[index]){
+        showDeadlines()
+        modal('Plan changed','Your saved tasks have been refreshed. Review the next task before continuing.')
+        return
+      }
+      latest.done[index]=true
+      savePlan(localStorage,latest)
+      for(const entry of [current,...recent]){
+        if(entry?.id===plan.id&&entry.tasks[index]===plan.tasks[index])entry.done[index]=true
+      }
+    }catch{
+      modal('Task could not be saved','Check that this browser allows local storage and try again.')
+      return
+    }
+    showDeadlines()
+    $('sprintTask').focus()
+  }
+}
+
 function showDeadlines(){
   if(busy)return
   $('home').hidden=true
   $('results').hidden=true
   $('deadlineDesk').hidden=false
+  $('sprint').hidden=true
   $('upcoming').replaceChildren()
   $('savedPlans').replaceChildren()
   $('exportUpcoming').hidden=true
@@ -329,6 +455,7 @@ function showDeadlines(){
   }
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())
   const reminders=upcomingReminders(plans,today)
+  showSprint(plans,reminders)
   $('deadlineCount').textContent=reminders.length+' upcoming · '+plans.length+' saved'
   if(!reminders.length)add('upcoming','p','No upcoming reminders. Save a plan with a selected future date to see it here.')
   const clashes=new Map()
