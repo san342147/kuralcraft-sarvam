@@ -46,6 +46,16 @@ Alternatively, set `SARVAM_API_KEY` in the server environment and run `npm start
 
 Connected operations send the relevant content through your local server to Sarvam and may consume credits. Use non-sensitive samples. Language availability can vary by tool. If a tool fails, check the named service, account access and credits. A working chat connection does not verify OCR, speech or translation.
 
+## From notice to first action
+
+Try “Submit the report tomorrow. Bring your ID card. Lunch is free.” in connected mode.
+
+1. Choose **Create plan**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
+2. Ask “What identification is needed?” and select **Find evidence**. [Token Factory embeddings](https://docs.sarvam.ai/api/token-factory/embeddings-api) ranked “Bring your ID card.” first in our live test. The browser displays exact lines, which may still be irrelevant. Both tools send the original input to Sarvam on demand. Private mode searches keywords locally.
+3. Use **Save on this device → My deadlines → Start 5 min**. Work on the first unfinished task, pause as needed, then choose **Mark done** to save progress and advance. Keep the tab open for the timer.
+
+Run `node verify-services.js --live` with Connect.cmd running for a billable check of document extraction, planning, translation and a speech round trip. If the generated checklist misses the selected Indian script, use the translation option and review the result.
+
 ## Live translation checks
 
 We sent “Submit your report tomorrow.” through Suvadu’s local `/translate` route to Mayura v1. Hindi and Tamil ran first, followed by eight languages after restarting the server. These are the actual responses. Each returned the expected script. This checks the integration, not translation accuracy or voice and OCR coverage.

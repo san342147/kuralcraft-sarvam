@@ -2,6 +2,8 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {setTimeout as wait} from 'node:timers/promises'
 import {chat} from './sarvam.js'
+import {triage} from './prism.js'
+import {evidence} from './evidence.js'
 import {validate,languageCode} from './public/plan.js'
 
 const files={'/saved.js':'saved.js','/':'index.html','/app.js':'app.js','/plan.js':'plan.js','/style.css':'style.css','/examples.js':'examples.js'}
@@ -58,7 +60,7 @@ export const server=createServer(async(req,res)=>{
   try{
     const expected='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==expected)return send(403,{error:'Open the local address printed in the terminal.'})
-    if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen'],regionalLanguages:true})
+    if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen','triage','search'],regionalLanguages:true})
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
       const file=files[req.url]
       const content=await readFile(new URL('public/'+file,import.meta.url))
@@ -77,6 +79,7 @@ export const server=createServer(async(req,res)=>{
       parts.push(chunk)
     }
     const body=Buffer.concat(parts)
+    if(req.url==='/search')return send(200,await evidence(JSON.parse(body.toString()),call))
     const type=req.headers['content-type']?.split(';')[0]
     if(req.url==='/translate'||req.url==='/listen'){
       const {text,language}=JSON.parse(body.toString())
@@ -94,6 +97,7 @@ export const server=createServer(async(req,res)=>{
       if(!result.translated_text?.trim())throw Error('No translation returned. Check your input and target language.')
       return send(200,{text:result.translated_text})
     }
+    if(req.url==='/triage')return send(200,await triage(JSON.parse(body.toString())?.text,call))
     if(req.url==='/plan')return send(200,await plan(body))
     if(req.url==='/document')return send(200,await parse(body,type,req.headers['x-language']||'indic'))
     if(req.url==='/speech'){

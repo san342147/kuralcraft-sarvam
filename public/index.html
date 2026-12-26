@@ -71,6 +71,15 @@
 <section id="results" hidden>
 <div class="line result-actions"><button id="back">← &nbsp; Edit request</button><button id="sampleEdit" hidden>Edit example →</button><button id="keepPlan">Save on this device</button></div><div id="badge"></div><p id="savedStatus" role="status"></p>
 <h2 id="title"></h2>
+<div class="proof">
+<form id="proofForm">
+<input id="question" aria-label="Search the original notice" maxlength="180" required placeholder="What should I bring?">
+<button id="findProof">Find evidence</button>
+<button type="button" id="triage">Check deadline</button>
+</form>
+<small id="proofHint"></small>
+<div id="proofAnswer" role="status"></div>
+</div>
 <div class="grid"><div>
 <article><h3 data-icon="list">Checklist</h3><progress id="meter" value="0" max="1"></progress><div id="tasks"></div><button id="export">Save checklist</button></article>
 <article><h3 data-icon="calendar">Calendar</h3><div id="events"></div><button id="save">Download .ics</button></article></div>
@@ -81,6 +90,20 @@
 <button id="deskBack">← New notice</button>
 <h2>Your deadlines</h2>
 <p id="deadlineCount"></p>
+<section id="sprint" hidden aria-labelledby="sprintTask">
+  <div class="sprint-copy">
+    <span id="sprintLabel"></span>
+    <h3 id="sprintTask" tabindex="-1"></h3>
+    <p id="sprintHint" role="status"></p>
+  </div>
+  <div id="sprintControls">
+    <div id="sprintClock" role="timer" aria-label="Focus time remaining">05:00</div>
+    <div class="sprint-actions">
+      <button id="sprintStart" type="button">Start 5 min</button>
+      <button id="sprintDone" type="button">Mark done ✓</button>
+    </div>
+  </div>
+</section>
 <div class="grid deadline-grid">
 <article><h3 data-icon="calendar">Upcoming</h3><div id="upcoming"></div><button id="exportUpcoming" hidden>Export upcoming reminders</button></article>
 <article><h3 data-icon="list">Saved plans</h3><div id="savedPlans"></div></article>
