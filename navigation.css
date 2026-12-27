@@ -1,5 +1,5 @@
-@font-face{font-family:"Unbounded";src:url("./unbounded.woff2?v=570e14b8994b") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Anek Latin";src:url("./anek-latin.woff2?v=570e14b8994b") format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Unbounded";src:url("./unbounded.woff2?v=13471251c233") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Anek Latin";src:url("./anek-latin.woff2?v=13471251c233") format("woff2");font-weight:100 800;font-display:swap}
 #historyView{max-width:900px;margin:auto}
 #historyView input[type=search]{margin:20px 0;background:var(--surface);border:1px solid var(--border);border-radius:28px;min-height:48px;padding:12px 20px;width:100%;color:var(--ink)}
 .sv-body input:focus-visible,#historyView input:focus-visible{box-shadow:none;outline:2px solid var(--path);outline-offset:2px}

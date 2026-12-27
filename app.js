@@ -1,16 +1,17 @@
-import {setupCommands} from './commands.js?v=570e14b8994b'
-import {checkTranslation} from './guard.js?v=570e14b8994b'
-import {setupDictate} from './dictate.js?v=570e14b8994b'
+import {workspace as workChat} from './work.js?v=13471251c233'
+import {setupCommands} from './commands.js?v=13471251c233'
+import {checkTranslation} from './guard.js?v=13471251c233'
+import {setupDictate} from './dictate.js?v=13471251c233'
 setupDictate()
-import {setupEngine} from './engine.js?v=570e14b8994b'
-import {setupStudio} from './studio.js?v=570e14b8994b'
-import {setupOutput} from './output.js?v=570e14b8994b'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=570e14b8994b'
-import {localPlan,regional} from './plan.js?v=570e14b8994b'
-import {calendar} from './plan.js?v=570e14b8994b'
-import {examples} from './examples.js?v=570e14b8994b'
+import {setupEngine} from './engine.js?v=13471251c233'
+import {setupStudio} from './studio.js?v=13471251c233'
+import {setupOutput} from './output.js?v=13471251c233'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=13471251c233'
+import {localPlan,regional} from './plan.js?v=13471251c233'
+import {calendar} from './plan.js?v=13471251c233'
+import {examples} from './examples.js?v=13471251c233'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=570e14b8994b'
+import {desk} from './desk.js?v=13471251c233'
 const paths={
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
@@ -75,7 +76,7 @@ async function request(path,body,headers={}){
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Check your connection and try again.')})
   const data=await res.json()
-  if(!res.ok)throw Error(({command:'Prism',search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
+  if(!res.ok)throw Error(({work:'Sarvam 105B',command:'Prism',search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
 let extended=false,regionalLive=false
@@ -855,3 +856,5 @@ if(location.hash.startsWith('#share=')){
 
 document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-paused',document.hidden))
 window.visualViewport?.addEventListener('resize',()=>document.documentElement.style.setProperty('--visible',visualViewport.height+'px'))
+
+workChat({$,post,plan:()=>current,language:()=>$('language').value,live:()=>live,download})

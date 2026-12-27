@@ -10,12 +10,12 @@
   "description": "Turn college notices into checklists and calendar reminders.",
   "icons": [
     {
-      "src": "./icon-192.png?v=570e14b8994b",
+      "src": "./icon-192.png?v=13471251c233",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png?v=570e14b8994b",
+      "src": "./icon-512.png?v=13471251c233",
       "sizes": "512x512",
       "type": "image/png"
     }

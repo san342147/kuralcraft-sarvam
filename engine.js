@@ -130,6 +130,7 @@ export function setupEngine({$,icon,live}){
     paintTrace()
   }
   async function track(path,request){
+    if(path==='work')path='plan'
     if(path==='command')path='triage'
     const item=stats.get(path)
     if(!item)return request()
