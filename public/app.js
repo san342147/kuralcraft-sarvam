@@ -395,6 +395,7 @@ function render(kit){
     $('save').disabled=!n
     $('save').textContent=n?'Download '+n+' reminder'+(n===1?'':'s')+' (.ics)':'Select a date to export'
   }
+  if(kit.dateConflict)add('events','p','A saved date did not match the weekday in your request. It has been excluded. Confirm a date below.')
   kit.events.forEach((event,i)=>{
     const label=add('events','label',event.date+' · '+event.title)
     const box=document.createElement('input')
@@ -403,6 +404,7 @@ function render(kit){
     box.onchange=()=>{kit.include[i]=box.checked;count()}
     label.prepend(box)
     const quote=add('events','button','“'+event.quote+'” ↗')
+    if(event.manual){quote.textContent='Chosen by you';quote.disabled=true}
     quote.className='quote'
     quote.title='See the date in the original text'
     quote.onclick=()=>{
@@ -418,7 +420,28 @@ function render(kit){
   })
   count()
   $('save').hidden=!kit.events.length
-  if(!kit.events.length)add('events','p','No date with a matching excerpt. Edit the request to add one.')
+  if(!kit.events.length&&!kit.dateConflict)add('events','p','No verified date. Choose one below if you want a reminder.')
+  const controls=add('events','div','')
+  controls.className='outRow'
+  const day=document.createElement('input')
+  day.type='date'
+  day.setAttribute('aria-label','Your reminder date')
+  controls.append(day)
+  const confirmDate=document.createElement('button')
+  confirmDate.textContent='Add my reminder'
+  confirmDate.disabled=true
+  day.oninput=()=>{confirmDate.disabled=!day.value||!day.validity.valid}
+  confirmDate.onclick=()=>{
+    if(!day.value||!day.validity.valid)return
+    if(kit.events.some(e=>e.date===day.value&&e.manual)){studio.toast('Already added');return}
+    kit.events.push({title:kit.title,date:day.value,quote:'Chosen by you',manual:true})
+    kit.include.push(true)
+    kit.dateConflict=false
+    render(kit)
+    $('outTab2').click()
+    studio.toast('Reminder added. Save the plan to keep it.')
+  }
+  controls.append(confirmDate)
   $('save').onclick=()=>download('suvadu.ics',calendar(kit.events.filter((_,i)=>kit.include[i]),studio.settings().lead),'text/calendar;charset=utf-8')
   $('export').onclick=()=>download('checklist.txt',kit.tasks.map((t,i)=>(kit.done[i]?'[x] ':'[ ] ')+t).join('\n'),'text/plain')
   for(const id of ['subject','draft']){
