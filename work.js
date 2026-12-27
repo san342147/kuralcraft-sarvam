@@ -20,11 +20,11 @@ export function workspace({$:outside,post,plan,language,live,download}){
  try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data))rooms=data.filter(x=>x?.id&&Array.isArray(x.messages))}catch{}
  window.addEventListener('workclear',()=>{rooms=[];room=null;serial++;log.replaceChildren();pad.value=ask.value=''})
  function persist(){
-   room.draft=pad.value;room.pending=ask.value;if(!room.goal&&pad.value)room.goal=pad.value.trim().slice(0,100)
+   room.draft=pad.value;room.pending=ask.value
    try{localStorage.setItem(storage,JSON.stringify(rooms))}catch{tell('Storage full. Download your work before closing.')}
  }
  function menu(){
-   $('sessions').replaceChildren(...rooms.map(x=>new Option(x.goal.slice(0,42)||'New chat',x.id)))
+   $('sessions').replaceChildren(...rooms.map(x=>new Option((x.goal||x.draft||x.pending||'New chat').slice(0,42),x.id)))
    $('sessions').value=room.id
  }
  function node(parent,tag,text,cls){
@@ -49,9 +49,10 @@ export function workspace({$:outside,post,plan,language,live,download}){
      const el=node(log,'div','',m.role==='user'?'mine':'partner')
      node(el,'p',m.text)
      if(m.role!=='assistant')continue
+     btn(el,'Keep reply',()=>updatePad([pad.value,m.text].filter(Boolean).join('\n\n')))
      if(m.proposal){
        node(el,'pre',m.proposal)
-       btn(el,pad.value?'Append to my work':'Use draft',()=>updatePad([pad.value,m.proposal].filter(Boolean).join('\n\n')))
+       btn(el,'Keep suggestion',()=>updatePad([pad.value,m.proposal].filter(Boolean).join('\n\n')))
      }
      if(m.step){
        node(el,'p','Next · '+m.step,'nextMove')
@@ -108,7 +109,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
  }
  $('undoPad').onclick=()=>{if(undo!==null){pad.value=undo;undo=null;$('undoPad').disabled=true;persist()}}
  $('saveText').onclick=()=>{if(!pad.value.trim())return pad.focus();download('Suvadu-work.txt',pad.value,'text/plain;charset=utf-8')}
- pad.oninput=ask.oninput=persist
+ pad.oninput=()=>{undo=null;$('undoPad').disabled=true;persist()};ask.oninput=persist
  function reset(){deadline=0;remaining=120;$('startRoom').textContent='Start 2 min'}
  function startTimer(){
    if(deadline){remaining=Math.max(1,Math.ceil((deadline-Date.now())/1000));deadline=0;$('startRoom').textContent='Resume '+remaining+'s'}
