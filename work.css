@@ -20,7 +20,7 @@
 #workroom .notebook{background:var(--surface);border-left:1px solid var(--border);overflow:auto}
 #workroom textarea{resize:none;width:100%;font-size:17px;line-height:1.5;color:var(--ink)}
 #workroom #pad{flex:1;min-height:150px;background:var(--bg);padding:18px}
-#workroom #question{background:transparent;padding:8px 0;border:0;min-height:64px}
+#workroom #roomQuestion{background:transparent;padding:8px 0;border:0;min-height:64px}
 #workroom #askNow,#chatLaunch,#taskChat,#workroom #finishRoom{background:var(--now);color:#133b2e}
 #workroom #askNow{margin-left:auto}
 #workroom label{display:flex;align-items:center;gap:6px;font-size:14px}

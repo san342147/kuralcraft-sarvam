@@ -116,7 +116,7 @@ export function desk({$,examples,studio,live,calendar,download,speakOrTranslate}
   const update=new MutationObserver(slide)
   for(const el of [$('deadlineDesk'),$('historyView')])if(el)update.observe(el,{attributes:true,attributeFilter:['open','hidden']})
   function menus(){
-    for(const select of document.querySelectorAll('dialog select:not([hidden])')){
+    for(const select of document.querySelectorAll('dialog:not(#workroom) select:not([hidden])')){
       select.hidden=true
       const button=document.createElement('button'),list=document.createElement('div')
       button.type='button';button.className='choice';list.className='options';list.hidden=true
