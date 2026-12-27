@@ -34,7 +34,7 @@ export function desk({$,examples,studio,live,calendar,download,speakOrTranslate}
   }
   $('composer').addEventListener('submit',()=>{
     if(!motion()||!$('input').value.trim()&&$('attachment').hidden)return
-    const target=scene.querySelector('.step').getBoundingClientRect()
+    const target=($('orb')||scene.querySelector('.step')).getBoundingClientRect()
     const box=$('input').getBoundingClientRect()
     const dx=target.left-box.left+target.width/2-box.width/2,dy=target.top-box.top
     for(let i=0;i<3;i++){

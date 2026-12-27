@@ -1,3 +1,4 @@
+import {route,queue,briefing} from './momentum.js?v=d1d26da1baff'
 const clean=text=>text.trim().toLowerCase().replace(/[.?!।,]+$/u,'').trim()
 const affirmative=['yes','confirm','yes confirm','ஆம்','ஆமாம்','சரி','हाँ','हां','అవును','ಹೌದು','അതെ','হ্যাঁ','हो','હા','ਹਾਂ','ହଁ']
 export const accepts=text=>affirmative.includes(clean(text))
@@ -12,7 +13,19 @@ export function taskMatch(lines,quote){
   return parseInt(quote,10)-1
 }
 
-export function setupCommands({$,post,live,output,studio,getKit}){
+// Match complete utterances only. Other requests still use Prism.
+export function planShortcut(text){
+  const phrase=clean(text).replace(/^please +/,'')
+  if(/^(?:show|open) (?:my |the |this )?(?:calendar|plan dates|dates)$/.test(phrase))return {tab:2}
+  if(/^(?:show|open) (?:my |the )?(?:reply|reply draft)$/.test(phrase))return {tab:3}
+  if(/^(?:show|open) (?:my |the )?(?:checklist|steps|tasks)$/.test(phrase))return {tab:0}
+  if(/^(?:show|open) (?:my |the )?focus(?: timer)?$/.test(phrase))return {tab:1}
+  const match=phrase.match(/^translate (?:my |the |this )?(notice|checklist|reply|draft)(?: (?:to|into|in) ([a-z]+))?$/)
+  if(match)return {tab:4,source:match[1]==='notice'?0:match[1]==='checklist'?1:2,target:match[2]}
+  return null
+}
+
+export function setupCommands({$,post,recommendations,render,live,output,studio,getKit}){
   const button=document.createElement('button')
   button.id='commandToggle'
   button.type='button'
@@ -28,13 +41,13 @@ export function setupCommands({$,post,live,output,studio,getKit}){
   box.hidden=true
   box.innerHTML=`
     <div class="cmdRow"><strong>Voice mode</strong><button id="cmdOff">Turn off</button></div>
-    <p id="cmdInfo">Start listening to send up to 12 seconds of speech per turn to Sarvam. Say “stop listening” to turn off. Avoid private information.</p>
+    <div class="cmdWave" aria-hidden="true"><i style="--h:6px;--delay:-0ms"></i><i style="--h:10px;--delay:-79ms"></i><i style="--h:20px;--delay:-158ms"></i><i style="--h:30px;--delay:-237ms"></i><i style="--h:36px;--delay:-316ms"></i><i style="--h:34px;--delay:-395ms"></i><i style="--h:25px;--delay:-474ms"></i><i style="--h:14px;--delay:-553ms"></i><i style="--h:7px;--delay:-632ms"></i><i style="--h:7px;--delay:-711ms"></i><i style="--h:14px;--delay:-790ms"></i><i style="--h:25px;--delay:-869ms"></i><i style="--h:34px;--delay:-948ms"></i><i style="--h:36px;--delay:-1027ms"></i><i style="--h:30px;--delay:-1106ms"></i><i style="--h:19px;--delay:-1185ms"></i><i style="--h:10px;--delay:-1264ms"></i><i style="--h:6px;--delay:-1343ms"></i><i style="--h:10px;--delay:-1422ms"></i><i style="--h:20px;--delay:-1501ms"></i><i style="--h:30px;--delay:-1580ms"></i><i style="--h:36px;--delay:-1659ms"></i><i style="--h:34px;--delay:-1738ms"></i><i style="--h:25px;--delay:-1817ms"></i><i style="--h:14px;--delay:-1896ms"></i><i style="--h:7px;--delay:-1975ms"></i><i style="--h:7px;--delay:-2054ms"></i><i style="--h:15px;--delay:-2133ms"></i><i style="--h:25px;--delay:-2212ms"></i><i style="--h:34px;--delay:-2291ms"></i><i style="--h:36px;--delay:-2370ms"></i><i style="--h:30px;--delay:-2449ms"></i><i style="--h:19px;--delay:-2528ms"></i></div><p id="cmdInfo">Start listening to send up to 12 seconds of speech per turn to Sarvam. Say “stop listening” to turn off. Avoid private information.</p>
     <label><input type="checkbox" id="cmdAgain"> Hands-free for up to 3 turns</label>
     <p id="cmdHeard"></p>
     <p id="cmdState" role="status">Try “Start a two-minute timer”, “I'm stuck” or “Read my next step”.</p>
     <audio controls hidden></audio>
     <div class="cmdRow" id="cmdConfirm" hidden><button id="cmdYes">Confirm</button><button id="cmdNo">Cancel</button></div>
-    <form class="cmdRow"><input type="text" maxlength="600" aria-label="Type a command" placeholder="Or type a command"><button>Run</button></form>
+    <div id="shortCommands"><button>My briefing</button><button>Pick for me</button><button>Open work chat</button></div><form class="cmdRow"><input type="text" maxlength="600" aria-label="Type a command" placeholder="Or type a command"><button>Run</button></form>
     <button id="cmdMic">Start listening</button>`
   const style=document.createElement('style')
   style.textContent=`
@@ -71,7 +84,9 @@ export function setupCommands({$,post,live,output,studio,getKit}){
     mic.textContent=recording?'Finish speaking':busy?'Working…':'Start listening'
     mic.dataset.listening=String(recording)
   }
+  for(const b of $('shortCommands').children)b.onclick=()=>{if(!mic.disabled&&!recorder){input.value=b.textContent;form.requestSubmit()}}
   function release(){
+    box.style.removeProperty('--gain')
     clearTimeout(timeout)
     clearInterval(levelTimer)
     stream?.getTracks().forEach(t=>t.stop())
@@ -107,7 +122,7 @@ export function setupCommands({$,post,live,output,studio,getKit}){
     box.hidden=false
     button.setAttribute('aria-pressed','true')
     dock?.setAttribute('aria-pressed','true')
-    message('Try “Plan my report for Friday”, “Show deadlines” or “Read my next step”.')
+    message(active()?'Try “Translate my checklist to Tamil”, “Open calendar” or “Read my next step”.':'Try “Plan my report for Friday”, “Show deadlines” or “Quiz me on biology”.')
     mic.focus({preventScroll:true})
   }
   function ask(text,fn){
@@ -128,8 +143,68 @@ export function setupCommands({$,post,live,output,studio,getKit}){
     heard.textContent=text
     if(stopPhrase(text))return off()
     if(confirmation)return answer(accepts(text))
+    const shortcut=planShortcut(text)
+    if(shortcut&&active()){
+      if(shortcut.tab===4){
+        const selector=$('voiceLang')
+        const target=Array.from(selector.options).find(o=>o.value.toLowerCase()===(shortcut.target||selector.value.toLowerCase()))
+        if(!target)return message('Choose one of the response languages, for example “Translate my checklist to Tamil”.')
+        if($('voiceTranslate').disabled)return message('Finish the current voice request first.')
+        $('voiceSource').selectedIndex=shortcut.source
+        $('voiceSource').dispatchEvent(new Event('change'))
+        selector.value=target.value
+        selector.dispatchEvent(new Event('change'))
+      }
+      off()
+      output.select(shortcut.tab)
+      $('outTab'+shortcut.tab).scrollIntoView({block:'center'})
+      if(shortcut.tab===4)$('voiceTranslate').click()
+      return
+    }
+    const action=route(text)
+    if(action==='chat'||action==='history'){
+      off()
+      $(action==='chat'?'chatLaunch':'history').click()
+      return
+    }
+    if(action==='write'||action==='quiz'){
+      const prompt=text+(action==='quiz'&&active()?' about '+active().title:'')
+      off()
+      window.dispatchEvent(new CustomEvent('suvadu:ask',{detail:prompt}))
+      return
+    }
+    if(action==='pick'){
+      const row=recommendations()[0]
+      if(!row)return message('No open saved tasks yet. Try “Plan my exam for Friday”.')
+      render(row.plan)
+      return message(briefing(row))
+    }
+    if(action==='summary'||action==='listenDraft'){
+      const row=active()?queue([active()],new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date()))[0]:recommendations()[0]
+      const words=action==='summary'?briefing(row):active()?$('draft').value:''
+      if(!words)return message('Open a plan with a reply first.')
+      message(words)
+      if(!row&&action==='summary')return
+      remaining=0
+      const result=await post('listen',JSON.stringify({text:words.slice(0,1500),language:$('language').value,speaker:studio.settings().speaker}))
+      if(!valid(n))return
+      audio.src='data:audio/wav;base64,'+result.audio
+      audio.hidden=false;await audio.play().catch(()=>{})
+      return
+    }
+    if(action==='save'||action==='voice'){
+      const target=active()
+      if(!target)return message('Open a plan first.')
+      if(action==='voice'){output.select(4);off();return}
+      return ask('Save this plan on this device?',()=>{if(active()===target){$('keepPlan').click();message($('savedStatus').textContent||'Check the save status in your plan.')}})
+    }
+    if(action==='start'&&!active()){
+      if($('home').hidden)return message('Open Plan first to start a focus sprint.')
+      if($('run').textContent==='Pause')return message('A sprint is already running.')
+      off();$('two').click();$('run').click();$('miniClock').scrollIntoView({block:'center'});return
+    }
     message('Checking the command with Prism…')
-    const {intent}=await post('command',JSON.stringify({text}))
+    const {intent}=action==='start'?{intent:'quick'}:await post('command',JSON.stringify({text}))
     if(!valid(n))return
     if(intent==='off')return off()
     if(intent==='unknown'){message('I’m not sure. Try one action, like “Show deadlines”.');return}
@@ -185,7 +260,7 @@ export function setupCommands({$,post,live,output,studio,getKit}){
       return
     }
     if(intent==='read'){
-      const task=kit.tasks[i]
+      const task=kit.smaller?.[i]?.at(-1)||kit.tasks[i]
       message(task)
       const sample=await post('listen',JSON.stringify({text:task,language:$('language').value,speaker:studio.settings().speaker}))
       if(!valid(n))return
@@ -221,14 +296,20 @@ export function setupCommands({$,post,live,output,studio,getKit}){
     audio.hidden=true
   }
   async function capture(n){
-    if(!valid(n))return
+    if(!valid(n)||recorder||stream)return
+    if(document.body.classList.contains('working')||document.querySelector('dialog[open]'))return off()
+    clearTimeout(timeout)
     pauseAudio()
     lock(true)
     try{
       if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Recording is unavailable here. Type a command instead.')
       message('Waiting for microphone access…')
       const s=await navigator.mediaDevices.getUserMedia({audio:true})
-      if(!valid(n)){s.getTracks().forEach(t=>t.stop());return}
+      if(!valid(n)||document.body.classList.contains('working')||document.querySelector('dialog[open]')){
+        s.getTracks().forEach(t=>t.stop())
+        if(valid(n))off()
+        return
+      }
       stream=s
       const mimeType=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported?.(t))
       const rec=new MediaRecorder(s,mimeType?{mimeType}:{})
@@ -270,6 +351,7 @@ export function setupCommands({$,post,live,output,studio,getKit}){
             if(rec.state!=='recording')return
             analyser.getFloatTimeDomainData(samples)
             const rms=Math.sqrt(samples.reduce((sum,v)=>sum+v*v,0)/samples.length)
+            box.style.setProperty('--gain',.5+Math.min(1,rms*12))
             if(rms>.018){last=performance.now();count++}
             if(count>=3&&performance.now()-last>1150)rec.stop()
           },80)
@@ -282,13 +364,15 @@ export function setupCommands({$,post,live,output,studio,getKit}){
   $('cmdYes').onclick=()=>{if(!mic.disabled){session++;release();lock(false);answer(true)}}
   $('cmdNo').onclick=()=>{session++;release();lock(false);answer(false)}
   mic.onclick=()=>{
-    if(recorder?.state==='recording'){recorder.stop();return}
+    if(recorder?.state==='recording'){mic.disabled=true;recorder.stop();return}
     remaining=again.checked?3:1
     capture(++session)
   }
   form.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()})
   form.onsubmit=async e=>{
     e.preventDefault()
+    if(input.disabled||recorder||stream)return
+    clearTimeout(timeout)
     const text=input.value.trim()
     if(!text)return
     const n=++session
@@ -298,13 +382,17 @@ export function setupCommands({$,post,live,output,studio,getKit}){
     try{await execute(text,n)}catch(error){failure(n,error)}
     finally{if(valid(n))lock(false)}
   }
+  // Stop a pending hands-free turn when focus leaves the voice panel.
+  document.addEventListener('focusin',e=>{
+    if(!box.hidden&&e.target.closest('dialog[open]'))off()
+  })
   document.addEventListener('visibilitychange',()=>{if(document.hidden)off()})
   window.addEventListener('pagehide',off)
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)off()})
   document.addEventListener('click',e=>{
-    if(e.isTrusted&&!box.hidden&&!box.contains(e.target)&&!button.contains(e.target)&&!e.target.closest('[data-nav=mic]'))off()
+    if(e.isTrusted&&!box.hidden&&!box.contains(e.target)&&!button.contains(e.target)&&!e.target.closest('[data-nav=mic],#orb,#voiceLaunch'))off()
   },true)
-  return {toggle}
+  return {toggle,off}
 }
 
 

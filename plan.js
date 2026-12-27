@@ -28,12 +28,13 @@ function consistentDate({date,quote}){
   return !dates.length||dates.includes(date)
 }
 export function validate(data,input){
-  const required=v=>{if(typeof v!=='string'||!v.trim())throw Error('Missing text');return v.trim()}
+  const safe=v=>/\b(?:23:59|11:59\s*p\.?m|midnight)/i.test(input)?v:v.replace(/(?:\s+(?:at|by|before))?\s*\b(?:23:59|11:59\s*p\.?m\.?|midnight)(?:\s*IST)?/gi,'').trim()
+  const required=v=>{if(typeof v!=='string'||!v.trim())throw Error('Missing text');return safe(v)||v.trim()}
   const tasks=data.tasks.map(required).slice(0,7)
   if(!tasks.length)throw Error('Missing tasks')
   const events=data.events.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e?.date)&&
     !isNaN(Date.parse(e.date))&&new Date(e.date).toISOString().startsWith(e.date)&&
-    typeof e.quote==='string'&&e.quote.trim()&&input.includes(e.quote)&&consistentDate(e)&&typeof e.title==='string'&&e.title.trim())
+    typeof e.quote==='string'&&e.quote.trim()&&input.includes(e.quote)&&consistentDate(e)&&typeof e.title==='string'&&e.title.trim()).map(e=>({...e,title:safe(e.title)||e.date}))
   return {title:required(data.title),tasks,events,subject:required(data.subject),draft:required(data.draft)}
 }
 export function calendar(events,lead){
