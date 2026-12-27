@@ -1,8 +1,8 @@
-import {setupExports} from './exports.js?v=52cb559e216d'
+import {setupExports} from './exports.js?v=5c0376850246'
 export function setupOutput(api){
   const {$,post,live,toast,activity,settings,language}=api
   const root=$('results'), grid=root.querySelector('.grid')
-  const panels=['Checklist','Focus','Calendar','Reply','Voice & Translate']
+  const panels=['Trail','Focus','Dates','Reply','Voice']
   const tasks=$('meter').closest('article'), agenda=$('events').closest('article'), reply=$('draft').closest('article')
   const create=(tag,html,cls='')=>{
     const el=document.createElement(tag)
@@ -11,24 +11,24 @@ export function setupOutput(api){
     return el
   }
   const hero=create('section',`
-    <div><small>Start Right Now — 2-Minute First Step</small>
+    <div><small>Next two minutes</small>
     <h3 id="moveTitle"></h3><span id="moveHint"></span></div>
-    <div class="outRow"><button id="moveQuick">Start 2m</button><button id="moveSprint">Start 25m Focus Sprint</button></div>`,'moveCard')
+    <div class="outRow"><button id="moveQuick">Start 2 minutes</button><button id="moveShrink">I'm stuck</button><button id="moveSprint">Start 25 minutes</button><button id="moveListen">Listen</button></div>`,'moveCard')
   const nav=create('div',panels.map((name,i)=>`<button role="tab" id="outTab${i}" aria-controls="outView${i}">${name}</button>`).join('')+'<span></span>','outNav')
   nav.setAttribute('role','tablist')
   nav.setAttribute('aria-label','Plan tools')
   const focusView=create('article',`
-    <label>Focus task<select id="focusChoice"></select></label>
+    <button id="focusExpand">Full screen</button><label>Focus task<select id="focusChoice"></select></label>
     <div id="focusDial">
       <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="focusArc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100"/></svg>
-      <output id="focusClock" role="timer">25:00</output>
+      <output id="focusClock" role="timer">2:00</output>
     </div>
     <div class="outRow" id="focusLengths"><button>2m</button><button>15m</button><button>25m</button>
       <input id="focusMins" type="number" aria-label="Custom minutes" min="1" max="180" placeholder="Min"><button id="focusCustom">Set</button></div>
     <div class="outRow"><button id="focusRun">Start</button><button id="focusReset">Reset</button><button id="focusCheck">Mark task done</button><button id="focusNudge">Bulbul nudge</button></div>
     <small id="focusState" role="status"></small>`,'focusView')
   const voice=create('article',`
-    <div class="outRow"><h3>Voice & Translate</h3><select id="voiceSource" aria-label="Choose text"><option>Notice</option><option>Checklist</option><option>Draft</option></select></div>
+    <div class="outRow"><h3>Voice and translation</h3><select id="voiceSource" aria-label="Choose text"><option>Notice</option><option>Checklist</option><option>Draft</option></select></div>
     <div class="voiceColumns">
       <label>Source text<textarea id="voiceInput" maxlength="1500"></textarea></label>
       <label>Mayura translation<textarea id="voiceOutput" placeholder="Choose a target language and translate." maxlength="1500"></textarea></label>
@@ -50,12 +50,40 @@ export function setupOutput(api){
     view.setAttribute('aria-labelledby','outTab'+i)
     deck.append(view)
   })
-  grid.replaceWith(hero,nav,deck,$('original').closest('details'))
+  const layout=create('div','','trailLayout'), sourcePanel=$('original').closest('details')
+  sourcePanel.querySelector('summary').textContent='Original notice'
+  sourcePanel.className='noticePane'
+  sourcePanel.open=innerWidth>=1120
+  const middle=create('div','','trailMiddle')
+  middle.append(nav,deck)
+  layout.append(sourcePanel,middle,hero)
+  grid.replaceWith(layout)
+  const proofStatus=create('p','','matchStatus')
+  proofStatus.setAttribute('role','status')
+  sourcePanel.append(proofStatus)
+  const clarify=create('div','<button id="askSender">Ask the sender</button><div hidden><textarea aria-label="Clarification question"></textarea><div class="outRow"><select id="senderLanguage" aria-label="Clarification language"></select><button id="translateQuestion">Translate</button><button id="copyQuestion">Copy</button><a id="shareQuestion" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></div>','clarify')
+  clarify.hidden=true
+  $('proofAnswer').after(clarify)
+  const focusDialog=create('dialog','','focusSheet')
+  focusDialog.setAttribute('aria-label','Focus sprint')
+  root.append(focusDialog)
+  function collapse(){
+    focusDialog.close()
+    deck.insertBefore(focusView,agenda)
+    $('focusExpand').textContent='Full screen'
+  }
+  focusDialog.oncancel=e=>{e.preventDefault();collapse()}
+  $('focusExpand').onclick=()=>{
+    if(focusDialog.open)return collapse()
+    focusDialog.append(focusView)
+    $('focusExpand').textContent='Exit full screen'
+    focusDialog.showModal()
+  }
   tasks.append(root.querySelector('.proof'))
   $('meter').before(create('div',`
     <select id="priorityPick" aria-label="Task filter"><option>All tasks</option><option>Priority</option><option>Open</option><option>Completed</option></select>
     <span id="outCount"></span><span id="outDue"></span><span id="outPrism"></span>`,'outRow'))
-  const form=create('form','<input aria-label="Custom step" required maxlength="300" placeholder="Add a small step"><button>Add step</button>','outRow')
+  const form=create('form','<input id="newTask" aria-label="Custom step" required maxlength="300" placeholder="Add a small step"><button id="addTask">Add step</button>','outRow')
   const empty=create('div','<svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="29" height="38" rx="6"/><path d="M15 15h15m-15 7h8m3 10 5 5 11-13"/></svg><p></p><button>Show all tasks</button>','outEmpty')
   $('tasks').after(empty,form)
   empty.querySelector('button').onclick=()=>{
@@ -65,16 +93,19 @@ export function setupOutput(api){
   }
   $('save').after(create('button','Copy summary','copyAgenda'))
   $('subject').before(create('div',`
-    <button id="outEmail">Formal Email</button><button id="outChat">WhatsApp Note</button>
+    <button id="outEmail">Formal email</button><button id="outChat">WhatsApp note</button>
     <select id="outTone" aria-label="Reply tone"><option>Polite</option><option>Concise</option><option>Firm</option></select>`,'outRow'))
   const resetExport=setupExports($,()=>kit)
   let kit,tab=0,index=-1
   const indicator=nav.querySelector('span')
   function place(){
     const b=$('outTab'+tab)
-    indicator.style.transform='translateX('+b.offsetLeft+'px) scaleX('+b.offsetWidth+')'
+    indicator.style.width=Math.max(0,b.offsetWidth-6)+'px'
+    indicator.style.transform='translateX('+(b.offsetLeft+3)+'px)'
   }
   function select(i){
+    if(!kit||!views[i])return false
+    if(i!==1&&focusDialog.open)collapse()
     tab=i
     views.forEach((v,j)=>{
       v.hidden=i!==j
@@ -83,6 +114,8 @@ export function setupOutput(api){
       btn.setAttribute('aria-selected',i===j)
     })
     place()
+    root.dataset.view=String(i)
+    return true
   }
   new ResizeObserver(place).observe(nav)
   panels.forEach((_,i)=>{
@@ -108,25 +141,163 @@ export function setupOutput(api){
       reset()
     }
     const all=index<0
-    $('moveTitle').textContent=all?'Every step complete':kit.tasks[index]
-    $('moveHint').textContent=all?'Your checklist is clear.':'Open the materials you need and begin with one small action.'
+    const current=kit.smaller?.[index]?.at(-1)
+    $('moveTitle').textContent=current|| (all?'Every step complete':kit.tasks[index])
+    $('moveHint').textContent=all?'Your checklist is clear.':current?'Part of '+kit.tasks[index]:'Start here. You can make this step smaller.'
     $('focusChoice').replaceChildren()
     kit.tasks.forEach((text,i)=>{
-      if(!kit.done[i])$('focusChoice').add(new Option(text,i))
+      if(!kit.done[i])$('focusChoice').add(new Option(kit.smaller?.[i]?.at(-1)||text,i))
       const row=$('tasks').children[i],filter=$('priorityPick').selectedIndex
       row.hidden=[false,!kit.priority[i],kit.done[i],!kit.done[i]][filter]
+      row.classList.toggle('isDone',kit.done[i])
+      row.classList.toggle('isNow',index===i)
+      row.querySelector('.splitStep').disabled=kit.done[i]||shrinking
       row.lastChild.setAttribute('aria-pressed',!!kit.priority[i])
     })
     if(all)$('focusChoice').add(new Option('All tasks complete',-1))
-    empty.hidden=!!$('tasks').querySelector('label:not([hidden])')
+    empty.hidden=!!$('tasks').querySelector('.waypoint:not([hidden])')
     empty.querySelector('p').textContent=kit.tasks.length?'No tasks match this filter.':'Try a sample plan or add a first step.'
     empty.querySelector('button').textContent=kit.tasks.length?'Show all tasks':'Try a sample'
     $('focusChoice').value=index
-    for(const id of ['focusChoice','focusCheck','focusRun','moveSprint','moveQuick'])$(id).disabled=all
+    for(const id of ['focusChoice','focusCheck','focusRun','moveSprint','moveQuick','moveListen','moveShrink'])$(id).disabled=all
+    $('focusChoice').dispatchEvent(new Event('options-changed'))
+    $('moveShrink').disabled=all||shrinking
+    $('moveListen').disabled=all||voice.hasAttribute('aria-busy')
     $('focusNudge').disabled=all||!live()||voice.hasAttribute('aria-busy')
   }
+  let version=0,lookups=0,shrinking=false
+  function renderSource(){
+    const original=$('original')
+    const rows=original.textContent.split('\n')
+    original.replaceChildren()
+    proofStatus.textContent='Use a task’s source button to check it against this notice.'
+    rows.forEach((text,i)=>{
+      const line=create('span','','sourceLine')
+      line.dataset.line=i+1
+      line.textContent=text
+      if(i)original.append('\n')
+      original.append(line)
+    })
+  }
+  const norm=s=>s.toLocaleLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim()
+  const terms=s=>new Set(norm(s).split(' ').filter(t=>t.length>=3&&!/^(the|and|for|with|your|this|that|from|into|before|after|submit|task|prepare|bring)$/.test(t)))
+  async function proof(i=index){
+    const task=kit?.tasks[i]
+    if(!task)return
+    const seq=++lookups,token=version
+    const lines=[...$('original').children]
+    const text=$('original').textContent
+    const btn=$('tasks').children[i].querySelector('.proofStep')
+    lines.forEach(line=>line.classList.remove('matched'))
+    kit.proofs??={}
+    let lineNumber=kit.proofs[i]
+    if(lineNumber===undefined){
+      const exact=lines.findIndex(l=>l.textContent.includes(task))
+      const words=terms(task)
+      let possible=lines.map((line,k)=>({k,t:line.textContent,score:[...terms(line.textContent)].filter(w=>words.has(w)).length})).filter(x=>x.score>0)
+      if(exact>=0)lineNumber=exact+1
+      else if(live()&&text.trim()){
+        btn.textContent='Finding a source…'
+        try{
+          const result=await post('search',JSON.stringify({text,query:task.slice(0,180)}))
+          if(token!==version)return
+          const first=result.quotes?.find(q=>q&&text.includes(q))
+          const best=possible.find(x=>first&&x.t.includes(first))
+          lineNumber=best?best.k+1:0
+        }catch(e){
+          if(token!==version)return
+          btn.textContent='Retry source check'
+          toast(e.message)
+          return
+        }
+      }else lineNumber=(possible.sort((a,b)=>b.score-a.score)[0]?.k??-1)+1
+      kit.proofs[i]=lineNumber
+      if(!root.hidden&&kit.id)persist()
+    }
+    const match=lines[lineNumber-1]
+    btn.textContent=match?'Check line '+lineNumber:'Suggested by Suvadu'
+    if(seq!==lookups||root.hidden)return
+    sourcePanel.open=true
+    proofStatus.textContent=match?'Closest match on line '+lineNumber+'. Check the wording.':'Suggested by Suvadu. No clear matching line was found.'
+    match?.classList.add('matched')
+    ;(match||proofStatus).scrollIntoView({block:'nearest'})
+  }
+  async function shrink(i=index){
+    if(!kit?.tasks[i]||kit.done[i]||shrinking)return
+    if(!live())return toast('Open live Suvadu to make a smaller step with Sarvam.')
+    if(index!==i){index=i;reset();update()}
+    const token=version
+    const task=kit.tasks[i]
+    kit.smaller??={}
+    const prior=kit.smaller[i]??=[]
+    const avoid=new Set([task,...prior].map(norm))
+    const approaches=['Get one material ready','Open or locate one item','Write only the first word or heading','Identify one fact you need']
+    shrinking=true
+    $('moveShrink').disabled=true
+    $('moveHint').textContent='Sarvam is finding a smaller first step…'
+    try{
+      const spec='Return three distinct tiny alternatives to begin the given task. One physical action per task, under 60 seconds and 12 words each. No dates, no sending, no claim of completion. Try: '+approaches[prior.length%approaches.length]+'. Never repeat: '+[task,...prior].join(' / ').slice(-1500)
+      const r=await post('plan',JSON.stringify({prompt:spec,source:task.slice(0,1000),language:kit.requestedLanguage||language()}))
+      if(token!==version||kit.done[i])return
+      const next=r.tasks.find(t=>norm(t)&&!avoid.has(norm(t))&&t.length<=175)
+      if(!next)throw Error('No distinct action returned. Try again.')
+      prior.push(next)
+      if(!root.hidden)persist()
+      if(i===index&&!root.hidden)hero.scrollIntoView({block:'nearest'})
+    }catch(e){if(token===version)toast(e.message)}
+    finally{if(token===version){shrinking=false;update()}}
+  }
+  $('moveShrink').onclick=()=>shrink()
+  const clarification=clarify.querySelector('textarea')
+  const updateLink=()=>$('shareQuestion').href='https://wa.me/?text='+encodeURIComponent(clarification.value)
+  $('askSender').onclick=()=>{
+    clarify.querySelector('div').hidden=false
+    clarification.value='Could you confirm the exact deadline, including date, time and time zone, for '+kit.title.slice(0,160)+'?'
+    $('senderLanguage').replaceChildren(...Array.from($('language').options,o=>new Option(o.text,o.value)))
+    $('senderLanguage').value=kit.requestedLanguage||language()
+    updateLink()
+    clarification.focus()
+  }
+  clarification.oninput=updateLink
+  $('copyQuestion').onclick=()=>copy(clarification.value)
+  $('translateQuestion').onclick=async()=>{
+    const token=version,text=clarification.value
+    $('translateQuestion').disabled=true
+    try{
+      const target=$('senderLanguage').value
+      const result=await post('translate',JSON.stringify({text,language:target}))
+      if(target!==$('senderLanguage').value)return
+      if(token!==version||text!==clarification.value)return
+      clarification.value=result.text
+      updateLink()
+    }catch(e){toast(e.message)}
+    finally{$('translateQuestion').disabled=false}
+  }
   function bind(row,i){
+    const item=create('div','','waypoint')
+    row.replaceWith(item)
+    item.append(row)
+    const operations=create('div','<button type="button" class="proofStep">Show me where it says that</button><button type="button" class="splitStep">Make smaller</button>','wayActions')
+    item.append(operations)
+    operations.querySelector('.proofStep').onclick=()=>proof(i)
+    operations.querySelector('.splitStep').onclick=()=>shrink(i)
+    let touch
+    item.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true})
+    item.addEventListener('touchend',e=>{
+      if(!touch||!e.changedTouches.length)return
+      const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY
+      touch=null
+      if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*2||box.checked)return
+      if(dx>0)box.click()
+      else shrink(i)
+    },{passive:true})
     const box=row.querySelector('input')
+    const taskButton=create('button','','wayTitle')
+    taskButton.textContent=kit.tasks[i];taskButton.onclick=()=>proof(i)
+    box.setAttribute('aria-label','Complete '+kit.tasks[i])
+    if(kit.proofs?.[i]!==undefined)operations.querySelector('.proofStep').textContent=kit.proofs[i]?'Check line '+kit.proofs[i]:'Suggested by Suvadu'
+    row.replaceChildren(box)
+    item.insertBefore(taskButton,operations)
     row.style.setProperty('--row',Math.min(i,8))
     const star=create('button','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>')
     star.type='button'
@@ -138,10 +309,11 @@ export function setupOutput(api){
       update()
       persist()
     }
-    row.append(star)
+    item.append(star)
     box.addEventListener('change',()=>{
       kit.done[i]=box.checked
       if(box.checked){
+        navigator.vibrate?.(10)
         if(!kit.earned[i]){kit.earned[i]=true;activity('task')}
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('[data-motion="reduce"]'))$('outCount').animate?.([{transform:'scale(1.1)'},{transform:'scale(1)'}],180)
       }
@@ -173,7 +345,8 @@ export function setupOutput(api){
   $('events').addEventListener('change',due)
   setInterval(()=>{if(kit&&!root.hidden)due()},60000)
   function prism(r){
-    $('outPrism').textContent=Number.isFinite(r?.timingConfidence)?'Prism · '+r.timing+' timing · '+Math.round(r.timingConfidence*100)+'% confidence':''
+    clarify.hidden=!r||(r.timing==='explicit'&&r.timingConfidence>=.8)
+    $('outPrism').textContent=Number.isFinite(r?.timingConfidence)?'Prism: '+r.timing+' timing, '+Math.round(r.timingConfidence*100)+'% confidence':''
   }
   $('proofAnswer').addEventListener('prism',e=>prism(e.detail))
   const copy=async text=>{
@@ -183,9 +356,9 @@ export function setupOutput(api){
   agenda.querySelector('.copyAgenda').onclick=()=>{
     const dates=kit.events.filter((_,i)=>kit.include[i])
     if(!dates.length)return toast('Select a reminder first.')
-    copy([kit.title,...dates.map(e=>e.date+' · '+e.title)].join('\n'))
+    copy([kit.title,...dates.map(e=>e.date+'. '+e.title)].join('\n'))
   }
-  let duration=1500000,left=duration,end=0,ticker,credited=0
+  let duration=120000,left=duration,end=0,ticker,credited=0
   function draw(){
     if(end)left=Math.max(0,end-Date.now())
     const elapsed=Math.floor((duration-left)/60000)
@@ -194,7 +367,7 @@ export function setupOutput(api){
       credited=elapsed
     }
     const sec=Math.ceil(left/1000)
-    $('focusClock').textContent=[Math.floor(sec/60),sec%60].map(x=>String(x).padStart(2,'0')).join(':')
+    $('focusClock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
     $('focusArc').style.strokeDashoffset=100*(1-left/duration)
     if(!left&&end){
       clearInterval(ticker)
@@ -203,7 +376,7 @@ export function setupOutput(api){
     }
     $('focusDial').classList.toggle('running',!!end)
     $('focusRun').textContent=end?'Pause':left===0?'Restart':left<duration?'Resume':'Start'
-    $('focusState').textContent=end?'Focus in progress · Keep this tab open':left===0?'Session complete':left<duration?'Paused':'Ready'
+    $('focusState').textContent=end?'Focus in progress. Keep this tab open':left===0?'Session complete':left<duration?'Paused':'Ready'
     for(const b of $('focusLengths').querySelectorAll('button:not([id])'))b.setAttribute('aria-pressed',parseInt(b.textContent)*60000===duration)
   }
   function reset(minutes=duration/60000){
@@ -239,7 +412,7 @@ export function setupOutput(api){
 
   let chat=false,variants={},base=''
   function switchTone(next,tone){
-    const key=Number(next)+tone
+    const key=String(Number(next))+tone
     const text=base.trim()
     const body=text.replace(/^(hello|hi|dear)\b[^\n]*\n+/i,'').replace(/\n+(thanks|regards|sincerely|best regards)\b[\s\S]*$/i,'').trim()
     const english=/[a-z]/i.test(body)&&!/[\u0900-\u0dff]/.test(body)
@@ -274,6 +447,7 @@ export function setupOutput(api){
     $('voicePlayer').hidden=true
     $('voiceStatus').textContent=live()?'Bulbul reads the translation if available, otherwise the source.':'Connect Sarvam using Connect.cmd to translate or generate audio.'
     for(const id of ['voiceTranslate','voiceSpeak','focusNudge'])$(id).disabled=!live()||(id==='focusNudge'&&index<0)
+    $('moveListen').disabled=index<0
     voice.removeAttribute('aria-busy')
   }
   function chooseSource(){
@@ -286,61 +460,66 @@ export function setupOutput(api){
   $('voiceInput').oninput=$('voiceLang').onchange=()=>{$('voiceOutput').value='';clearAudio()}
   $('voiceOutput').oninput=clearAudio
   async function speak(translate,nudge=false){
-    if(!live())return toast('Connect Sarvam to use live audio and translation.')
-    const text=(nudge?'Take one small step. Start with '+kit.tasks[index]:translate?$('voiceInput').value:$('voiceOutput').value||$('voiceInput').value).trim()
+    if(!live())return toast('Use the live Suvadu site for audio and translation.')
+    const text=(nudge?(kit.smaller?.[index]?.at(-1)||kit.tasks[index]):translate?$('voiceInput').value:$('voiceOutput').value||$('voiceInput').value).trim()
     const limit=translate?1000:1500
     if(!text||text.length>limit)return toast('Use 1–'+limit+' characters.')
     clearAudio()
     const token=request
     const status=$('voiceStatus')
     status.textContent=translate?'Translating…':'Preparing audio…'
+    $('moveListen').disabled=true
     if(nudge)toast('Preparing Bulbul nudge…')
     voice.setAttribute('aria-busy','true')
     for(const id of ['voiceTranslate','voiceSpeak','focusNudge'])$(id).disabled=true
     try{
-      const result=await post(translate?'translate':'listen',JSON.stringify({text,language:nudge?'English':$('voiceLang').value,speaker:settings().speaker}))
+      const result=await post(translate?'translate':'listen',JSON.stringify({text,language:nudge?(kit.requestedLanguage||language()):$('voiceLang').value,speaker:settings().speaker}))
       if(token!==request)return
       if(translate){
         $('voiceOutput').value=result.text
-        status.textContent='Mayura · Review the translation before sharing.'
+        status.textContent='Review the Mayura translation before sharing.'
       }else{
         playingUrl=URL.createObjectURL(new Blob([Uint8Array.from(atob(result.audio),x=>x.charCodeAt(0))],{type:'audio/wav'}))
         audio.src=playingUrl
         $('voiceDownload').href=playingUrl
         $('voicePlayer').hidden=false
         audio.playbackRate=Number($('voiceSpeed').value)
-        status.textContent='Bulbul · Audio ready'
-        try{await audio.play()}catch{toast('Open Voice & Translate and press Play.')}
+        status.textContent='Bulbul audio ready.'
+        try{await audio.play()}catch{toast('Open Voice and press Play.')}
       }
     }catch(e){if(token===request){status.textContent=e.message;toast(e.message)}}
     finally{
       if(token===request){
         voice.removeAttribute('aria-busy')
         $('voiceTranslate').disabled=$('voiceSpeak').disabled=false
-        $('focusNudge').disabled=index<0
+        $('moveListen').disabled=$('focusNudge').disabled=index<0
       }
     }
   }
   $('voiceTranslate').onclick=()=>speak(true)
   $('voiceSpeak').onclick=()=>speak(false)
+  $('moveListen').onclick=()=>{if(!audio.paused)audio.pause();else speak(false,true)}
   $('focusNudge').onclick=()=>{if(!audio.paused)audio.pause();else speak(false,true)}
   $('voiceToggle').onclick=()=>audio.paused?audio.play().catch(()=>toast('Playback failed. Try downloading the audio.')):audio.pause()
   audio.onplay=audio.onpause=audio.onended=()=>{
     $('voicePlayer').classList.toggle('playing',!audio.paused)
     $('voiceToggle').textContent=audio.paused?'Play':'Pause'
+    $('moveListen').textContent=audio.paused?'Listen':'Pause audio'
     $('focusNudge').textContent=audio.paused?'Bulbul nudge':'Pause audio'
   }
   audio.ontimeupdate=()=>$('voiceSeek').value=audio.duration?audio.currentTime/audio.duration*100:0
   $('voiceSeek').oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*$('voiceSeek').value/100}
   $('voiceSpeed').onchange=()=>audio.playbackRate=Number($('voiceSpeed').value)
-  new MutationObserver(()=>{if(root.hidden)clearAudio()}).observe(root,{attributes:true,attributeFilter:['hidden']})
+  new MutationObserver(()=>{if(root.hidden){clearAudio();if(focusDialog.open)collapse()}}).observe(root,{attributes:true,attributeFilter:['hidden']})
   return {
+    select,shrink,proof,speak,currentIndex:()=>index,
     render(next){
       if(kit!==next){
-        reset(25)
+        reset(2)
         index=-1
       }
       kit=next;resetExport()
+      version++;renderSource();clarify.querySelector('div').hidden=true;shrinking=false
       kit.priority??=[]
       kit.earned??=kit.done.slice()
       $('priorityPick').selectedIndex=0

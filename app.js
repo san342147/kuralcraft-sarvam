@@ -1,15 +1,19 @@
-import {setupDictate} from './dictate.js?v=52cb559e216d'
+import {setupCommands} from './commands.js?v=5c0376850246'
+import {checkTranslation} from './guard.js?v=5c0376850246'
+import {setupDictate} from './dictate.js?v=5c0376850246'
 setupDictate()
-import {setupEngine} from './engine.js?v=52cb559e216d'
-import {setupStudio} from './studio.js?v=52cb559e216d'
-import {setupOutput} from './output.js?v=52cb559e216d'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=52cb559e216d'
-import {localPlan,regional} from './plan.js?v=52cb559e216d'
-import {calendar} from './plan.js?v=52cb559e216d'
-import {examples} from './examples.js?v=52cb559e216d'
+import {setupEngine} from './engine.js?v=5c0376850246'
+import {setupStudio} from './studio.js?v=5c0376850246'
+import {setupOutput} from './output.js?v=5c0376850246'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=5c0376850246'
+import {localPlan,regional} from './plan.js?v=5c0376850246'
+import {calendar} from './plan.js?v=5c0376850246'
+import {examples} from './examples.js?v=5c0376850246'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=52cb559e216d'
+import {desk} from './desk.js?v=5c0376850246'
 const paths={
+ award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
+ dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
  spark:'M10 4l2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6ZM19 1v7m-3.5-3.5h7',
  zap:'M14 2 3 14h8l-1 8 11-13h-8z',
  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -60,14 +64,18 @@ function lock(value){
 }
 const engine=setupEngine({$,icon,live:()=>live})
 function post(path,body,headers={}){
-  return engine.track(path,()=>request(path,body,headers))
+  return engine.track(path,async()=>{
+    const data=await request(path,body,headers)
+    if(path==='translate')checkTranslation(JSON.parse(body).text,data.text)
+    return data
+  })
 }
 async function request(path,body,headers={}){
   if(!regionalLive&&regional[$('language').value]&&['plan','translate','listen'].includes(path))
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Check your connection and try again.')})
   const data=await res.json()
-  if(!res.ok)throw Error(({search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
+  if(!res.ok)throw Error(({command:'Prism',search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
 let extended=false,regionalLive=false
@@ -132,8 +140,10 @@ for(const path of ['translate','listen'])$(path).onclick=()=>{
 }
 $('readDraft').onclick=()=>speakOrTranslate('listen',$('draft').value)
 $('filename').onclick=()=>modal('Extracted notice',source)
-$('clear').onclick=()=>{$('input').value='';$('remove').click();$('input').focus()}
+$('clear').onclick=()=>{engine.reset();$('input').value='';$('remove').click();$('input').focus()}
 function reset(){
+  engine.reset()
+  $('historyView').hidden=true
   $('deadlineDesk').hidden=true
   $('results').hidden=true
   $('home').hidden=false
@@ -208,7 +218,7 @@ $('mic').onclick=async()=>{
       clearTimeout(timer)
       stream.getTracks().forEach(t=>t.stop())
       $('mic').classList.remove('active')
-      $('mic').innerHTML=icon('mic')+'Voice'
+      $('mic').innerHTML=icon('mic')+'Speak'
       $('mic').disabled=true
       $('mic').setAttribute('aria-label','Record a voice note')
       say(clean?'Cleaning with Dictate…':'Transcribing with Saaras…')
@@ -266,6 +276,21 @@ function openKit(kit){
   kit.include=kit.events.map(()=>true)
   recent.unshift(kit)
   if(recent.length>8)recent.pop()
+  engine.attach(kit)
+  if(!kit.example){
+    try{
+      Object.assign(kit,savePlan(localStorage,kit))
+      studio.toast('Plan saved on this device',()=>{
+        try{
+          removePlan(localStorage,kit.id)
+          delete kit.id
+          if(current===kit){$('keepPlan').textContent='Save on this device';$('savedStatus').textContent='Automatic save undone.'}
+          if(!$('deadlineDesk').hidden)showDeadlines()
+          if(!$('historyView').hidden)studio.history()
+        }catch{studio.toast('Could not undo. Remove the plan in History.')}
+      })
+    }catch{studio.toast('Not saved. Check storage or delete an older plan in History.')}
+  }
   render(kit)
 }
 let proofVersion=0
@@ -303,6 +328,7 @@ async function inspectNotice(triage){
 $('proofForm').onsubmit=e=>{e.preventDefault();inspectNotice(false)}
 $('triage').onclick=()=>inspectNotice(true)
 function render(kit){
+  $('historyView').hidden=true;engine.show(kit)
   proofVersion++
   $('proofAnswer').replaceChildren()
   $('question').value=''
@@ -478,6 +504,7 @@ function showSprint(plans,reminders){
 }
 
 function showDeadlines(){
+  $('historyView').hidden=true
   if(busy)return
   $('home').hidden=true
   $('results').hidden=true
@@ -609,10 +636,10 @@ if(!live){
   $('mic').title=$('translate').title=$('listen').title='Requires the connected local app'
   $('file').accept='.txt'
   $('attach').title='Text files in demo mode. Live mode also scans PDF, JPG and PNG.'
-  $('input').placeholder='Paste a notice, one task per line. Try “Submit project by 28 December 2026.”'
+  $('input').placeholder='Paste a notice or task here…'
   $('status').textContent='Paste text or upload TXT. Scans and voice need live access.'
 }else{
-  say('10 Indian languages · 4 MB max · Use non-sensitive notices. Live requests go to Sarvam.')
+  say('Use non-sensitive notices. Plans save on this device.')
 }
 setupLanguages()
 syncControls()
@@ -640,6 +667,13 @@ function setupLanguages(){
   })
   function sync(){
     const option=select.selectedOptions[0]
+    document.documentElement.dataset.language=select.value
+    const family={Tamil:'tamil',Hindi:'devanagari',Marathi:'devanagari',Kannada:'kannada',Telugu:'telugu',Bengali:'bangla',Malayalam:'malayalam',Punjabi:'gurmukhi',Gujarati:'gujarati',Odia:'odia'}[select.value]
+    if(family&&!document.getElementById('font-'+family)){
+      const face=new FontFace('Anek Indic','url(anek-'+family+'.woff2)',{weight:'100 800',display:'swap'})
+      face.load().then(()=>document.fonts.add(face)).catch(()=>{})
+      const flag=document.createElement('meta');flag.id='font-'+family;document.head.append(flag)
+    }
     const sample=regional[select.value]?.[4]
     $('nativeExample').hidden=!sample
     if(sample){
@@ -741,7 +775,7 @@ const translations={
       'नमस्ते दोस्तों,\n\n9 जनवरी को सुबह 6 बजे एग्मोर स्टेशन के किस प्लेटफ़ॉर्म पर मिलें? मैं टिकट और पहचान पत्र साथ लाऊँगा।']
   }
 }
-if(location.origin==='https://san342147.github.io' && 'serviceWorker' in navigator){
+if((location.origin==='https://san342147.github.io'||location.hostname.endsWith('.onrender.com')) && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Could not enable offline mode:',error.message))
 }
 
@@ -762,20 +796,28 @@ function focus(){
   if($('results').hidden)render(current)
   output.focus()
 }
+const historyView=document.createElement('section')
+historyView.id='historyView';historyView.hidden=true
+document.querySelector('main').append(historyView)
 const studio=setupStudio({$,open:render,recent,reset,focus,engine:engine.open,examples,openKit})
 const output=setupOutput({$,post,live:()=>live,save:()=>$('keepPlan').click(),toast:studio.toast,activity:studio.activity,language:()=>$('language').value,settings:studio.settings})
 $('avatar').onclick=studio.profile
 $('theme').onclick=studio.theme
 $('history').onclick=studio.history
 function workspace(){
+  if(!$('historyView').hidden){$('historyView').hidden=true;$('home').hidden=false}
   if(busy)return
   if(!$('results').hidden)$('back').click()
   else if(!$('deadlineDesk').hidden){$('deadlineDesk').hidden=true;$('home').hidden=false}
   window.scrollTo(0,0)
 }
 $('workspace').onclick=workspace
-const nav={plan:workspace,profile:studio.profile,engine:engine.open,deadlines:showDeadlines,focus,shortcuts:studio.shortcuts}
-for(const b of document.querySelectorAll('[data-nav]'))b.onclick=()=>nav[b.dataset.nav]()
+const commands=setupCommands({$,post,live:()=>live,output,studio,getKit:()=>current})
+const nav={plan:workspace,mic:()=>commands.toggle(),history:studio.history,trail:()=>{
+  if(current)render(current)
+  else{workspace();studio.toast('Make a plan or choose a sample to see your trail.')}
+},profile:studio.profile,engine:engine.open,deadlines:showDeadlines,focus,shortcuts:studio.shortcuts}
+for(const b of document.querySelectorAll('[data-nav]'))if(nav[b.dataset.nav])b.onclick=()=>nav[b.dataset.nav]()
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('home').hidden&&!document.querySelector('dialog[open]')){
     e.preventDefault();$('composer').requestSubmit()
@@ -793,3 +835,15 @@ form.ondrop=e=>{
 }
 
 desk({$,examples,studio,live,calendar,download,speakOrTranslate})
+
+$('results').addEventListener('change',()=>{
+  if(current?.id)try{savePlan(localStorage,current)}catch{studio.toast('Changes could not be saved.')}
+})
+if(location.hash.startsWith('#share=')){
+ const shared=new URLSearchParams(location.hash.slice(1)).get('share')
+ history.replaceState({},'','./')
+ if(shared){input.value=shared.slice(0,3000);input.dispatchEvent(new Event('input'));say('Shared text loaded. Check it before planning.')}
+}
+
+document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-paused',document.hidden))
+window.visualViewport?.addEventListener('resize',()=>document.documentElement.style.setProperty('--visible',visualViewport.height+'px'))

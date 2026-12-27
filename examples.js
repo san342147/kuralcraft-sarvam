@@ -26,7 +26,7 @@ export const examples=[
     draft:'Hi everyone,\n\nWhich platform should we meet on at Egmore at 6 AM on 9 January? I’ll bring my ID and tickets.\n\nSee you there!'
   },
   {
-    icon:'book',name:'Scholarship notice',hint:'Apply for a scholarship',
+    icon:'award',name:'Scholarship notice',hint:'Apply for a scholarship',
     source:'Thulir Scholarship • Attach your latest mark sheet to the application. உதவித்தொகை விண்ணப்பத்தை 15 ஜனவரி 2027 அன்று அல்லது அதற்கு முன் கல்லூரி அலுவலகத்தில் சமர்ப்பிக்கவும்.',
     title:'Thulir scholarship application',
     tasks:['Attach your latest mark sheet','Submit the application at the college office by 15 January'],

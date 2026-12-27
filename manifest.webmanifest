@@ -1,23 +1,33 @@
 {
-  "name": "Suvadu — Action Engine",
+  "name": "Suvadu",
   "short_name": "Suvadu",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F6F3EC",
-  "theme_color": "#F6F3EC",
+  "background_color": "#133f33",
+  "theme_color": "#133f33",
   "description": "Turn college notices into checklists and calendar reminders.",
   "icons": [
     {
-      "src": "./icon-192.png?v=52cb559e216d",
+      "src": "./icon-192.png?v=5c0376850246",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png?v=52cb559e216d",
+      "src": "./icon-512.png?v=5c0376850246",
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
