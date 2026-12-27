@@ -187,6 +187,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
       if(!rows.length)return empty(list,all.length?'No matches.':'Save your first notice or open a sample.')
       for(const kit of rows){
         const row=el(list,'div','','sv-row sv-plan')
+        if(kit.id)row.dataset.planId=kit.id
         const title=btn(row,kit.title,launch(()=>open(kit)))
         el(title,'small',kit.id?'Saved on device':'This session')
         const pin=btn(row,kit.pinned?'★':'☆',()=>{

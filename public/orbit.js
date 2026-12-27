@@ -81,7 +81,10 @@ export function orbit({$,commands,recommendations,render,live,studio}){
  const stack=$('composer').parentNode
  const tools=document.querySelector('.tools')
  tools.append($('go'))
- $('input').placeholder='What are you putting off? Type, speak or drop a notice…'
+ $('input').placeholder='What are you putting off? Type a task or paste a message…'
+ $('attach').innerHTML=icon('M20.5 11.5 12 20a6 6 0 0 1-8.5-8.5L13 2a4 4 0 0 1 5.7 5.7L9.2 17.2a2 2 0 0 1-2.8-2.8L15 5.8')+'Attach'
+ $('attach').setAttribute('aria-label','Attach a document or photo')
+ $('attach').title='Attach PDF, JPG, PNG or TXT · up to 4 MB'
  const actions=document.createElement('div')
  actions.id='lanes'
  stack.after(actions)
@@ -119,6 +122,13 @@ export function orbit({$,commands,recommendations,render,live,studio}){
    b.hidden=false;b.innerHTML=icon(key==='translate'?'M2 6h12M8 3v3M5 9l7 8m0-11c-1 6-5 10-10 12m11 3 4-11 5 11m-7-4h5':'M2 9h4l5-4v14l-5-4H2zm13-1q4 4 0 8m3-11q7 7 0 14')+'<span>'+b.textContent+'</span>'
    tools.insertBefore(b,$('picker'))
  }
+ const caption=document.createElement('div')
+ caption.className='responseRow'
+ caption.innerHTML='<label for="input">Your task</label>'
+ caption.append($('picker'))
+ $('composer').prepend(caption)
+ $('listen').title='Listen to your text'
+ $('translate').title='Translate to the selected language'
  const bar=document.createElement('div')
  bar.id='progressDock'
  bar.innerHTML='<span></span><button type="button">Resume</button>'
@@ -148,9 +158,9 @@ export function orbit({$,commands,recommendations,render,live,studio}){
    if(rows.length){bar.firstChild.textContent='Up next · '+rows[0].task;bar.lastChild.onclick=()=>render(rows[0].plan)}
    recent.replaceChildren()
    $('railRecents').hidden=!rows.length
-   for(const row of rows.slice(0,5)){
+   for(const row of [...rows].sort((a,b)=>Number(!!b.plan.pinned)-Number(!!a.plan.pinned)).slice(0,5)){
      const b=document.createElement('button');b.textContent=row.plan.title;b.title=row.task;b.onclick=()=>{const latest=recommendations().find(v=>v.plan.id===row.plan.id);if(latest)render(latest.plan);refresh()}
-     recent.append(b)
+     b.dataset.planId=row.plan.id; b.dataset.pinned=String(!!row.plan.pinned); recent.append(b)
    }
    const target=$('chooseOne').querySelector('small')
    target.textContent=rows.length?rows.length+' unfinished plan'+(rows.length===1?'':'s'):'Find a starting point'

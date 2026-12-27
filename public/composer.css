@@ -1,0 +1,33 @@
+/* Let the actual composer width decide when labels fit alongside the CTA. */
+#composer { container: compose / inline-size; min-width:0; gap:8px }
+#composer .responseRow {display:flex;justify-content:space-between;align-items:center;gap:6px}
+.responseRow label {font-size:14px;font-weight:650;color:var(--ink);padding-left:5px}
+#composer #choose {display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:14px;color:var(--ink);background:var(--surface-2);border-radius:12px}
+#composer #choose[aria-expanded=true] {box-shadow:0 0 0 1px var(--path)}
+#composer #languages {top:calc(100% + 5px);bottom:auto;right:0;max-height:40dvh;width:min(352px,100cqi);z-index:12}
+#composer #languages button {padding:5px;min-height:44px;gap:5px;font-size:14px;white-space:normal;min-width:0}
+#composer #languages button b {flex-shrink:0}
+#composer .editor {padding:0;min-width:0}
+#composer .editor #input {box-sizing:border-box;display:block;min-height:70px;padding:4px 34px 6px 6px;border-radius:0;box-shadow:none;text-shadow:none;line-height:1.5;font-size:17px;letter-spacing:normal;scrollbar-width:thin}
+#composer .editor #input:placeholder-shown {padding-right:6px}
+#composer #input::placeholder {opacity:.8;color:var(--ink);text-shadow:none}
+#composer .tools {display:flex;align-items:center;justify-content:start;gap:6px;flex-wrap:wrap}
+#composer .tools #go {margin-left:auto}
+#composer .tools button:not(#go) {padding-inline:12px;min-width:44px;min-height:44px;font-size:14px;justify-content:center;gap:6px}
+#composer .tools :is(#listen,#translate) {width:44px}
+#composer .tools button svg {flex:none}
+@container compose (max-width: 520px) {
+ #composer .tools button:not(#go):not(.active) {width:44px;padding:0;gap:0;font-size:0}
+ #composer .tools #go {width:auto;padding-inline:12px}
+ #composer .editor #input {font-size:16px;min-height:64px}
+}
+@container compose (max-width: 375px) {
+ #composer .tools {justify-content:space-between;gap:6px}
+ #composer .tools #go {width:100%;margin:2px 0 0}
+ #composer .tools button:not(#go):not(.active) {width:auto;flex:1}
+ #composer .tools button#attach:not(#go):not(.active) {font-size:14px;gap:5px;padding-inline:7px;flex:2}
+}
+@container compose (max-width: 301px) {
+ #composer #languages:not([hidden]) {grid-template-columns:1fr}
+ #composer #choose svg:first-child {display:none}
+}

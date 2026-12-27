@@ -1,3 +1,4 @@
+import {setupPlanMenu} from './plan-menu.js'
 import {orbit} from './orbit.js'
 import {queue} from './momentum.js'
 import {workspace as workChat} from './work.js'
@@ -869,3 +870,4 @@ window.visualViewport?.addEventListener('resize',()=>document.documentElement.st
 workChat({$,post,plan:()=>current,language:()=>$('language').value,live:()=>live,download})
 
 orbit({$,commands,recommendations,render,live:()=>live,studio})
+setupPlanMenu({$,studio,recent,getCurrent:()=>current})

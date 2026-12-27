@@ -422,7 +422,40 @@ export function setupOutput(api){
   for(const [name,m] of [['moveQuick',2],['moveSprint',25]])$(name).onclick=()=>{select(1);reset(m);run()}
 
   let chat=false,variants={},base=''
+  const tones=create('div','','toneBar')
+  tones.setAttribute('role','group')
+  tones.setAttribute('aria-label','Reply tone')
+  $('outTone').hidden=true
+  $('outTone').after(tones)
+  for(const option of $('outTone').options){
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=option.text
+    button.onclick=()=>switchTone(chat,option.index)
+    tones.append(button)
+  }
+  const draftInfo=create('div','','draftInfo')
+  const count=document.createElement('span')
+  const download=document.createElement('button')
+  download.type='button'
+  download.textContent='Download .txt'
+  download.onclick=()=>{
+    const content=(chat?'':$('subject').value+'\n\n')+$('draft').value
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
+    link.download='Suvadu-reply.txt'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+  }
+  draftInfo.append(count,download)
+  $('draft').after(draftInfo)
+  $('draft').addEventListener('input',()=>{
+    const n=$('draft').value.trim().split(/\s+/).filter(Boolean).length
+    count.textContent=n+(n===1?' word':' words')
+    download.disabled=!n
+  })
   function switchTone(next,tone){
+    Array.from(tones.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tone))
     const key=String(Number(next))+tone
     const text=base.trim()
     const body=text.replace(/^(hello|hi|dear)\b[^\n]*\n+/i,'').replace(/\n+(thanks|regards|sincerely|best regards)\b[\s\S]*$/i,'').trim()
