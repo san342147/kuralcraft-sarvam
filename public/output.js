@@ -132,6 +132,7 @@ export function setupOutput(api){
   const persist=()=>{if(kit.id)api.save()}
   function update(){
     const completed=kit.done.filter(Boolean).length
+    hero.classList.toggle('finished',completed===kit.tasks.length)
     $('meter').max=kit.tasks.length
     $('meter').value=completed
     $('outCount').textContent=completed+' / '+kit.tasks.length+' done'
@@ -313,6 +314,16 @@ export function setupOutput(api){
     box.addEventListener('change',()=>{
       kit.done[i]=box.checked
       if(box.checked){
+        if(kit.done.every(Boolean)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='reduce'){
+          const origin=box.getBoundingClientRect()
+          for(let n=0;n<22;n++){
+            const spark=document.createElement('i')
+            Object.assign(spark.style,{position:'fixed',zIndex:70,pointerEvents:'none',top:origin.top+'px',left:origin.left+'px',width:'7px',height:'7px',background:['#ff9464','#71e8ce','#e6baff'][n%3],borderRadius:'50%'})
+            document.body.append(spark)
+            const a=n*2.4
+            spark.animate([{opacity:1},{opacity:0,transform:'translate('+Math.cos(a)*90+'px,'+(Math.sin(a)*80-30)+'px) scale(.4)'}],{duration:520+n*15,easing:'ease-out'}).onfinish=()=>spark.remove()
+          }
+        }
         navigator.vibrate?.(10)
         if(!kit.earned[i]){kit.earned[i]=true;activity('task')}
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('[data-motion="reduce"]'))$('outCount').animate?.([{transform:'scale(1.1)'},{transform:'scale(1)'}],180)

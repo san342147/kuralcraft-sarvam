@@ -13,6 +13,10 @@ export function workspace({$:outside,post,plan,language,live,download}){
  <section class="notebook"><div class="roomRow"><strong>My work</strong><button id="startRoom">Start 2 min</button><button id="resetRoom">Reset</button></div>
  <textarea maxlength="4000" id="pad" aria-label="My working draft" placeholder="Write the first sentence here. Your notes stay in this browser unless you include them in a message."></textarea>
  <div class="roomRow"><button id="undoPad" disabled>Undo edit</button><button id="saveText">Download</button><button id="checkPad">Review my work</button></div>
+ <details id="laterBox" style="padding:10px 12px;border-radius:14px"><summary style="cursor:pointer">Park a distraction <span id="laterCount"></span></summary>
+ <small>Private to this chat. These notes are never sent to Sarvam.</small>
+ <form id="laterForm" class="roomRow"><input id="laterText" type="text" aria-label="Distraction to revisit" placeholder="Remember this for later…" maxlength="240" required style="flex:1;min-width:110px;width:auto;height:44px;padding:8px;font-size:16px"><button>Park</button></form>
+ <div id="laterList"></div></details>
  <div id="checkpoint"></div><button id="finishRoom">Save progress & pause</button><button id="eraseRoom">Delete chat</button></section></div>`
  document.body.append(box)
  const storage='suvadu.work.v1',pad=$('pad'),ask=$('roomQuestion'),log=$('messages'),tell=t=>$('roomStatus').textContent=t
@@ -20,6 +24,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
  try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data))rooms=data.filter(x=>x?.id&&Array.isArray(x.messages))}catch{}
  window.addEventListener('workclear',()=>{rooms=[];room=null;serial++;log.replaceChildren();pad.value=ask.value=''})
  function persist(){
+   if(!room)return
    room.draft=pad.value;room.pending=ask.value
    try{localStorage.setItem(storage,JSON.stringify(rooms))}catch{tell('Storage full. Download your work before closing.')}
  }
@@ -31,6 +36,25 @@ export function workspace({$:outside,post,plan,language,live,download}){
    const n=document.createElement(tag);n.textContent=text;n.className=cls||'';parent.append(n);return n
  }
  function btn(p,t,fn){const b=node(p,'button',t);b.onclick=fn;return b}
+ function later(){
+   const list=$('laterList'),notes=room.later??=[]
+   list.replaceChildren()
+   $('laterCount').textContent=notes.length?'('+notes.length+')':''
+   $('laterText').disabled=notes.length>=12
+   $('laterForm').querySelector('button').disabled=notes.length>=12
+   for(const [index,note] of notes.entries()){
+     const row=node(list,'div','','roomRow')
+     node(row,'span',note).style.flex='1'
+     btn(row,'Done',()=>{notes.splice(index,1);later();persist()})
+   }
+ }
+ $('laterForm').onsubmit=e=>{
+   e.preventDefault()
+   const field=$('laterText'),text=field.value.trim()
+   if(!text||room.later.length>=12)return
+   room.later.push(text);field.value='';later();persist()
+   $('laterBox').open=false;pad.focus()
+ }
  const showPad=on=>box.classList.toggle('showPad',on)
  function updatePad(next){
    if(next.length>4000)return tell('The combined draft is too long. Download your current work first.')
@@ -78,8 +102,10 @@ export function workspace({$:outside,post,plan,language,live,download}){
  const linked=()=>!$('results').hidden&&((room.planId&&plan()?.id===room.planId)||(!room.planId&&room.goal===$('moveTitle').textContent))
  function checkpoint(){$('checkpoint').textContent=room.step?'Resume here · '+room.step:'Choose a next step in chat or begin writing.'}
  function select(next){
-   serial++;player?.pause();if(mic?.state==='recording')mic.stop();mic=null
+   serial++;player?.pause();stopVoice()
+   pending=false;ask.disabled=false;$('askNow').disabled=false
    room=next;pad.value=room.draft||'';ask.value=room.pending||'';undo=null;$('undoPad').disabled=true
+   $('laterBox').open=false;$('laterText').value='';later()
    $('includePad').checked=false;showPad(false);menu();paint();checkpoint();reset()
    tell(live()?'Sarvam 105B · Saved in this browser. Avoid sensitive details.':'Offline · use My work and timer. Chat needs live access.')
  }
@@ -96,12 +122,18 @@ export function workspace({$:outside,post,plan,language,live,download}){
    if(existing)select(existing);else if(rooms.length>=20)select(rooms[0]);else create(goal,p?.id)
    ask.focus()
  }
+ window.addEventListener('suvadu:ask',event=>{
+   if(box.open||pending)return
+   if(rooms.length>=20)return alert('Delete an older chat to start a new voice request.')
+   box.showModal();create(event.detail.slice(0,160))
+   ask.value=event.detail;persist();send()
+ })
  $('chatLaunch').onclick=()=>launch(false)
  $('taskChat').onclick=()=>launch(true)
  $('newRoom').onclick=()=>{persist();create()}
  $('sessions').onchange=()=>{persist();select(rooms.find(x=>x.id===$('sessions').value))}
  $('leaveRoom').onclick=()=>box.close()
- box.onclose=()=>{serial++;persist();player?.pause();if(mic?.state==='recording')mic.stop();mic=null;reset()}
+ box.onclose=()=>{serial++;persist();player?.pause();stopVoice();pending=false;reset()}
  $('roomChat').onclick=()=>showPad(false);$('roomPad').onclick=()=>showPad(true)
  $('eraseRoom').onclick=()=>{
    if(!confirm('Delete this chat and working draft from this browser?'))return
@@ -117,7 +149,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
  }
  function tick(){if(!deadline)return
    const secs=Math.ceil((deadline-Date.now())/1000)
-   if(secs<=0){reset();$('checkpoint').textContent='Two minutes done. What changed? Keep going or save a restart note.'}
+   if(secs<=0){reset();$('checkpoint').textContent=room.later.length?'Two minutes done. Revisit your parked notes or keep going.':'Two minutes done. What changed? Keep going or save a restart note.'}
    else $('startRoom').textContent='Pause '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
  }
  setInterval(tick,500);$('startRoom').onclick=startTimer;$('resetRoom').onclick=reset
@@ -127,7 +159,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
    room.step=note.slice(0,300);rooms=[room,...rooms.filter(x=>x!==room)];persist();box.close()
  }
  async function send(){
-   if(pending||mic)return
+   if(pending||mic||voice.disabled)return
    const question=ask.value.trim()
    if(!question)return ask.focus()
    if(!live())return tell('Chat needs the live app. Your draft is saved locally.')
@@ -145,7 +177,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
      ask.value='';$('includePad').checked=false;rooms=[room,...rooms.filter(x=>x!==room)]
      persist();menu();paint();tell('Saved on this device · Only the last 6 messages are sent for context.')
    }catch(e){if(serial===id){paint();tell(e.message+' Your question is ready to retry.')}}
-   finally{pending=false;ask.disabled=false;$('askNow').disabled=false}
+   finally{if(id===serial){pending=false;ask.disabled=false;$('askNow').disabled=false}}
  }
  $('askNow').onclick=send
  ask.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}}
@@ -154,29 +186,53 @@ export function workspace({$:outside,post,plan,language,live,download}){
    btn($('starters'),name,()=>{ask.value=(text+(ask.value||room.goal)).slice(0,1200);ask.focus()})
  }
  const voice=$('dictation')
+ let voiceId=0
+ function stopVoice(){
+   voiceId++
+   const old=mic
+   mic=null
+   if(old?.state==='recording')old.stop()
+   old?.stream.getTracks().forEach(t=>t.stop())
+   voice.dataset.listening='false';voice.disabled=false;voice.textContent='Speak'
+   $('askNow').disabled=pending
+ }
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden&&box.open&&(mic||voice.disabled)){
+     stopVoice();tell('Recording cancelled when you left the page.')
+   }
+ })
+ window.addEventListener('pagehide',stopVoice)
  voice.onclick=async()=>{
-   if(pending)return
-   if(mic){mic.stop();return}
+   if(pending||voice.disabled)return
+   if(mic){if(mic.state==='recording')mic.stop();return}
    if(!live()||!navigator.mediaDevices||!window.MediaRecorder)return tell('Recording needs the live site and microphone permission.')
    if(!confirm('Send up to 20 seconds to Sarvam for transcription? You can review before sending the message.'))return
-   const id=serial
+   const id=++voiceId
+   const active=()=>id===voiceId&&box.open
+   voice.disabled=true;$('askNow').disabled=true;player?.pause()
+   tell('Waiting for microphone access…')
    let stream
    try{
      stream=await navigator.mediaDevices.getUserMedia({audio:true})
      const release=()=>stream.getTracks().forEach(t=>t.stop())
-     if(id!==serial){release();return}
-     const type=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))
+     if(!active()){release();return}
+     const type=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported?.(t))
      const rec=new MediaRecorder(stream,type?{mimeType:type}:{}),chunks=[]
-     rec.ondataavailable=e=>chunks.push(e.data)
+     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+     rec.onerror=()=>{release();if(active()){stopVoice();tell('Recording failed. Please try again.')}}
      rec.onstop=async()=>{
-       release();mic=null;voice.textContent='Speak'
-       if(id!==serial)return
+       release()
+       if(!active())return
+       voice.dataset.listening='false';mic=null;voice.textContent='Speak';voice.disabled=true
+       if(!chunks.length){stopVoice();tell('No speech recorded. Try again.');return}
        const mime=rec.mimeType.split(';')[0]
        try{tell('Transcribing…');const d=await post('speech',new Blob(chunks,{type:mime}),{'Content-Type':mime})
-         if(id===serial){ask.value=(ask.value+' '+d.text).trim().slice(0,1200);persist();tell('Check the transcript before sending.')}
-       }catch(e){if(id===serial)tell(e.message)}
+         if(active()){ask.value=(ask.value+' '+d.text).trim().slice(0,1200);persist();tell('Check the transcript before sending.')}
+       }catch(e){if(active())tell(e.message)}
+       finally{if(active())stopVoice()}
      }
-     rec.start();mic=rec;voice.textContent='Stop';setTimeout(()=>{if(rec.state==='recording')rec.stop()},20000)
-   }catch{stream?.getTracks().forEach(t=>t.stop());tell('Cannot record. Check microphone access or type your question.')}
+     voice.disabled=false;tell('Listening… Tap Stop when finished.')
+     rec.start();voice.dataset.listening='true';mic=rec;voice.textContent='Stop';setTimeout(()=>{if(rec.state==='recording')rec.stop()},20000)
+   }catch{stream?.getTracks().forEach(t=>t.stop());if(active()){stopVoice();tell('Cannot record. Check microphone access or type your question.')}}
  }
 }

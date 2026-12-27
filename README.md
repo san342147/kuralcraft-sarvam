@@ -8,6 +8,12 @@ A student gets a circular with an abstract due on Monday and a lab visit on Wedn
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
 
+## Start in two minutes
+
+Select the glowing waveform to open voice controls. Recording begins only after **Start listening** and microphone permission. Try “Quiz me on photosynthesis”, “Pick for me” or “My briefing”. Inside a plan, say “Translate my checklist to Tamil” or “Open calendar”. Type in the same panel to try commands without a microphone.
+
+**Pick for me** uses saved priorities and dates on this device. **Work chat** keeps a working draft and a list of distractions to revisit after the timer. Choose **Save progress & pause** to leave a specific next step for yourself. The sidebar shows unfinished plans on this device.
+
 ## Work chat
 
 Open **Work chat** from the start screen or choose **Work on this** inside a plan. Describe what is blocking you, ask for a first draft or practise a question. Apply suggestions manually, add the next step to a saved plan and use the two-minute timer. Save a restart note and return to the same draft later. Download the work as text.

@@ -1,3 +1,5 @@
+import {orbit} from './orbit.js'
+import {queue} from './momentum.js'
 import {workspace as workChat} from './work.js'
 import {setupCommands} from './commands.js'
 import {checkTranslation} from './guard.js'
@@ -60,7 +62,7 @@ function lock(value){
   busy=value
   document.body.classList.toggle('working',value)
   $('replay').disabled=value
-  document.querySelectorAll('#composer button,#composer select,#samples button,#new,#history,#services button,#readDraft').forEach(b=>b.disabled=value)
+  document.querySelectorAll('#composer button,#composer select,#samples button,#lanes button,#rail button,#new,#history,#services button,#readDraft').forEach(b=>b.disabled=value)
   $('input').readOnly=value;syncControls()
 }
 const engine=setupEngine({$,icon,live:()=>live})
@@ -215,13 +217,17 @@ $('mic').onclick=async()=>{
     recorder=new MediaRecorder(stream,mimeType?{mimeType}:{})
     const parts=[]
     recorder.ondataavailable=e=>parts.push(e.data)
+    let discarded=false
+    const hide=()=>{if(document.hidden&&recorder.state==='recording'){discarded=true;recorder.stop()}}
     recorder.onstop=async()=>{
+      document.removeEventListener('visibilitychange',hide)
       clearTimeout(timer)
       stream.getTracks().forEach(t=>t.stop())
       $('mic').classList.remove('active')
       $('mic').innerHTML=icon('mic')+'Speak'
       $('mic').disabled=true
       $('mic').setAttribute('aria-label','Record a voice note')
+      if(discarded){lock(false);say('Recording cancelled when you left the tab.');return}
       say(clean?'Cleaning with Dictate…':'Transcribing with Saaras…')
       try{
         const response=await post(clean?'dictate':'speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
@@ -232,6 +238,8 @@ $('mic').onclick=async()=>{
       }catch(e){say(e.message,true)}finally{lock(false)}
     }
     recorder.start()
+    document.addEventListener('visibilitychange',hide)
+    hide()
     $('mic').disabled=false
     $('mic').classList.add('active')
     $('mic').textContent='Stop';bars($('mic'))
@@ -821,7 +829,8 @@ function workspace(){
   window.scrollTo(0,0)
 }
 $('workspace').onclick=workspace
-const commands=setupCommands({$,post,live:()=>live,output,studio,getKit:()=>current})
+const recommendations=()=>{try{return queue(readPlans(localStorage),new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date()))}catch{return []}}
+const commands=setupCommands({$,post,recommendations,render,live:()=>live,output,studio,getKit:()=>current})
 const nav={plan:workspace,mic:()=>commands.toggle(),history:studio.history,trail:()=>{
   if(current)render(current)
   else{workspace();studio.toast('Make a plan or choose a sample to see your trail.')}
@@ -858,3 +867,5 @@ document.addEventListener('visibilitychange',()=>document.documentElement.toggle
 window.visualViewport?.addEventListener('resize',()=>document.documentElement.style.setProperty('--visible',visualViewport.height+'px'))
 
 workChat({$,post,plan:()=>current,language:()=>$('language').value,live:()=>live,download})
+
+orbit({$,commands,recommendations,render,live:()=>live,studio})
