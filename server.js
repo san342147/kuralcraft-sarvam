@@ -1,3 +1,4 @@
+import {work} from './work.js'
 
 import {command} from './command.js'
 import {dictate} from './dictate.js'
@@ -108,6 +109,7 @@ export const server=createServer(async(req,res)=>{
     }
     const body=Buffer.concat(parts)
 
+    if(req.url==='/work')return send(200,await work(JSON.parse(body.toString())))
     if(req.url==='/command')return send(200,await command(JSON.parse(body.toString()),call))
     if(req.url==='/search')return send(200,await evidence(JSON.parse(body.toString()),call))
     const type=req.headers['content-type']?.split(';')[0]

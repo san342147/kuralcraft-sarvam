@@ -8,6 +8,12 @@ A student gets a circular with an abstract due on Monday and a lab visit on Wedn
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
 
+## Work chat
+
+Open **Work chat** from the start screen or choose **Work on this** inside a plan. Describe what is blocking you, ask for a first draft or practise a question. Apply suggestions manually, add the next step to a saved plan and use the two-minute timer. Save a restart note and return to the same draft later. Download the work as text.
+
+Each message sends the current goal, up to six recent messages and the new question to Sarvam 105B. Only check **Include my work** when you want to share the pad for that turn. Voice entry sends a clip to Saaras and Listen uses Bulbul. Each consumes the shared request allowance. This browser stores up to 20 chats with 60 messages each. Delete an individual chat or use Clear history. Avoid private information on shared devices.
+
 ## Trail · 11 Sarvam products used
 
 Eight products run behind the server. Three more use a guided handoff to a signed-in Indus workspace. The app never asks visitors for a Sarvam key.

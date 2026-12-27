@@ -13,7 +13,7 @@ export function setupOutput(api){
   const hero=create('section',`
     <div><small>Next two minutes</small>
     <h3 id="moveTitle"></h3><span id="moveHint"></span></div>
-    <div class="outRow"><button id="moveQuick">Start 2 minutes</button><button id="moveShrink">I'm stuck</button><button id="moveSprint">Start 25 minutes</button><button id="moveListen">Listen</button></div>`,'moveCard')
+    <div class="outRow"><button id="taskChat">Work on this</button><button id="moveQuick">Start 2 minutes</button><button id="moveShrink">I'm stuck</button><button id="moveSprint">Start 25 minutes</button><button id="moveListen">Listen</button></div>`,'moveCard')
   const nav=create('div',panels.map((name,i)=>`<button role="tab" id="outTab${i}" aria-controls="outView${i}">${name}</button>`).join('')+'<span></span>','outNav')
   nav.setAttribute('role','tablist')
   nav.setAttribute('aria-label','Plan tools')

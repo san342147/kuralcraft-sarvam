@@ -147,12 +147,12 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     if(window.canInstall)btn(controls,'Install app',()=>window.dispatchEvent(new Event('installapp')))
     btn(controls,'Export my data (.json)',()=>{
       const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([JSON.stringify({profile:state,language:$('language').value,plans:plans(),recent},null,2)],{type:'application/json'}))
+      a.href=URL.createObjectURL(new Blob([JSON.stringify({profile:state,language:$('language').value,plans:plans(),recent,chats:JSON.parse(localStorage.getItem('suvadu.work.v1')||'[]')},null,2)],{type:'application/json'}))
       a.download='suvadu-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
     })
     btn(controls,'Clear history',()=>{
-      if(!confirm('Remove all saved plans and recent history? This also clears upcoming reminders.'))return
-      try{localStorage.removeItem('suvadu.saved-plans.v1');recent.length=0;reset();dialog.close();toast('History cleared.')}
+      if(!confirm('Remove all saved plans, work chats, drafts and recent history? This also clears upcoming reminders.'))return
+      try{localStorage.removeItem('suvadu.saved-plans.v1');localStorage.removeItem('suvadu.work.v1');window.dispatchEvent(new Event('workclear'));recent.length=0;reset();dialog.close();toast('History cleared.')}
       catch{toast('Unable to clear history.')}
     })
   }

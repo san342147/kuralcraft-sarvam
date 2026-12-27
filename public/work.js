@@ -1,0 +1,180 @@
+export function workspace({$,post,plan,language,live,download}){
+ const box=document.createElement('dialog')
+ box.id='workroom'
+ box.setAttribute('aria-label','Work chat')
+ box.innerHTML=`<header><strong>✳ &nbsp;Work chat</strong><button id="newRoom">＋ New</button><select id="sessions" aria-label="Past chats"></select><button id="leaveRoom" aria-label="Close work chat">✕</button></header>
+ <div class="roomTabs"><button id="roomChat">Chat</button><button id="roomPad">My work</button></div>
+ <div class="roomBody"><section class="talk">
+ <div id="messages" role="log"></div>
+ <div class="ask"><div id="starters"></div><textarea id="question" rows="2" maxlength="1200" placeholder="What are you putting off? Ask for a draft, feedback or a quiz…" aria-label="Message Suvadu"></textarea>
+ <div class="roomRow"><button id="dictation">Speak</button><label><input id="includePad" type="checkbox"> Include my work</label><button id="askNow">Send ↑</button></div>
+ <small role="status" id="roomStatus"></small></div></section>
+ <section class="notebook"><div class="roomRow"><strong>My work</strong><button id="startRoom">Start 2 min</button><button id="resetRoom">Reset</button></div>
+ <textarea maxlength="4000" id="pad" aria-label="My working draft" placeholder="Write the first sentence here. Your notes stay in this browser unless you include them in a message."></textarea>
+ <div class="roomRow"><button id="undoPad" disabled>Undo edit</button><button id="saveText">Download</button><button id="checkPad">Review my work</button></div>
+ <div id="checkpoint"></div><button id="finishRoom">Save progress & pause</button><button id="eraseRoom">Delete chat</button></section></div>`
+ document.body.append(box)
+ const storage='suvadu.work.v1',pad=$('pad'),ask=$('question'),log=$('messages'),tell=t=>$('roomStatus').textContent=t
+ let rooms=[],room,undo=null,deadline=0,remaining=120,pending=false,player,mic,serial=0
+ try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data))rooms=data.filter(x=>x?.id&&Array.isArray(x.messages))}catch{}
+ window.addEventListener('workclear',()=>{rooms=[];room=null;serial++;log.replaceChildren();pad.value=ask.value=''})
+ function persist(){
+   room.draft=pad.value;room.pending=ask.value;if(!room.goal&&pad.value)room.goal=pad.value.trim().slice(0,100)
+   try{localStorage.setItem(storage,JSON.stringify(rooms))}catch{tell('Storage full. Download your work before closing.')}
+ }
+ function menu(){
+   $('sessions').replaceChildren(...rooms.map(x=>new Option(x.goal.slice(0,42)||'New chat',x.id)))
+   $('sessions').value=room.id
+ }
+ function node(parent,tag,text,cls){
+   const n=document.createElement(tag);n.textContent=text;n.className=cls||'';parent.append(n);return n
+ }
+ function btn(p,t,fn){const b=node(p,'button',t);b.onclick=fn;return b}
+ const showPad=on=>box.classList.toggle('showPad',on)
+ function updatePad(next){
+   if(next.length>4000)return tell('The combined draft is too long. Download your current work first.')
+   undo=pad.value;$('undoPad').disabled=false;pad.value=next;persist();showPad(true);pad.focus()
+ }
+ function paint(){
+   log.replaceChildren()
+   if(room.step)node(log,'p','Pick up here: '+room.step,'nextMove')
+   if(!room.messages.length){
+     const start=node(log,'div','','roomIntro')
+     node(start,'small',room.goal?'CURRENT TASK':'GET UNSTUCK')
+     node(start,'h2',room.goal||'What would you like to finish?')
+     node(start,'p','Work through a problem together. Keep your own version in My work.')
+   }else if(room.goal)node(log,'small',room.goal,'roomGoal')
+   for(const m of room.messages){
+     const el=node(log,'div','',m.role==='user'?'mine':'partner')
+     node(el,'p',m.text)
+     if(m.role!=='assistant')continue
+     if(m.proposal){
+       node(el,'pre',m.proposal)
+       btn(el,pad.value?'Append to my work':'Use draft',()=>updatePad([pad.value,m.proposal].filter(Boolean).join('\n\n')))
+     }
+     if(m.step){
+       node(el,'p','Next · '+m.step,'nextMove')
+       btn(el,'Start this step',()=>{room.step=m.step;persist();checkpoint();showPad(true);if(!deadline)startTimer()})
+       if(linked())btn(el,'Add to plan',b=>{
+         if(!linked()||plan().tasks.includes(m.step))return tell('Already included or plan changed.')
+         const old=$('newTask').value
+         $('newTask').value=m.step;$('addTask').click();$('newTask').value=old
+         if(plan().tasks.includes(m.step)){b.currentTarget.disabled=true;tell('Added to your checklist.')}
+         else tell('Could not add this step. Check your plan limit.')
+       })
+     }
+     btn(el,'Listen',async()=>{
+       const id=serial
+       try{tell('Preparing audio…');const d=await post('listen',JSON.stringify({text:m.text,language:language()}))
+         if(serial!==id)return
+         player?.pause();player=new Audio('data:audio/wav;base64,'+d.audio);await player.play();tell('Playing · close chat to stop.')
+       }catch(e){tell(e.message)}
+     })
+   }
+   log.scrollTop=log.scrollHeight
+ }
+ const linked=()=>!$('results').hidden&&((room.planId&&plan()?.id===room.planId)||(!room.planId&&room.goal===$('moveTitle').textContent))
+ function checkpoint(){$('checkpoint').textContent=room.step?'Resume here · '+room.step:'Choose a next step in chat or begin writing.'}
+ function select(next){
+   serial++;player?.pause();if(mic?.state==='recording')mic.stop();mic=null
+   room=next;pad.value=room.draft||'';ask.value=room.pending||'';undo=null;$('undoPad').disabled=true
+   $('includePad').checked=false;showPad(false);menu();paint();checkpoint();reset()
+   tell(live()?'Sarvam 105B · Saved in this browser. Avoid sensitive details.':'Offline · use My work and timer. Chat needs live access.')
+ }
+ function create(goal='',planId=''){
+   if(rooms.length>=20){tell('Delete a chat to make room for another.');return}
+   const next={id:crypto.randomUUID(),goal,planId,messages:[]}
+   rooms.unshift(next);select(next);persist()
+ }
+ function launch(fromPlan){
+   const p=fromPlan?plan():null
+   const goal=p?$('moveTitle').textContent.slice(0,500):''
+   box.showModal()
+   const existing=p?rooms.find(x=>x.goal===goal&&x.planId===(p.id||'')):rooms[0]
+   if(existing)select(existing);else if(rooms.length>=20)select(rooms[0]);else create(goal,p?.id)
+   ask.focus()
+ }
+ $('chatLaunch').onclick=()=>launch(false)
+ $('taskChat').onclick=()=>launch(true)
+ $('newRoom').onclick=()=>{persist();create()}
+ $('sessions').onchange=()=>{persist();select(rooms.find(x=>x.id===$('sessions').value))}
+ $('leaveRoom').onclick=()=>box.close()
+ box.onclose=()=>{serial++;persist();player?.pause();if(mic?.state==='recording')mic.stop();mic=null;reset()}
+ $('roomChat').onclick=()=>showPad(false);$('roomPad').onclick=()=>showPad(true)
+ $('eraseRoom').onclick=()=>{
+   if(!confirm('Delete this chat and working draft from this browser?'))return
+   rooms=rooms.filter(x=>x!==room);if(rooms.length)select(rooms[0]);else create();persist()
+ }
+ $('undoPad').onclick=()=>{if(undo!==null){pad.value=undo;undo=null;$('undoPad').disabled=true;persist()}}
+ $('saveText').onclick=()=>{if(!pad.value.trim())return pad.focus();download('Suvadu-work.txt',pad.value,'text/plain;charset=utf-8')}
+ pad.oninput=ask.oninput=persist
+ function reset(){deadline=0;remaining=120;$('startRoom').textContent='Start 2 min'}
+ function startTimer(){
+   if(deadline){remaining=Math.max(1,Math.ceil((deadline-Date.now())/1000));deadline=0;$('startRoom').textContent='Resume '+remaining+'s'}
+   else{deadline=Date.now()+remaining*1000;tick();pad.focus()}
+ }
+ function tick(){if(!deadline)return
+   const secs=Math.ceil((deadline-Date.now())/1000)
+   if(secs<=0){reset();$('checkpoint').textContent='Two minutes done. What changed? Keep going or save a restart note.'}
+   else $('startRoom').textContent='Pause '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
+ }
+ setInterval(tick,500);$('startRoom').onclick=startTimer;$('resetRoom').onclick=reset
+ $('finishRoom').onclick=()=>{
+   const note=prompt('What is the first thing to do when you return?',room.step||'')
+   if(note===null)return
+   room.step=note.slice(0,300);rooms=[room,...rooms.filter(x=>x!==room)];persist();box.close()
+ }
+ async function send(){
+   if(pending||mic)return
+   const question=ask.value.trim()
+   if(!question)return ask.focus()
+   if(!live())return tell('Chat needs the live app. Your draft is saved locally.')
+   const id=serial,history=room.messages.slice(-6).map(m=>({role:m.role,text:m.text.slice(0,800)}))
+   pending=true;ask.disabled=true;$('askNow').disabled=true
+   tell('Thinking with Sarvam 105B…')
+   node(log,'p',question,'mine');log.scrollTop=log.scrollHeight
+   const draft=$('includePad').checked?pad.value:''
+   try{
+     const answer=await post('work',JSON.stringify({question,history,goal:room.goal,draft,language:language()}))
+     if(serial!==id)return
+     if(!room.goal)room.goal=question.slice(0,160)
+     room.messages.push({role:'user',text:question},{role:'assistant',text:answer.reply,...answer})
+     room.messages=room.messages.slice(-60)
+     ask.value='';$('includePad').checked=false;rooms=[room,...rooms.filter(x=>x!==room)]
+     persist();menu();paint();tell('Saved on this device · Only the last 6 messages are sent for context.')
+   }catch(e){if(serial===id){paint();tell(e.message+' Your question is ready to retry.')}}
+   finally{pending=false;ask.disabled=false;$('askNow').disabled=false}
+ }
+ $('askNow').onclick=send
+ ask.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}}
+ $('checkPad').onclick=()=>{if(!pad.value.trim())return pad.focus();showPad(false);$('includePad').checked=true;ask.value='Review my draft. Identify the biggest gap and suggest one specific edit.';ask.focus()}
+ for(const [name,text] of [['I’m stuck','Help me start this in two minutes: '],['Draft with me','Write a rough first draft for '],['Quiz me','Quiz me one question at a time on ']]){
+   btn($('starters'),name,()=>{ask.value=(text+(ask.value||room.goal)).slice(0,1200);ask.focus()})
+ }
+ const voice=$('dictation')
+ voice.onclick=async()=>{
+   if(pending)return
+   if(mic){mic.stop();return}
+   if(!live()||!navigator.mediaDevices||!window.MediaRecorder)return tell('Recording needs the live site and microphone permission.')
+   if(!confirm('Send up to 20 seconds to Sarvam for transcription? You can review before sending the message.'))return
+   const id=serial
+   let stream
+   try{
+     stream=await navigator.mediaDevices.getUserMedia({audio:true})
+     const release=()=>stream.getTracks().forEach(t=>t.stop())
+     if(id!==serial){release();return}
+     const type=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))
+     const rec=new MediaRecorder(stream,type?{mimeType:type}:{}),chunks=[]
+     rec.ondataavailable=e=>chunks.push(e.data)
+     rec.onstop=async()=>{
+       release();mic=null;voice.textContent='Speak'
+       if(id!==serial)return
+       const mime=rec.mimeType.split(';')[0]
+       try{tell('Transcribing…');const d=await post('speech',new Blob(chunks,{type:mime}),{'Content-Type':mime})
+         if(id===serial){ask.value=(ask.value+' '+d.text).trim().slice(0,1200);persist();tell('Check the transcript before sending.')}
+       }catch(e){if(id===serial)tell(e.message)}
+     }
+     rec.start();mic=rec;voice.textContent='Stop';setTimeout(()=>{if(rec.state==='recording')rec.stop()},20000)
+   }catch{stream?.getTracks().forEach(t=>t.stop());tell('Cannot record. Check microphone access or type your question.')}
+ }
+}

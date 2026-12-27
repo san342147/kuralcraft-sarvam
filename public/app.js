@@ -1,3 +1,4 @@
+import {workspace as workChat} from './work.js'
 import {setupCommands} from './commands.js'
 import {checkTranslation} from './guard.js'
 import {setupDictate} from './dictate.js'
@@ -75,7 +76,7 @@ async function request(path,body,headers={}){
     throw Error('Restart Connect.cmd and reload this page to use '+$('language').value+' with Sarvam.')
   const res=await fetch('/'+path,{method:'POST',body,headers:{'X-Folio':'1',...headers}}).catch(()=>{throw Error('Live server unreachable. Check your connection and try again.')})
   const data=await res.json()
-  if(!res.ok)throw Error(({command:'Prism',search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
+  if(!res.ok)throw Error(({work:'Sarvam 105B',command:'Prism',search:'Token Factory',triage:'Sarvam Prism',document:'Document AI',dictate:'Dictate',speech:'Saaras',plan:'Sarvam 105B',listen:'Bulbul',translate:'Mayura'}[path])+': '+data.error)
   return data
 }
 let extended=false,regionalLive=false
@@ -855,3 +856,5 @@ if(location.hash.startsWith('#share=')){
 
 document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-paused',document.hidden))
 window.visualViewport?.addEventListener('resize',()=>document.documentElement.style.setProperty('--visible',visualViewport.height+'px'))
+
+workChat({$,post,plan:()=>current,language:()=>$('language').value,live:()=>live,download})
