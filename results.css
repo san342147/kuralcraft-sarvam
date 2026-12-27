@@ -1,0 +1,9 @@
+#results .toneBar,#results .draftInfo{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;font-size:14px}
+#results .toneBar{border-radius:15px;padding:4px;background:var(--surface-2)}
+#results .toneBar button{flex:1;padding:4px;border-radius:12px;font-size:14px}
+#results .draftInfo{color:var(--text-secondary)}
+#results #draft{resize:vertical;min-height:clamp(190px,32dvh,420px);padding:16px;line-height:1.65}
+#results #moveTitle{line-height:1.38;text-wrap:pretty;font-size:clamp(17px,1.28vw,22px)}
+#results :is(.moveCard,.outDeck,article){min-width:0}
+#results #title{line-height:1.2;text-wrap:balance}
+@media(max-width:650px){#results :is(input,textarea,select){font-size:16px}#results .outRow :is(#outChat,#outEmail){flex:1;padding:6px;font-size:13px}#results .moveCard{padding:16px}}

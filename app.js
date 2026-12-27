@@ -1,19 +1,20 @@
-import {orbit} from './orbit.js?v=d1d26da1baff'
-import {queue} from './momentum.js?v=d1d26da1baff'
-import {workspace as workChat} from './work.js?v=d1d26da1baff'
-import {setupCommands} from './commands.js?v=d1d26da1baff'
-import {checkTranslation} from './guard.js?v=d1d26da1baff'
-import {setupDictate} from './dictate.js?v=d1d26da1baff'
+import {setupPlanMenu} from './plan-menu.js?v=be06b4c7e534'
+import {orbit} from './orbit.js?v=be06b4c7e534'
+import {queue} from './momentum.js?v=be06b4c7e534'
+import {workspace as workChat} from './work.js?v=be06b4c7e534'
+import {setupCommands} from './commands.js?v=be06b4c7e534'
+import {checkTranslation} from './guard.js?v=be06b4c7e534'
+import {setupDictate} from './dictate.js?v=be06b4c7e534'
 setupDictate()
-import {setupEngine} from './engine.js?v=d1d26da1baff'
-import {setupStudio} from './studio.js?v=d1d26da1baff'
-import {setupOutput} from './output.js?v=d1d26da1baff'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=d1d26da1baff'
-import {localPlan,regional} from './plan.js?v=d1d26da1baff'
-import {calendar} from './plan.js?v=d1d26da1baff'
-import {examples} from './examples.js?v=d1d26da1baff'
+import {setupEngine} from './engine.js?v=be06b4c7e534'
+import {setupStudio} from './studio.js?v=be06b4c7e534'
+import {setupOutput} from './output.js?v=be06b4c7e534'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=be06b4c7e534'
+import {localPlan,regional} from './plan.js?v=be06b4c7e534'
+import {calendar} from './plan.js?v=be06b4c7e534'
+import {examples} from './examples.js?v=be06b4c7e534'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=d1d26da1baff'
+import {desk} from './desk.js?v=be06b4c7e534'
 const paths={
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
@@ -869,3 +870,4 @@ window.visualViewport?.addEventListener('resize',()=>document.documentElement.st
 workChat({$,post,plan:()=>current,language:()=>$('language').value,live:()=>live,download})
 
 orbit({$,commands,recommendations,render,live:()=>live,studio})
+setupPlanMenu({$,studio,recent,getCurrent:()=>current})
