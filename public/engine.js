@@ -2,11 +2,16 @@ const services=[
  ['document','Document AI','Document parse API','Read a scanned circular or PDF','clip'],
  ['speech','Saaras','saaras:v4','Transcribe a spoken instruction','mic'],
  ['plan','Sarvam 105B','sarvam-105b-conversations','Plan tasks and draft replies','spark'],
- ['triage','Prism','sarvam-prism','Check actions and date ambiguity','zap'],
+ ['triage','Prism','sarvam-prism','Check deadlines and interpret voice commands','zap'],
  ['search','Token Factory','embeddinggemma-2','Rank original lines by meaning','layers'],
  ['translate','Mayura','mayura:v1','Translate into your chosen language','lang'],
  ['listen','Bulbul','bulbul:v3','Read text aloud','speaker'],
  ['dictate','Dictate','Dictate clip API','Clean spoken corrections before planning','dictate']
+]
+const companions=[
+ ['Voice Agents','mic','Ask a focus coach for a first step and add its suggestion to your plan.','samvaad/build/my-agents'],
+ ['Content Studio','speaker','Turn a checklist into narration and play the downloaded audio here.','creator-studio/text-to-speech'],
+ ['Cowork','layers','Request a schedule and add the steps you choose to your checklist.','indus']
 ]
 export function setupEngine({$,icon,live}){
   const stats=new Map()
@@ -21,6 +26,39 @@ export function setupEngine({$,icon,live}){
     strip.append(chip)
     stats.set(path,{chip,count:0,name,model,role,symbol})
   }
+  function handoffs(container,selected,details){
+    const label=document.createElement('h3')
+    label.textContent='In your Indus workspace'
+    const tip=document.createElement('p')
+    tip.textContent='Open a plan and choose “Use this plan in Sarvam” to copy a brief. You control what you share.'
+    const group=document.createElement('div')
+    group.className='engineGrid'
+    container.append(label,tip,group)
+    companions.forEach(([name,symbol,description,path])=>{
+      const card=document.createElement('div')
+      card.innerHTML='<b>'+icon(symbol)+name+'</b><p>'+description+'</p>'
+      if(selected===name)card.className='inspected'
+      const action=document.createElement(details?'a':'button')
+      if(details){
+        action.href='https://indus.sarvam.ai/'+path
+        action.target='_blank'
+        action.rel='noopener noreferrer'
+        action.textContent='Open '+name+' ↗'
+      }else{
+        action.type='button'
+        action.textContent='How to use '+name
+        action.onclick=()=>open(name)
+      }
+      action.style.cssText='color:inherit;min-height:44px;display:flex;align-items:center;align-self:end'
+      card.append(action)
+      group.append(card)
+    })
+  }
+  const extras=document.createElement('section')
+  extras.className='indusTools'
+  extras.style.marginBlock='24px'
+  strip.after(extras)
+  handoffs(extras,null,false)
   function draw(item){
     const {chip,status,count,ms,stat}=item
     chip.dataset.state=status||'idle'
@@ -54,7 +92,10 @@ export function setupEngine({$,icon,live}){
       item.stat=el.querySelector('small')
       draw(item)
     }
-    $('panel').showModal();grid.querySelector('.inspected')?.scrollIntoView({block:'nearest'})
+    handoffs(box,selected,true)
+    $('panel').showModal()
+    $('panel').scrollTop=0
+    box.querySelector('.inspected')?.scrollIntoView({block:'nearest'})
   }
   const trace=document.createElement('details')
   trace.id='trace'

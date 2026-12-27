@@ -4,5 +4,5 @@ export const binary=['anek-bangla.woff2','anek-devanagari.woff2','anek-gujarati.
 export const textFiles=['trail-licenses.txt','index.html','manifest.webmanifest','favicon.svg','jakarta-license.txt','mono-license.txt','instrument-license.txt',...scripts,...styles]
 export function head(html){
   return html.replace('</head>',styles.slice(1).map(name=>'<link rel="stylesheet" href="./'+name+'">').join('')+
-    '<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0E1446"><link rel="icon" href="./favicon.svg"><link rel="apple-touch-icon" href="./icon-180.png"></head>')
+    '<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#133f33"><link rel="icon" href="./favicon.svg"><link rel="apple-touch-icon" href="./icon-180.png"></head>')
 }

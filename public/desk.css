@@ -222,3 +222,21 @@ dialog select[hidden]{display:none!important}
 }
 @media(max-width:380px){#composer .tools button{padding-inline:6px}#choose svg:first-child{display:none}#choose span{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Valley workspace */
+html:root,html[data-theme=dark]{color-scheme:dark;--navy:#12382f;--bg:#0c241f;--bg-deep:#0c241f;--surface:#16372e;--surface-2:#21473b;--border:#375b4d;--ink:#f4f9ed;--muted:#bfd1c7;--path:#ade5b5;--now:#daff81;--bg-input:var(--surface);--display:"Anek Latin","Anek Indic",sans-serif}
+html[data-theme=light]{color-scheme:light;--bg:#f4f7ef;--surface:#fff;--surface-2:#e7f1e7;--border:#c4d9cc;--ink:#102e26;--muted:#496159;--path:#166549;--bg-input:white}
+body{background:var(--bg)}
+.spread{display:block;margin:0 auto 42px}
+.write{width:100%;max-width:none}
+.write .hero{position:relative;isolation:isolate;text-align:center;padding:58px 14px 126px;margin:12px 0 -104px;border-radius:32px;background:linear-gradient(#e0f3e7,#fff2c7);overflow:hidden;color:#123c31}
+.valley{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.write .hero h1{margin:0;font:650 clamp(38px,5.4vw,84px)/1.06 var(--display);letter-spacing:-.05em;color:#11382c}
+.write .hero h1 span{font-family:Georgia,serif;font-weight:400;font-style:italic;color:#226247}
+.write .hero p{color:#264a3f;margin:12px auto 0;max-width:44ch;font-size:clamp(16px,1.45vw,21px);line-height:1.32}
+.write .workspace{position:relative;max-width:810px;margin:auto;width:94%}
+.stack.surface{border-radius:23px;box-shadow:0 16px 42px #071d1626;padding:20px}
+#scene{max-width:810px;margin:32px auto;background:var(--surface);border-radius:22px}
+#samples{justify-content:center}
+@media(prefers-reduced-motion:no-preference){.sunrise{animation:dawn 1.4s ease-out both}@keyframes dawn{from{transform:translateY(105px);opacity:.3}}}
+@media(max-width:800px){.write .hero{padding:34px 14px 108px;margin-bottom:-48px;border-radius:21px}.valley{height:120px;top:auto}.write .workspace{width:96%}.stack.surface{padding:12px}.write .hero p{max-width:32ch}.write .hero h1{font-size:clamp(30px,8.6vw,48px)}}
