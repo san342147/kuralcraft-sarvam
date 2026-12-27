@@ -4,7 +4,7 @@
 
 A student gets a circular with an abstract due on Monday and a lab visit on Wednesday. Which deadline goes in the calendar? Suvadu turns the notice into a checklist, shows the original sentence behind each date and drafts a reply. The student chooses what to import.
 
-[Watch the 15-second live Sarvam 105B demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/) · [Run connected mode](#live-mode)
+[Watch the 15-second live Sarvam 105B demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/?offline) · [Run connected mode](#live-mode)
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
 
@@ -61,7 +61,7 @@ Run **npm run build** for static output in dist. Run **node verify-evidence.js -
 
 ## Try it in a minute
 
-Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarvam/), paste these lines and choose **Make my plan**.
+Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarvam/?offline), paste these lines and choose **Make my plan**.
 
 > Please submit a two-page abstract by 28 December 2026.
 >
