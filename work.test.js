@@ -15,3 +15,12 @@ test('invalid history and oversized drafts fail before sending',async()=>{
  await assert.rejects(work({...base,...input},()=>assert.fail()),/Shorten/)
 })
 test('malformed response does not replace work',async()=>{await assert.rejects(work(base,async()=>'{invalid'),/clear answer/)})
+
+import {readFileSync} from 'node:fs'
+test('workroom identifiers do not collide with planner controls',()=>{
+ const template=name=>readFileSync('public/'+name,'utf8')
+ const ids=name=>Array.from(template(name).matchAll(/\bid="([a-zA-Z0-9_-]+)"/g),m=>m[1])
+ const planner=new Set([...ids('index.html'),...ids('output.js')])
+ assert.ok(ids('work.js').includes('roomQuestion'))
+ assert.deepEqual(ids('work.js').filter(id=>planner.has(id)),[])
+})

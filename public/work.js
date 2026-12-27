@@ -1,12 +1,13 @@
-export function workspace({$,post,plan,language,live,download}){
+export function workspace({$:outside,post,plan,language,live,download}){
  const box=document.createElement('dialog')
  box.id='workroom'
+ const $=id=>box.querySelector('#'+id)||outside(id)
  box.setAttribute('aria-label','Work chat')
  box.innerHTML=`<header><strong>✳ &nbsp;Work chat</strong><button id="newRoom">＋ New</button><select id="sessions" aria-label="Past chats"></select><button id="leaveRoom" aria-label="Close work chat">✕</button></header>
  <div class="roomTabs"><button id="roomChat">Chat</button><button id="roomPad">My work</button></div>
  <div class="roomBody"><section class="talk">
  <div id="messages" role="log"></div>
- <div class="ask"><div id="starters"></div><textarea id="question" rows="2" maxlength="1200" placeholder="What are you putting off? Ask for a draft, feedback or a quiz…" aria-label="Message Suvadu"></textarea>
+ <div class="ask"><div id="starters"></div><textarea id="roomQuestion" rows="2" maxlength="1200" placeholder="What are you putting off? Ask for a draft, feedback or a quiz…" aria-label="Message Suvadu"></textarea>
  <div class="roomRow"><button id="dictation">Speak</button><label><input id="includePad" type="checkbox"> Include my work</label><button id="askNow">Send ↑</button></div>
  <small role="status" id="roomStatus"></small></div></section>
  <section class="notebook"><div class="roomRow"><strong>My work</strong><button id="startRoom">Start 2 min</button><button id="resetRoom">Reset</button></div>
@@ -14,7 +15,7 @@ export function workspace({$,post,plan,language,live,download}){
  <div class="roomRow"><button id="undoPad" disabled>Undo edit</button><button id="saveText">Download</button><button id="checkPad">Review my work</button></div>
  <div id="checkpoint"></div><button id="finishRoom">Save progress & pause</button><button id="eraseRoom">Delete chat</button></section></div>`
  document.body.append(box)
- const storage='suvadu.work.v1',pad=$('pad'),ask=$('question'),log=$('messages'),tell=t=>$('roomStatus').textContent=t
+ const storage='suvadu.work.v1',pad=$('pad'),ask=$('roomQuestion'),log=$('messages'),tell=t=>$('roomStatus').textContent=t
  let rooms=[],room,undo=null,deadline=0,remaining=120,pending=false,player,mic,serial=0
  try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data))rooms=data.filter(x=>x?.id&&Array.isArray(x.messages))}catch{}
  window.addEventListener('workclear',()=>{rooms=[];room=null;serial++;log.replaceChildren();pad.value=ask.value=''})
