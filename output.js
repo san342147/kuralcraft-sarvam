@@ -1,4 +1,4 @@
-import {setupExports} from './exports.js?v=be06b4c7e534'
+import {setupExports} from './exports.js?v=2fb9e3233cdf'
 export function setupOutput(api){
   const {$,post,live,toast,activity,settings,language}=api
   const root=$('results'), grid=root.querySelector('.grid')

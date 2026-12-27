@@ -19,6 +19,11 @@ for(const locale of ['en','ta','hi',...Object.values(regional).map(v=>v[0])]){
   const format=new Intl.DateTimeFormat(locale,{month:'long',timeZone:'UTC'})
   for(let i=0;i<12;i++)months.set(format.format(Date.UTC(2027,i,1)).toLowerCase(),String(i+1).padStart(2,'0'))
 }
+export function weekdayConflict({date,quote}){
+  const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday']
+  const names=String(quote).toLowerCase().match(/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/g)||[]
+  return names.length>0&&!names.includes(days[new Date(date).getUTCDay()])
+}
 function consistentDate({date,quote}){
   const dates=Array.from(asciiDigits(quote).matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),m=>m[0])
   for(const [,day,name,year] of asciiDigits(quote).matchAll(/\b(\d{1,2})\s+([\p{L}\p{M}]+)\s+(\d{4})\b/gu)){
@@ -34,7 +39,7 @@ export function validate(data,input){
   if(!tasks.length)throw Error('Missing tasks')
   const events=data.events.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e?.date)&&
     !isNaN(Date.parse(e.date))&&new Date(e.date).toISOString().startsWith(e.date)&&
-    typeof e.quote==='string'&&e.quote.trim()&&input.includes(e.quote)&&consistentDate(e)&&typeof e.title==='string'&&e.title.trim()).map(e=>({...e,title:safe(e.title)||e.date}))
+    typeof e.quote==='string'&&e.quote.trim()&&input.includes(e.quote)&&consistentDate(e)&&!weekdayConflict(e)&&typeof e.title==='string'&&e.title.trim()).map(e=>({...e,title:safe(e.title)||e.date}))
   return {title:required(data.title),tasks,events,subject:required(data.subject),draft:required(data.draft)}
 }
 export function calendar(events,lead){
