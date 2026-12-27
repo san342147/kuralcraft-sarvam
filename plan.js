@@ -55,6 +55,14 @@ export function calendar(events,lead){
   }).join('\r\n')
 }
 export function localPlan(source,language){
+  if(language==='English' && source.length<=2000 && /\bexams?\b/i.test(source) && /schedule|plan|study|revise/i.test(source)){
+    const dates=source.match(/\b(?:\d{4}-\d{2}-\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[a-z]+\s+\d{4})\b/gi)||[]
+    const ms=dates.length===1?Date.parse(dates[0]+' 00:00 UTC'):NaN
+    const events=Number.isFinite(ms)?[{date:new Date(ms).toISOString().slice(0,10),quote:dates[0],title:'Exam'}]:[]
+    const tasks=['2 min - List the topics you need to review','25 min - Practise the hardest topic without notes','15 min - Check mistakes against your notes','25 min - Answer a timed practice paper','10 min - Review missed questions and pack your ID']
+    if(!events.length)tasks.unshift('Confirm your exam date and time')
+    return {...validate({title:'Exam revision schedule',tasks,events,subject:'Exam details',draft:'Could you confirm the syllabus, exam time and venue?'},source),source,prompt:'',local:true,study:true}
+  }
   const [title,reply]=regional[language]?.slice(2,4)??{
     English:['My notice','Hello,\n\nThank you for the notice. Could you confirm whether any extra documents are required?'],
     Tamil:['எனது அறிவிப்பு','வணக்கம்,\n\nஅறிவிப்புக்கு நன்றி. கூடுதல் ஆவணங்கள் ஏதேனும் தேவையா?'],

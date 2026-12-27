@@ -1,16 +1,16 @@
-import {setupCommands} from './commands.js?v=5c0376850246'
-import {checkTranslation} from './guard.js?v=5c0376850246'
-import {setupDictate} from './dictate.js?v=5c0376850246'
+import {setupCommands} from './commands.js?v=f9b14a04af13'
+import {checkTranslation} from './guard.js?v=f9b14a04af13'
+import {setupDictate} from './dictate.js?v=f9b14a04af13'
 setupDictate()
-import {setupEngine} from './engine.js?v=5c0376850246'
-import {setupStudio} from './studio.js?v=5c0376850246'
-import {setupOutput} from './output.js?v=5c0376850246'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=5c0376850246'
-import {localPlan,regional} from './plan.js?v=5c0376850246'
-import {calendar} from './plan.js?v=5c0376850246'
-import {examples} from './examples.js?v=5c0376850246'
+import {setupEngine} from './engine.js?v=f9b14a04af13'
+import {setupStudio} from './studio.js?v=f9b14a04af13'
+import {setupOutput} from './output.js?v=f9b14a04af13'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=f9b14a04af13'
+import {localPlan,regional} from './plan.js?v=f9b14a04af13'
+import {calendar} from './plan.js?v=f9b14a04af13'
+import {examples} from './examples.js?v=f9b14a04af13'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=5c0376850246'
+import {desk} from './desk.js?v=f9b14a04af13'
 const paths={
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
@@ -239,6 +239,14 @@ $('mic').onclick=async()=>{
     timer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},25000)
   }catch{stream?.getTracks().forEach(t=>t.stop());lock(false);say('Could not record. Check microphone permission.',true)}
 }
+$('examTry').onclick=()=>{
+ const input=$('input')
+ if(input.value.trim()||source)return say('Clear the current notice before loading an example.')
+ input.value='Make a study schedule for my exam on '+new Date(Date.now()+7*86400000).toISOString().slice(0,10)
+ input.dispatchEvent(new Event('input'))
+ input.focus()
+ say('Edit the exam date and subject, then choose Make my plan.')
+}
 $('composer').onsubmit=async e=>{
   e.preventDefault()
   if(busy)return
@@ -346,7 +354,7 @@ function render(kit){
   $('home').hidden=true
   $('results').hidden=false
   $('back').textContent='← Back to notice'
-  $('badge').textContent=kit.local?'Demo Preview · Original sentences and template reply · No AI':kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
+  $('badge').textContent=kit.study?'Study schedule template · No AI':kit.local?'Demo Preview · Original sentences and template reply · No AI':kit.example?'Sample · No API call':'Generated with Sarvam 105B · Review before use'
   const script={Tamil:'Tamil',Hindi:'Devanagari',Marathi:'Devanagari',Punjabi:'Gurmukhi',Odia:'Oriya',Telugu:'Telugu',Kannada:'Kannada',Malayalam:'Malayalam',Bengali:'Bengali',Gujarati:'Gujarati'}
   const lang=kit.requestedLanguage
   if(live&&Object.hasOwn(script,lang)&&!new RegExp('\\p{Script='+script[lang]+'}','u').test(kit.tasks.join(' '))){
