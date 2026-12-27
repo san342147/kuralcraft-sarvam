@@ -95,7 +95,7 @@ export function setupOutput(api){
   $('subject').before(create('div',`
     <button id="outEmail">Formal email</button><button id="outChat">WhatsApp note</button>
     <select id="outTone" aria-label="Reply tone"><option>Polite</option><option>Concise</option><option>Firm</option></select>`,'outRow'))
-  const resetExport=setupExports($,()=>kit)
+  const resetExport=setupExports($,()=>kit,api)
   let kit,tab=0,index=-1
   const indicator=nav.querySelector('span')
   function place(){

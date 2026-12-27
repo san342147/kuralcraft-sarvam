@@ -18,13 +18,13 @@ Eight products run behind the server. Three more use a guided handoff to a signe
 
 **Dictate** is the eighth direct service. Choose Speak, enable cleanup, and speak a correction within 25 seconds. The server posts the clip to `v2/dictate`. In a live Render test, “Tuesday. Sorry, I mean Wednesday” became Wednesday. Review dates before planning.
 
-**Use this plan in Sarvam** exports editable text after a plan opens. Copy the text and paste it in your signed-in Indus workspace. No workspace credentials or plan details are passed through links. We tested the college circular with three companion workflows on 26 December.
+**Narrate, schedule or coach** exports editable text after a plan opens. Copy the text and paste it in your signed-in Indus workspace. No workspace credentials or plan details are passed through links. We tested the college circular with three companion workflows on 26 December.
 
 - **Content Studio** generated downloadable narration from the checklist and dates.
 - **Cowork** turned the brief into a schedule and flagged the missing submission channel.
 - **Voice Agents** received the first task in the private Suvadu Focus Coach chat simulator and suggested writing the first two lines. This was a simulator test, with no public voice call. To reproduce in your workspace, create a coach with the instruction “Ask what is due, offer one two-minute action, and ask for a commitment. Never invent dates or claim to send reminders.” Open Test Agent → Chat and paste the exported prompt.
 
-Bring the output back under **Use this plan in Sarvam**. Play a Content Studio audio download locally or paste a Cowork schedule or Voice Agents suggestion. Review each line and add only the steps you want. These three workflows require manual handoff. They do not run through the public app's API key.
+Bring the output back under **Narrate, schedule or coach**. Play a Content Studio audio download locally or paste a Cowork schedule or Voice Agents suggestion. Review each line and add only the steps you want. Generate narration and download a WAV with the Content Studio text-to-speech API (Bulbul). Build schedule uses 105B and Coach me uses 105B with Bulbul. Neither button starts a Cowork session or a Voice Agents call. The dedicated Indus workspaces remain available for manual handoff.
 
 ## 90-second walkthrough
 
@@ -33,7 +33,7 @@ Bring the output back under **Use this plan in Sarvam**. Play a Content Studio a
 3. **30–45 s** · Choose **I'm stuck** to break down one task. Try **Voice commands** and say “Start two minutes”. Pause the timer.
 4. **45–60 s** · Review **Dates** and download only the reminders you need. Open **Reply** and edit the draft.
 5. **60–75 s** · Check **Sarvam activity** for requests and timing. Search the source for “What should I bring?” and compare the ranked lines.
-6. **75–90 s** · Open **Use this plan in Sarvam**. Show a Cowork brief and add a reviewed suggestion from your schedule back to Trail.
+6. **75–90 s** · Open **Narrate, schedule or coach**. Show a Cowork brief and add a reviewed suggestion from your schedule back to Trail.
 
 ### Render checks · 26 December 2026
 
