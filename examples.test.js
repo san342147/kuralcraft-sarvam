@@ -7,7 +7,7 @@ const scholarship=examples.find(example=>example.name==='Scholarship notice')
 
 test('scholarship notice has two tasks and a Tamil reply',()=>{
   assert.ok(scholarship)
-  assert.equal(scholarship.icon,'book')
+  assert.equal(scholarship.icon,'award')
   assert.match(scholarship.source,/Thulir Scholarship/)
   const plan=validate(scholarship,scholarship.source)
   assert.equal(plan.tasks.length,2)

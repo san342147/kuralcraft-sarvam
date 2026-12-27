@@ -66,3 +66,90 @@
 #results .outDeck :is(input:not([type=checkbox]),select){min-height:44px}
 #results .outDeck .proof{box-shadow:none;margin-top:16px;background:var(--bg-input)}
 #results .outDeck #outPrism:not(:empty){color:var(--accent-cyan)}
+#results{max-width:none;min-width:0;font-variant-numeric:tabular-nums}
+#results h2{margin:12px 0 24px;letter-spacing:-.03em;font-family:var(--display);font-size:clamp(1.35rem,2.4vw,2.15rem)}
+#results :is(.trailLayout,.trailMiddle,.outDeck,.moveCard,.noticePane){min-width:0}
+#results .trailLayout{display:grid;grid-template-columns:minmax(0, .84fr) minmax(0,1.62fr) minmax(0,.94fr);align-items:start;gap:16px}
+#results .trailLayout>:is(.moveCard,.noticePane),#results .outDeck{padding:clamp(16px,1.6vw,24px);border:1px solid var(--border);border-radius:28px;background:var(--surface);backdrop-filter:none;box-shadow:inset 0 1px color-mix(in srgb,var(--ink) 8%,transparent);margin:0;animation:none!important}
+#results .trailLayout .moveCard{background:var(--surface-2);display:block}
+#results .moveCard h3{font-family:var(--body);font-size:1.3rem;line-height:1.35;letter-spacing:-.015em}
+#results .moveCard small{font:600 1rem var(--body);color:var(--path)}
+#results :is(#moveHint,#voiceStatus,#focusState,#outCount,.matchStatus){font:400 .95rem/1.5 var(--body);color:var(--muted)}
+#results .moveCard .outRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0 0}
+#results .moveCard button{background:var(--surface);padding:8px 4px;line-height:1.2;white-space:normal;border:none;color:var(--ink)}
+#results :is(#moveQuick,#moveSprint){grid-column:1/-1}
+#results #moveSprint{grid-row:3}
+#results :is(#moveQuick,#focusRun){background:var(--now);color:var(--navy);font-weight:700;border:0}
+#results[data-view="1"] #moveQuick{color:var(--ink);background:var(--surface)}
+#results .noticePane summary{font-family:var(--display);cursor:pointer;min-height:44px}
+#original{max-height:55dvh;overflow:auto;scrollbar-width:thin;counter-reset:source;line-height:1.65;margin-bottom:16px}
+#original .sourceLine{display:inline;padding:2px;scroll-margin:110px}
+#original .sourceLine:before{content:attr(data-line);color:var(--path);font-size:.85em;margin-right:.5rem}
+#original .matched{background:color-mix(in srgb,var(--path) 17%,var(--surface));box-decoration-break:clone;color:var(--ink)}
+#results .outNav{background:var(--surface);border-radius:100px;isolation:isolate;border:0;margin:0 0 12px}
+#results .outNav span{height:calc(100% - 6px);bottom:3px;z-index:-1;background:var(--surface-2);border-radius:50%/50%;transition:transform 250ms cubic-bezier(.2,.8,.2,1)}
+#results .outNav button{padding-block:13px;min-height:48px;white-space:nowrap}
+#results .outNav button[aria-selected=true]{color:var(--path)}
+#results :is(button,select){border-radius:100px}
+#results .outDeck article{margin:0;background:none;padding:0;box-shadow:none;backdrop-filter:none;animation:none}
+#results :is(.outDeck,.focusSheet) button{white-space:normal}
+#results #tasks label{display:grid;place-items:center;width:44px;min-height:44px;padding:0;animation:none;border:0;cursor:pointer;position:relative}
+#results #tasks label input{appearance:none;width:24px;height:24px;border:2px solid var(--border);border-radius:50%;background:var(--surface);margin:0;cursor:pointer}
+#results #tasks .isNow label input{border-color:var(--path);box-shadow:0 0 0 5px color-mix(in srgb,var(--path) 10%,transparent)}
+#results #tasks label input:checked{background:var(--path);border-color:var(--path);animation:none}
+#results .isDone label:after{content:'';position:absolute;width:9px;height:5px;border:solid var(--surface);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#results .isDone label:before{content:'';position:absolute;width:24px;height:24px;border:2px solid var(--path);border-radius:50%;animation:stepBurst .45s both;pointer-events:none}
+@keyframes stepBurst{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.75)}}
+#results .waypoint{display:grid;position:relative;align-items:start;grid-template-columns:44px minmax(0,1fr) 44px;isolation:isolate;touch-action:pan-y pinch-zoom;padding-bottom:12px}
+#results .waypoint:not(:last-child):before,#results .waypoint:not(:last-child):after{content:'';position:absolute;z-index:-1;top:22px;bottom:-22px;left:21px;width:2px;background:var(--border)}
+#results .waypoint:not(:last-child):after{background:var(--path);transform-origin:top;transform:scaleY(0);transition:transform .6s ease}
+#results .waypoint.isDone:not(:last-child):after{transform:scaleY(1)}
+#results .waypoint button{background:none;color:var(--ink);padding:6px;border:0}
+#results .waypoint>button:last-child{grid-column:3;grid-row:1}
+#results .waypoint button[aria-pressed=true]{color:var(--path);background:var(--surface-2)}
+#results .wayTitle{font:600 1.07rem/1.4 var(--body);text-align:left;justify-content:start;border-radius:12px}
+#results .isDone .wayTitle{color:var(--muted);text-decoration:line-through}
+#results .wayActions{display:flex;flex-wrap:wrap;grid-column:2/-1;gap:0 5px}
+#results .wayActions button{color:var(--path);font-size:.86rem;justify-content:start;text-align:left}
+#results .wayActions .splitStep{color:var(--muted)}
+#results #meter{height:6px;accent-color:var(--path);margin:4px 0 16px}
+#results :is(#outDue,#outPrism,#outCount){font-family:var(--body);font-size:.9rem}
+#results :is(.proof,.clarify){padding:14px;background:var(--bg);border:0;border-radius:18px;backdrop-filter:none;box-shadow:none}
+#results .proof form{display:flex;flex-wrap:wrap;gap:8px}
+#results .proof input{flex:1 1 100%}
+#results .proof blockquote{margin:8px 0;padding-left:12px;border-left:2px solid var(--path)}
+#results .focusSheet{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;background:var(--bg);border:0;border-radius:0;overflow:auto;color:var(--ink)}
+#results .focusSheet[open]{display:grid;align-items:safe center;justify-items:center}
+#results .focusSheet article{max-width:min(100%,640px);margin:0;background:none;border:0;box-shadow:none}
+#results #focusClock{font:600 2.35rem var(--display);font-variant-numeric:tabular-nums}
+#results #focusArc{stroke:var(--path)}
+#results button[aria-pressed=true]{background:var(--surface-2);color:var(--path);border-color:var(--border)}
+#results .voiceColumns{grid-template-columns:1fr}
+#results .voiceColumns textarea{min-height:100px}
+@media(max-width:1119px){
+ #results .trailLayout{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+ #results .noticePane{grid-column:1/-1}
+}
+@media(max-width:760px){
+ #results .trailLayout{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ #results .moveCard{order:-1}
+ #results .moveCard .outRow{display:flex}
+ #results .moveCard button{flex:1 1 40%}
+ #results .outNav button{font-size:.84rem;flex:1}
+ #results .noticePane summary{display:flex;align-items:center;justify-content:space-between}
+ #results .noticePane summary:after{content:'+'}
+ #results .noticePane[open] summary:after{content:'−'}
+ #results .trailLayout .noticePane{padding-block:4px}
+ #results .result-actions{flex-wrap:wrap}
+ #results .wayTitle{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){#results .isDone label:before{display:none}}
+[data-motion=reduce] #results .isDone label:before{display:none}
+#results .outNav span{border-radius:99px}
+#results .waypoint button:focus-visible,#results .outNav button:focus-visible{outline-color:var(--path)}
+#results .outNav button{flex:1}
+#results .focusView #focusChoice{white-space:normal}
+#results #voicePlayer a,#results .clarify a{display:inline-flex;align-items:center;min-height:44px;color:var(--path)}
+#results :is(#focusClock,#focusState):is(.active){color:var(--ink)}
+#results .focusView{min-width:0}
+#results details.noticePane[open] .sourceLine{line-height:1.8}

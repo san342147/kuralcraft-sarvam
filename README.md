@@ -8,9 +8,15 @@ A student gets a circular with an abstract due on Monday and a lab visit on Wedn
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
 
+## Trail · 11 Sarvam products used
+
+Eight products run behind the server. Three more use a guided handoff to a signed-in Indus workspace. The app never asks visitors for a Sarvam key.
+
+**Voice commands** are optional. Open the microphone controls and choose Start listening, or type a command. Saaras transcribes speech. A short list of common commands runs locally, and Prism classifies other requests through `/command`. Try “Show my deadlines”, “I’m stuck” or “Start two minutes”. Review the proposed task before confirming completion. Hands-free mode stops after at most three turns. Close the panel to turn it off.
+
 ## Voice cleanup and plan exports
 
-**Dictate** is the eighth direct service. Choose Voice, enable cleanup, and speak a correction within 25 seconds. The server posts the clip to `v2/dictate`. In a live Render test, “Tuesday. Sorry, I mean Wednesday” became Wednesday. Review dates before planning.
+**Dictate** is the eighth direct service. Choose Speak, enable cleanup, and speak a correction within 25 seconds. The server posts the clip to `v2/dictate`. In a live Render test, “Tuesday. Sorry, I mean Wednesday” became Wednesday. Review dates before planning.
 
 **Use this plan in Sarvam** exports editable text after a plan opens. Copy the text and paste it in your signed-in Indus workspace. No workspace credentials or plan details are passed through links. We tested the college circular with three companion workflows on 26 December.
 
@@ -18,13 +24,16 @@ The recording shows an English robotics notice becoming a Tamil checklist and re
 - **Cowork** turned the brief into a schedule and flagged the missing submission channel.
 - **Voice Agents** received the first task in the private Suvadu Focus Coach chat simulator and suggested writing the first two lines. This was a simulator test, with no public voice call. To reproduce in your workspace, create a coach with the instruction “Ask what is due, offer one two-minute action, and ask for a commitment. Never invent dates or claim to send reminders.” Open Test Agent → Chat and paste the exported prompt.
 
-These three workflows require manual handoff. They do not run through the public app's API key.
+Bring the output back under **Use this plan in Sarvam**. Play a Content Studio audio download locally or paste a Cowork schedule or Voice Agents suggestion. Review each line and add only the steps you want. These three workflows require manual handoff. They do not run through the public app's API key.
 
-## Judge walkthrough
+## 90-second walkthrough
 
-1. Open [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) and paste “Submit the project report by 28 December 2026. Bring your college ID.”
-2. Select Tamil and choose **Translate**. Compare the date against the original. Close the translation and choose **Plan →** to generate a checklist.
-3. Check the deadline against its source, then open **Focus** to start the first task. Return to **Workspace** and select **Live** to inspect the calls made in this tab.
+1. **0–15 s** · Open [Live Suvadu](https://suvadu-kuralcraft.onrender.com/). Paste “Submit the project report by 28 December 2026. Bring your college ID on 30 December 2026.” Choose Tamil or another response language.
+2. **15–30 s** · Choose **Make my plan**. Compare the checklist with the original. Use **Show me where it says that** to inspect a matching passage. A match is a suggestion, so verify the wording.
+3. **30–45 s** · Choose **I'm stuck** to break down one task. Try **Voice commands** and say “Start two minutes”. Pause the timer.
+4. **45–60 s** · Review **Dates** and download only the reminders you need. Open **Reply** and edit the draft.
+5. **60–75 s** · Check **Sarvam activity** for requests and timing. Search the source for “What should I bring?” and compare the ranked lines.
+6. **75–90 s** · Open **Use this plan in Sarvam**. Show a Cowork brief and add a reviewed suggestion from your schedule back to Trail.
 
 ### Render checks · 26 December 2026
 
@@ -52,7 +61,7 @@ Run **npm run build** for static output in dist. Run **node verify-evidence.js -
 
 ## Try it in a minute
 
-Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarvam/), paste these lines and choose **Plan →**.
+Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarvam/), paste these lines and choose **Make my plan**.
 
 > Please submit a two-page abstract by 28 December 2026.
 >
@@ -60,7 +69,7 @@ Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarva
 >
 > Please reply to confirm attendance.
 
-1. Expect three checklist items and two dates. Start a two-minute sprint in **Focus**, then open **Calendar**. Click the quotation under **30 December** to highlight the lab instructions in the original.
+1. Expect three checklist items and two dates. Start a two-minute sprint in **Focus**, then open **Dates**. Click the quotation under **30 December** to highlight the lab instructions in the original.
 2. Uncheck the lab visit and download the calendar file. Only the abstract deadline should remain in the `.ics` file.
 3. In **Reply**, edit the reply before copying it. Suvadu never sends email or writes to your calendar automatically.
 
@@ -74,15 +83,15 @@ On Windows, double-click **Connect.cmd** and enter your [Indus key](https://indu
 
 Alternatively, set `SARVAM_API_KEY` in the server environment and run `npm start`. Open the address printed in the terminal. Without a key, this starts a private preview. Keep keys out of browser code, screenshots, synced folders and Git.
 
-![Connected workspace with the notice editor and Sarvam controls](Suvadu-connected.jpg)
 
-**Reproduce the recording.** Choose Tamil, paste “Robotics club: Submit your team report by 28 December 2026. Include a circuit diagram and email the PDF to your mentor.” and choose **Plan →**. Check off a task and compare the reminder against the notice. Generated phrasing can vary.
+
+**Reproduce the recording.** Choose Tamil, paste “Robotics club: Submit your team report by 28 December 2026. Include a circuit diagram and email the PDF to your mentor.” and choose **Make my plan**. Check off a task and compare the reminder against the notice. Generated phrasing can vary.
 
 | What to try | Sarvam service | What to check |
 | --- | --- | --- |
 | Upload a PDF, PNG or JPEG up to 4 MB | [Document AI](https://docs.sarvam.ai/doc-ai/parse/response-format) | Compare extracted dates with the scan. TXT files are read locally. |
 | Record a voice instruction up to 25 seconds | [Saaras v4](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) | Review the transcript before creating the plan. |
-| Choose **Plan →** with your own notice | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) | Review the tasks, quotes, dates and editable reply. |
+| Choose **Make my plan** with your own notice | [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/chat-completions) | Review the tasks, quotes, dates and editable reply. |
 | Choose **Translate** on up to 1,000 characters | [Mayura](https://docs.sarvam.ai/api/api-guides-tutorials/models/mayura) | Compare the translation with the unchanged source. |
 | Choose **Listen** on up to 1,500 characters | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api) | Play the notice, translation or draft aloud. |
 
@@ -92,9 +101,9 @@ Connected operations send the relevant content through your local server to Sarv
 
 Try “Submit the report tomorrow. Bring your ID card. Lunch is free.” in connected mode.
 
-1. Choose **Plan →**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
+1. Choose **Make my plan**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
 2. Ask “What identification is needed?” and select **Find evidence**. [Token Factory embeddings](https://docs.sarvam.ai/api/token-factory/embeddings-api) ranked “Bring your ID card.” first in our live test. The browser displays exact lines, which may still be irrelevant. Both tools send the original input to Sarvam on demand. Demo Preview searches keywords locally.
-3. Use **Save on this device → Deadlines → Start 5 min**. Work on the first unfinished task, pause as needed, then choose **Mark done** to save progress and advance. Keep the tab open for the timer.
+3. Use **Save on this device**, then open **Focus**. Work on the first unfinished task, pause as needed, then choose the task checkbox to save progress and advance. Keep the tab open for the timer.
 
 Run `node verify-services.js --live` with Connect.cmd running for a billable check of document extraction, planning, translation and a speech round trip. If the generated checklist misses the selected Indian script, use the translation option and review the result.
 
@@ -127,7 +136,7 @@ Calendar entries are **all-day events**. For the lab example, set the 10 AM aler
 
 ## Keep track on your phone
 
-Use your browser’s **Install App** or **Add to Home Screen** command. After an online visit, the private planner and saved plans can open offline. **Save on this device** stores the plan, source and draft in this browser. Open **Deadlines** to revisit saved plans and export upcoming dates. Clearing browser data removes saved plans. **Recent** includes saved plans and temporary plans for this tab.
+Use your browser’s **Install App** or **Add to Home Screen** command. After an online visit, the private planner and saved plans can open offline. **Save on this device** stores the plan, source and draft in this browser. Open **Deadlines** to revisit saved plans and export upcoming dates. Clearing browser data removes saved plans. **History** includes saved plans and temporary plans for this tab.
 
 [View the mobile deadlines screen](Suvadu-mobile.jpg) · [Watch the 24-second visual walkthrough](https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4)
 

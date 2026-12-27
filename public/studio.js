@@ -3,7 +3,7 @@ import {readPlans,savePlan,removePlan} from './saved.js'
 export function setupStudio({$,open,recent,reset,focus,engine}) {
   const key='suvadu.studio.v1'
   const state={name:'',role:'Student',org:'',accent:'Paper',speed:1,speaker:'shubh',lead:1440,
-    theme:'light',reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,days:{}}
+    theme:'dark',reduce:false,days:{}}
   try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
   const settings=()=>({speed:state.speed,speaker:state.speaker,lead:state.lead})
   const el=(p,tag,text='',cls='')=>{
@@ -59,7 +59,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     root.dataset.theme=state.theme
     root.dataset.motion=state.reduce?'reduce':'full'
     const light=state.theme==='light'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#F6F3EC':'#0C0C0E')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#EAEEF9':'#0E1446')
     if($('theme')){
       $('theme').title='Switch to '+(light?'dark':'light')+' theme'
       $('theme').setAttribute('aria-label',$('theme').title)
@@ -74,9 +74,9 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     el(avatar,'span',initials,'sv-avatar').dataset.accent=state.accent
     avatar.setAttribute('aria-label','Profile and settings')
   }
-  if(!state.paperTheme){
-    state.paperTheme=true
-    state.theme='light'
+  if(!state.trailTheme){
+    state.trailTheme=true
+    state.theme='dark';state.reduce=false
     state.accent=state.accent==='Cyan'?'Sage':state.accent==='Saffron'?'Peach':'Paper'
     save()
   }
@@ -104,9 +104,10 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
       el(card,'small',name)
     }
     el(body,'h3','Level '+(1+Math.floor(xp/100))+' · '+xp+' XP · Last 7 days')
+    el(body,'small','Active days show a check. Today is on the right.')
     const week=el(body,'div','','sv-week')
     for(let i=-6;i<=0;i++){
-      const d=state.days[day(i)],cell=el(week,'span',day(i).slice(-2))
+      const d=state.days[day(i)],cell=el(week,'span',new Date(day(i)).toLocaleDateString('en-IN',{weekday:'short'})+(d?' ✓':''))
       cell.title=day(i)+' · '+(d?d.task+' tasks, '+d.minute+' min, '+d.notice+' notices':'No activity')
       if(d)cell.style.background='color-mix(in srgb,var(--accent-primary) '+Math.min(55,20+d.task*5+d.minute+d.notice*5)+'%,var(--bg-input))'
     }
@@ -132,7 +133,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     field('College or organisation','org')
     field('Avatar colour','accent',['Paper','Sage','Peach'])
     field('Default language','language',Array.from($('language').options,o=>[o.value,o.text]))
-    field('Theme','theme',[['light','Warm Studio Paper'],['dark','Graphite Noir']])
+    field('Theme','theme',[['light','Day'],['dark','Night']])
     field('Bulbul voice','speaker',[['shubh','Shubh'],['kavitha','Kavitha']])
     field('Playback speed','speed',[[.8,'0.8×'],[1,'1×'],[1.25,'1.25×']])
     field('Reminder lead time','lead',[[1440,'1 day'],[120,'2 hours'],[30,'30 minutes']])
@@ -141,7 +142,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     box.type='checkbox';box.checked=state.reduce
     box.onchange=()=>{state.reduce=box.checked;paint();save()}
     const controls=el(body,'div','','sv-row')
-    btn(controls,'Recent',history)
+    btn(controls,'History',history)
     btn(controls,'Keyboard shortcuts',shortcuts)
     if(window.canInstall)btn(controls,'Install app',()=>window.dispatchEvent(new Event('installapp')))
     btn(controls,'Export my data (.json)',()=>{
@@ -169,7 +170,13 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     return input
   }
   function history(){
-    const body=panel('Recent')
+    if(dialog.open)dialog.close()
+    for(const id of ['home','results','deadlineDesk'])$(id).hidden=true
+    const body=$('historyView')
+    body.replaceChildren()
+    body.hidden=false
+    el(body,'h2','History')
+    window.scrollTo(0,0)
     const input=search(body,'Search saved plans and this session')
     const list=el(body,'div')
     function draw(){
@@ -207,7 +214,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     const input=search(body,'Search commands, languages or saved plans')
     el(body,'p','⌘ / Ctrl + K opens this menu. ⌘ / Ctrl + Enter creates a plan.')
     const list=el(body,'div','','sv-commands')
-    const actions=[['Workspace',reset],['Deadlines',()=>$('deadlines').click()],['Recent',history],['Focus timer',focus],['Sarvam Engine',engine],['Toggle theme',theme],['Profile & settings',profile],
+    const actions=[['Workspace',reset],['Deadlines',()=>$('deadlines').click()],['History',history],['Focus timer',focus],['Sarvam Engine',engine],['Toggle theme',theme],['Profile & settings',profile],
       ...plans().map(k=>['Open · '+k.title,()=>open(k)]),
       ...Array.from($('language').options,o=>['Language · '+o.value+' '+o.text,()=>language(o.value)])]
     function draw(){
@@ -239,7 +246,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     if(!items.length)return empty(root,'Save a plan with a date to start your timeline.')
     const labels=['Overdue','Today','This Week','Later']
     const filters=el(root,'div','','sv-row sv-filters')
-    const timeline=el(root,'div')
+    const timeline=el(root,'div','','due-trail')
     let filter='All',today=day()
     function tick(){
       if($('deadlineDesk').hidden)return clearInterval(ticker)

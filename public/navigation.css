@@ -1,0 +1,37 @@
+@font-face{font-family:"Unbounded";src:url("./unbounded.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Anek Latin";src:url("./anek-latin.woff2") format("woff2");font-weight:100 800;font-display:swap}
+#historyView{max-width:900px;margin:auto}
+#historyView input[type=search]{margin:20px 0;background:var(--surface);border:1px solid var(--border);border-radius:28px;min-height:48px;padding:12px 20px;width:100%;color:var(--ink)}
+.sv-body input:focus-visible,#historyView input:focus-visible{box-shadow:none;outline:2px solid var(--path);outline-offset:2px}
+.sv-stat strong,.sv-event time,.sv-week span{font-family:var(--body)}
+.sv-week span{font-size:12px}
+.sv-week{gap:3px}
+.sv-week span,.sv-stat,.sv-event{border-color:var(--border)!important}
+.due-trail{border-inline-start:2px solid var(--path);padding-left:18px}
+.due-trail .sv-event{position:relative}
+.due-trail .sv-event:before{content:"";width:10px;height:10px;position:absolute;left:-25px;top:20px;border-radius:50%;background:var(--path)}
+#trace,.handoff{margin:14px 0;padding:18px;border-radius:18px;background:var(--surface);color:var(--ink)}
+#trace summary,.handoff summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}
+#trace p{padding-block:6px;overflow-wrap:anywhere}
+.destinations,.bridgeRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.handoff :is(textarea,input,audio){width:100%;max-width:100%;font-size:16px}
+.handoff button,.bridgeRow a,.destinations a{padding:10px 14px;min-height:44px;background:var(--surface-2);color:var(--ink);border-radius:25px}
+.handoff button[aria-pressed=true]{background:var(--path);color:var(--bg)}
+dialog[open]{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;max-height:92dvh}
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden}
+.sv-body .sv-head{position:sticky;top:0;background:var(--surface);z-index:2;padding:10px 0}
+.sv-body{padding-top:0}
+.sv-body .sv-grid:has(label){grid-template-columns:1fr}
+dialog.sv-panel{backdrop-filter:none}
+.engineGrid small{overflow-wrap:anywhere}
+#panel{background:var(--surface);color:var(--ink)}
+#panel:has(.engineGrid){inset:0 0 0 auto;width:min(540px,100%);margin:0;border-radius:28px 0 0 28px;height:100dvh;max-height:100dvh}
+#panel #close{min-width:44px;min-height:44px;top:10px;right:10px}
+#panel #heading{padding-right:40px}
+@media(max-width:700px){dialog.sv-panel,#panel:has(.engineGrid),dialog#scan,dialog#voiceConsent{inset:auto 0 0;margin:0;width:100%;max-width:none;height:auto;border-radius:28px 28px 0 0;max-height:min(90dvh,var(--visible,90dvh));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.sv-body .sv-head h2{font-size:20px}
+#trace summary,.handoff summary{line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+html[data-paused] *{animation-play-state:paused!important}
+
