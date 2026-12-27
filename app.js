@@ -1,16 +1,16 @@
-import {setupCommands} from './commands.js?v=f9b14a04af13'
-import {checkTranslation} from './guard.js?v=f9b14a04af13'
-import {setupDictate} from './dictate.js?v=f9b14a04af13'
+import {setupCommands} from './commands.js?v=570e14b8994b'
+import {checkTranslation} from './guard.js?v=570e14b8994b'
+import {setupDictate} from './dictate.js?v=570e14b8994b'
 setupDictate()
-import {setupEngine} from './engine.js?v=f9b14a04af13'
-import {setupStudio} from './studio.js?v=f9b14a04af13'
-import {setupOutput} from './output.js?v=f9b14a04af13'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=f9b14a04af13'
-import {localPlan,regional} from './plan.js?v=f9b14a04af13'
-import {calendar} from './plan.js?v=f9b14a04af13'
-import {examples} from './examples.js?v=f9b14a04af13'
+import {setupEngine} from './engine.js?v=570e14b8994b'
+import {setupStudio} from './studio.js?v=570e14b8994b'
+import {setupOutput} from './output.js?v=570e14b8994b'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=570e14b8994b'
+import {localPlan,regional} from './plan.js?v=570e14b8994b'
+import {calendar} from './plan.js?v=570e14b8994b'
+import {examples} from './examples.js?v=570e14b8994b'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=f9b14a04af13'
+import {desk} from './desk.js?v=570e14b8994b'
 const paths={
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',

@@ -28,9 +28,9 @@ export function setupEngine({$,icon,live}){
   }
   function handoffs(container,selected,details){
     const label=document.createElement('h3')
-    label.textContent='In your Indus workspace'
+    label.textContent='More ways to use a plan'
     const tip=document.createElement('p')
-    tip.textContent='Open a plan and choose “Use this plan in Sarvam” to copy a brief. You control what you share.'
+    tip.textContent='Open a plan and expand Narrate, schedule or coach. Use Bulbul and 105B directly or continue in Indus.'
     const group=document.createElement('div')
     group.className='engineGrid'
     container.append(label,tip,group)
