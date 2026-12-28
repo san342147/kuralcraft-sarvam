@@ -15,7 +15,7 @@ import {validate,languageCode} from './public/plan.js'
 import {head,binary,textFiles} from './assets.js'
 const files=Object.fromEntries([...binary,...textFiles].map(n=>['/'+n,n]))
 files['/']='index.html'
-const types={svg:'image/svg+xml',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css'}
+const types={webp:'image/webp',svg:'image/svg+xml',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json',txt:'text/plain',html:'text/html',js:'text/javascript',css:'text/css'}
 const port=Number(process.env.PORT||4317)
 const host='127.0.0.1:'+port
 const key=process.env.SARVAM_API_KEY
@@ -90,7 +90,7 @@ export const server=createServer(async(req,res)=>{
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
       const file=files[req.url]
       const content=await readFile(new URL('public/'+file,import.meta.url))
-      res.writeHead(200,{'Content-Type':types[file.split('.').pop()]+'; charset=utf-8'})
+      res.writeHead(200,{'Content-Type':types[file.split('.').pop()]+(file.endsWith('.webp')?'':'; charset=utf-8')})
       return res.end(file==='index.html'?head(content.toString()):content)
     }
     if(req.method!=='POST'||req.headers.origin!==(hosted?'https://':'http://')+expected||req.headers['x-folio']!=='1')return send(403,{error:'Use the original Suvadu tab.'})

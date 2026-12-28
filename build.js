@@ -17,7 +17,7 @@ for(const [name,bytes] of files){
   let data=bytes
   if(!binary.includes(name)){
     const content=name==='index.html'?head(bytes.toString()):bytes.toString()
-    data=content.replace(/\.\/([\w-]+\.(?:js|css|woff2|svg|png|webmanifest))(?=["')])/g,(path,n)=>files.has(n)?path+'?v='+version:path)
+    data=content.replace(/\.\/([\w-]+\.(?:js|css|woff2|svg|png|webp|webmanifest))(?=["')])/g,(path,n)=>files.has(n)?path+'?v='+version:path)
   }
   writeFileSync('dist/'+name,data)
 }
