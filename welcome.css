@@ -1,6 +1,6 @@
-body.arrival{display:block!important;margin:0!important;padding:0!important;background:#fff8e9!important;overflow-x:clip}
+body.arrival{display:block!important;margin:0!important;padding:0!important;background:#fcf8ef!important;overflow-x:clip}
 body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!important}
-#welcome{--pen:#22201e;--red:#cc401d;font:550 16px/1.55 "Plus Jakarta Sans",sans-serif;color:var(--pen);letter-spacing:0;color-scheme:light}
+#welcome{--pen:#112e2b;--red:#cc401d;font:550 16px/1.55 "Plus Jakarta Sans",sans-serif;color:var(--pen);letter-spacing:0;color-scheme:light}
 #welcome :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:46px;text-decoration:none;color:inherit;font:750 15px/1.4 "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
 #welcome :is(a,button):hover{transform:translateY(-3px)}
 #welcome :focus-visible{outline:3px solid #1498ba;outline-offset:4px}
@@ -9,7 +9,7 @@ body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!
 #welcome .wHot{background:#ff673e;color:#1b1513;box-shadow:0 5px 0 var(--pen);padding:16px 27px;font-size:17px}
 #welcome .wHot:hover{box-shadow:0 8px 0 var(--pen)}
 #welcome .wHot:active{transform:translateY(4px);box-shadow:none}
-#intro,#finish{background:radial-gradient(#7d55321b 1px,transparent 1.5px) 0 0/20px 20px,#fff8e9}
+#intro,#finish{background:radial-gradient(#7d55321b 1px,transparent 1.5px) 0 0/20px 20px,#fcf8ef}
 .wNav,.wPage,.wFinish{width:min(87%,1260px);margin:auto}
 .wNav,.wNavLinks,.wBtns{display:flex;align-items:center;gap:28px}
 .wNav{justify-content:space-between;padding:22px 0;border-bottom:1px solid #37261630}
@@ -24,9 +24,9 @@ body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!
 #welcome p{font:550 clamp(16px,1.35vw,21px)/1.65 "Plus Jakarta Sans",sans-serif;max-width:26em;margin:0 0 30px;color:inherit}
 .wBtns{gap:12px;flex-wrap:wrap}
 .wHero .wBtns,.wFinish .wBtns{gap:26px}
-.wStrip{background:#24221e;color:#fff4d9;text-align:center;padding:20px 4%;font-size:clamp(15px,1.36vw,22px);word-spacing:8px}
+.wStrip{background:#123631;color:#fff4d9;text-align:center;padding:20px 4%;font-size:clamp(15px,1.36vw,22px);word-spacing:8px}
 #steps{background:#cde8d9}
-#rescue{background:#e6defc}
+#rescue{background:#fae1cc}
 #rescue .wNote{grid-area:1/1}
 #welcome h3{font-size:clamp(26px,2.4vw,40px);letter-spacing:-.04em;line-height:1.24}
 .wPaper,.wNote{position:relative;background:#fffdf4;border:2px solid;border-radius:22px;box-shadow:7px 8px 0;padding:clamp(24px,3vw,52px)}
@@ -35,14 +35,14 @@ body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!
 #wList input{appearance:auto;width:22px;height:22px;accent-color:#287759;margin:0}
 #wList label:has(:checked){text-decoration:line-through;color:#506854}
 .wPaper a{margin-top:15px}
-.wNote{background:#ffe08a;transform:rotate(-2deg)}
+.wNote{background:#fff6d8;transform:rotate(-2deg)}
 .wEyes{font:bold 35px monospace;margin-bottom:20px}
-#sprint{background:#24212b;color:#fff6e5}
+#sprint{background:#102b2a;color:#fff6e5}
 #welcome #sprint button{border-color:#fff6e5}
 #welcome #sprint .wHot{background:#ffb47b;box-shadow:none}
 #wDone{margin-top:20px!important}
-#wDial{width:min(92%,420px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffb47b var(--progress,360deg),#524958 0);display:grid;place-items:center;margin:auto;box-shadow:0 0 80px #ff76421f}
-#wDial>div{background:#24212b;border-radius:50%;width:93%;height:93%;display:grid;align-content:center;text-align:center}
+#wDial{width:min(92%,420px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffb47b var(--progress,360deg),#375b56 0);display:grid;place-items:center;margin:auto;box-shadow:0 0 80px #ff76421f}
+#wDial>div{background:#102b2a;border-radius:50%;width:93%;height:93%;display:grid;align-content:center;text-align:center}
 #wClock{font:700 clamp(44px,7vw,110px)/1.35 "JetBrains Mono",monospace;letter-spacing:-.08em}
 .wFinish{text-align:center;padding:120px 0;min-height:70svh;display:grid;justify-items:center;align-content:center}
 #welcome .wFinish h2{text-align:center}
@@ -71,7 +71,7 @@ body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!
 #wLive{display:inline-block;margin-top:24px}
 #wProgress,#wFeedback{font-size:14px;margin:16px 0;color:#ffcca3}
 #wPark,#wNotes,#wLinks{display:flex;gap:10px;flex-wrap:wrap}
-#wPark input{flex:1;min-width:120px;border-radius:14px;background:#fff8ec;color:#24212b;font:inherit;font-size:16px;padding:12px}
+#wPark input{flex:1;min-width:120px;border-radius:14px;background:#fff8ec;color:#102b2a;font:inherit;font-size:16px;padding:12px}
 #welcome #wPark button,#welcome #wNotes button{color:white}
 #welcome #wNotes button{margin-top:10px;overflow-wrap:anywhere;max-width:100%;padding:8px 12px}
 #wLinks{justify-content:center;margin-top:36px}
@@ -79,3 +79,15 @@ body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!
 #wLinks small{display:block;margin-top:8px;line-height:1.6;letter-spacing:0}
 #status progress{accent-color:coral;width:35%;vertical-align:middle}
 @media(max-width:600px){body .dock [data-nav]{font-size:11px;padding-inline:0}body #mode{font-size:11px;white-space:normal}}
+/* Keep touch feedback on the control itself, including its icon. */
+:where(a,button,summary,label,[role=button],[role=tab],select),:where(a,button,[role=button]) *{
+ -webkit-tap-highlight-color:transparent;
+}
+@media (pointer:coarse){
+ :where(a,button,summary,[role=button],[role=tab]){touch-action:manipulation}
+ :where(a,button,summary,[role=button],[role=tab]):active{filter:brightness(.86)}
+ :where(a,button,summary,[role=button],[role=tab]):focus:not(:focus-visible){outline:none}
+}
+:where(a,button,summary,[role=button],[role=tab]):focus-visible{outline:3px solid var(--path);outline-offset:3px}
+html[data-theme=dark]{--bg:#0d191a;--bg-deep:#071112;--surface:#162627;--surface-2:#213536;--border:#365051;--ink:#faf6ed;--muted:#b6c9c6;--path:#ffba84;--bg-input:#102021;--live:#85ebc6}
+html[data-theme=light]{--bg:#f5f7f2;--surface:#fff;--surface-2:#e5efeb;--border:#c7d8d2;--ink:#102f2e;--muted:#47615c;--path:#9d3815;--bg-input:#f8fbf9}
