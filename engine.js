@@ -73,7 +73,7 @@ export function setupEngine({$,icon,live}){
   function open(selected){
     $('heading').textContent='Sarvam Engine'
     const box=$('content')
-    box.textContent=live()?'Server connected. Times include the round trip from your browser.':'Demo Preview · Examples and text planning run locally. Start Connect.cmd for live requests.'
+    box.textContent=live()?'8 server APIs · 3 guided Indus workflows. Times include the round trip from your browser.':'Demo Preview · Examples and text planning run locally. Start Connect.cmd for live requests.'
     if(!live()){
       const a=document.createElement('a')
       a.href='https://github.com/san342147/kuralcraft-sarvam#live-mode'
@@ -130,6 +130,13 @@ export function setupEngine({$,icon,live}){
     paintTrace()
   }
   async function track(path,request){
+    if(path==='rescue'){
+      const log=rows,entry={name:'Rescue',model:'Prism → 105B',message:'Running'}
+      log.push(entry);paintTrace()
+      try{const result=await request();entry.message='Done';return result}
+      catch(e){entry.message='Unavailable';throw e}
+      finally{if(rows===log)paintTrace()}
+    }
     if(path==='work')path='plan'
     if(path==='command')path='triage'
     const item=stats.get(path)

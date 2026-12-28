@@ -1,4 +1,4 @@
-import {weekdayConflict} from './plan.js?v=2fb9e3233cdf'
+import {weekdayConflict} from './plan.js?v=5b403c0240c3'
 const storageKey = 'suvadu.saved-plans.v1'
 export const maxPlans = 20
 

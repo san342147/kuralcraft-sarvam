@@ -1,4 +1,4 @@
-import {route,queue,briefing} from './momentum.js?v=2fb9e3233cdf'
+import {route,queue,briefing} from './momentum.js?v=5b403c0240c3'
 const clean=text=>text.trim().toLowerCase().replace(/[.?!।,]+$/u,'').trim()
 const affirmative=['yes','confirm','yes confirm','ஆம்','ஆமாம்','சரி','हाँ','हां','అవును','ಹೌದು','അതെ','হ্যাঁ','हो','હા','ਹਾਂ','ହଁ']
 export const accepts=text=>affirmative.includes(clean(text))

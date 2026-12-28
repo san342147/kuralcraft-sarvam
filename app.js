@@ -1,20 +1,20 @@
-import {setupPlanMenu} from './plan-menu.js?v=2fb9e3233cdf'
-import {orbit} from './orbit.js?v=2fb9e3233cdf'
-import {queue} from './momentum.js?v=2fb9e3233cdf'
-import {workspace as workChat} from './work.js?v=2fb9e3233cdf'
-import {setupCommands} from './commands.js?v=2fb9e3233cdf'
-import {checkTranslation} from './guard.js?v=2fb9e3233cdf'
-import {setupDictate} from './dictate.js?v=2fb9e3233cdf'
+import {setupPlanMenu} from './plan-menu.js?v=5b403c0240c3'
+import {orbit} from './orbit.js?v=5b403c0240c3'
+import {queue} from './momentum.js?v=5b403c0240c3'
+import {workspace as workChat} from './work.js?v=5b403c0240c3'
+import {setupCommands} from './commands.js?v=5b403c0240c3'
+import {checkTranslation} from './guard.js?v=5b403c0240c3'
+import {setupDictate} from './dictate.js?v=5b403c0240c3'
 setupDictate()
-import {setupEngine} from './engine.js?v=2fb9e3233cdf'
-import {setupStudio} from './studio.js?v=2fb9e3233cdf'
-import {setupOutput} from './output.js?v=2fb9e3233cdf'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=2fb9e3233cdf'
-import {localPlan,regional} from './plan.js?v=2fb9e3233cdf'
-import {calendar} from './plan.js?v=2fb9e3233cdf'
-import {examples} from './examples.js?v=2fb9e3233cdf'
+import {setupEngine} from './engine.js?v=5b403c0240c3'
+import {setupStudio} from './studio.js?v=5b403c0240c3'
+import {setupOutput} from './output.js?v=5b403c0240c3'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=5b403c0240c3'
+import {localPlan,regional} from './plan.js?v=5b403c0240c3'
+import {calendar} from './plan.js?v=5b403c0240c3'
+import {examples} from './examples.js?v=5b403c0240c3'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=2fb9e3233cdf'
+import {desk} from './desk.js?v=5b403c0240c3'
 const paths={
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
@@ -635,8 +635,14 @@ $('deskBack').onclick=reset
 
 function tryExample(example){
   const locale=$('language').value
-  const alt=translations[example.name]?.[locale]
-  const kit={...example,example:true,prompt:''}
+  const template=translations[example.name]?.[locale]
+  const alt=template&&JSON.parse(JSON.stringify(template).replace(/15 January|(?:15|4|9) जनवरी|(?:28|30) दिसंबर|ஜனவரி (?:15|4|9)|டிசம்பர் (?:28|30)/g,label=>{
+    const date=example.events[label.includes('30')?1:0].date
+    const d=new Date(date)
+    const month=d.toLocaleDateString(locale==='Tamil'?'ta':locale==='Hindi'?'hi':'en',{month:'long',timeZone:'UTC'})
+    return locale==='Tamil'?month+' '+d.getUTCDate():d.getUTCDate()+' '+month
+  }))
+  const kit={...structuredClone(example),example:true,prompt:''}
   if(alt){
     const [title,tasks,titles,draft]=alt
     Object.assign(kit,{title,tasks,subject:title,draft,events:example.events.map((e,i)=>({...e,title:titles[i]}))})
@@ -664,7 +670,13 @@ for(const b of document.querySelectorAll('[data-for]'))b.onclick=()=>{
 }
 if(localHost||location.hostname.endsWith('.onrender.com')){
   try{
-    const state=await (await fetch('/status')).json()
+    const hint=setTimeout(()=>{
+      const a=document.createElement('a')
+      a.href='https://san342147.github.io/kuralcraft-sarvam/?offline'
+      a.textContent='Try offline samples'
+      $('status').replaceChildren('Waking the live server… ',a)
+    },1600)
+    const state=await fetch('/status',{signal:AbortSignal.timeout(45000)}).then(r=>r.json()).finally(()=>clearTimeout(hint))
     live=state.configured===true
     extended=state.tools?.includes('listen')
     regionalLive=state.regionalLanguages===true
@@ -894,3 +906,5 @@ workChat({$,post,plan:()=>current,language:()=>$('language').value,live:()=>live
 
 orbit({$,commands,recommendations,render,live:()=>live,studio})
 setupPlanMenu({$,studio,recent,getCurrent:()=>current})
+
+if(location.hash==='#demo')tryExample(examples[0])

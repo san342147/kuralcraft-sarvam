@@ -1,4 +1,4 @@
-import {setupExports} from './exports.js?v=2fb9e3233cdf'
+import {setupExports} from './exports.js?v=5b403c0240c3'
 export function setupOutput(api){
   const {$,post,live,toast,activity,settings,language}=api
   const root=$('results'), grid=root.querySelector('.grid')
@@ -248,7 +248,69 @@ export function setupOutput(api){
     }catch(e){if(token===version)toast(e.message)}
     finally{if(token===version){shrinking=false;update()}}
   }
-  $('moveShrink').onclick=()=>shrink()
+  const barriers={
+    unclear:['I’m unsure what’s expected','Write one question about the requirement you need clarified.'],
+    overwhelmed:['It feels too big','Open a blank page and give the smallest part a heading.'],
+    distracted:['I keep getting distracted','Silence notifications and keep just the first item in front of you.'],
+    fear:['I’m afraid of getting it wrong','Write one deliberately rough sentence. Leave it unedited.'],
+    time:['I have almost no time','Write down the one item you need next and put it within reach.']
+  }
+  const strategies={clarify:'Get clarity',shrink:'Make it smaller',shield:'Remove a distraction',rough:'Try a rough draft',sprint:'A quick win'}
+  const help=create('dialog',`<h2 id="barrierTitle">What’s getting in the way?</h2>
+    <p id="barrierTask"></p><div id="barriers"></div>
+    <p role="status" id="barrierStatus"></p>
+    <div id="barrierResult" hidden><p id="barrierMove"></p>
+    <div class="outRow"><button id="useMove">Use step</button><button id="hearMove">Use &amp; listen</button><button id="runMove">Start 2 minutes</button></div></div>
+    <button id="cancelMove">Cancel</button>`,'barrierDialog')
+  help.setAttribute('aria-labelledby','barrierTitle')
+  root.append(help)
+  let attempt=0
+  $('moveShrink').onclick=()=>{
+    if(index<0)return
+    $('barrierTask').textContent=kit.tasks[index]
+    $('barrierStatus').textContent=live()?'Choose a reason to send this step to Sarvam.':'Choose a reason for an offline suggestion.'
+    $('barrierResult').hidden=true
+    $('barriers').replaceChildren()
+    help.showModal()
+    const active=()=>help.open&&!root.hidden&&index===i&&token===version&&!kit.done[i]
+    const i=index,token=version
+    for(const [reason,[title,fallback]] of Object.entries(barriers)){
+      const btn=create('button',title)
+      $('barriers').append(btn)
+      btn.onclick=async()=>{
+        const id=++attempt
+        for(const b of $('barriers').children)b.disabled=true
+        btn.setAttribute('aria-pressed','true')
+        $('barrierStatus').textContent='Finding a first step…'
+        let answer
+        if(live())try{
+          answer=await post('rescue',JSON.stringify({task:kit.tasks[i].slice(0,1200),reason,language:kit.requestedLanguage||language()}))
+        }catch{}
+        if(!active()||id!==attempt)return
+        const move=answer?.move||fallback
+        $('barrierStatus').textContent=answer?.move?strategies[answer.strategy]+' · Prism + Sarvam 105B':live()?'Sarvam unavailable · Local suggestion':'Local suggestion'
+        $('barrierMove').textContent=move
+        $('barrierResult').hidden=false
+        $('hearMove').hidden=!live()
+        $('useMove').focus()
+        for(const [name,target] of [['useMove'],['hearMove','moveListen'],['runMove','moveQuick']]){
+          $(name).onclick=()=>{
+            if(!active())return help.close()
+            help.close()
+            kit.smaller??={}
+            ;(kit.smaller[i]??=[]).push(move)
+            update()
+            persist()
+            if(target)$(target).click()
+            if(target==='moveQuick')focusView.scrollIntoView({block:'nearest'})
+            else hero.scrollIntoView({block:'nearest'})
+          }
+        }
+      }
+    }
+  }
+  $('cancelMove').onclick=()=>help.close()
+  help.onclose=()=>{attempt++}
   const clarification=clarify.querySelector('textarea')
   const updateLink=()=>$('shareQuestion').href='https://wa.me/?text='+encodeURIComponent(clarification.value)
   $('askSender').onclick=()=>{
@@ -558,6 +620,7 @@ export function setupOutput(api){
   return {
     select,shrink,proof,speak,currentIndex:()=>index,
     render(next){
+      if(help.open)help.close()
       if(kit!==next){
         reset(2)
         index=-1
