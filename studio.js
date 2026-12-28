@@ -1,4 +1,4 @@
-import {readPlans,savePlan,removePlan} from './saved.js?v=a1b07801df4f'
+import {readPlans,savePlan,removePlan} from './saved.js?v=d7dbab07e672'
 
 export function setupStudio({$,open,recent,reset,focus,engine}) {
   const key='suvadu.studio.v1'
