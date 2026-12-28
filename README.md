@@ -4,7 +4,7 @@
 
 A student gets a circular with an abstract due on Monday and a lab visit on Wednesday. Which deadline goes in the calendar? Suvadu turns the notice into a checklist, shows the original sentence behind each date and drafts a reply. The student chooses what to import.
 
-[Watch the 15-second live Sarvam 105B demo](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/?offline) · [Run connected mode](#live-mode)
+[Try the current interactive demo](https://suvadu-kuralcraft.onrender.com/#demo) · [Earlier 15-second checkpoint recording](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/?offline) · [Run connected mode](#live-mode)
 
 The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
 
@@ -61,7 +61,7 @@ All seven routes returned HTTP 200 on the public deployment using synthetic inpu
 | Mayura | `/translate` | Translated the walkthrough notice into Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia. |
 | Bulbul | `/listen` | Produced the English speech used for the Saaras check. |
 
-The ten-language check covered translation only. The audio round trip used English and the scan used English text. The [local translation examples](#live-translation-checks) below use a different notice.
+The ten-language sweep covered translation. A separate Render check used a synthetic Tamil-English image. Document AI preserved Lab 3, the ID requirement and 29 December 2026. The plan returned 2026-12-29. Bulbul generated a Tamil WAV and both Saaras and Dictate transcribed “வெள்ளிக்கிழமை இயற்பியல் தேர்வுக்குப் படிக்க ஒரு திட்டம் வேண்டும்.” The planner incorrectly paired Friday with Sunday. We added regression tests to exclude conflicting weekday dates. Confirm the date in Dates before exporting. This was synthetic audio, not a physical phone microphone test. The [local translation examples](#live-translation-checks) below use a different notice.
 
 ## Start with a small action
 

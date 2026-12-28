@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {examples} from './public/examples.js'
+import {makeExamples} from './public/examples.js'
+const examples=makeExamples(new Date('2026-12-27T09:00:00Z'))
 import {calendar,validate} from './public/plan.js'
 
 for(const sample of examples)test('verified excerpts for '+sample.name,()=>{

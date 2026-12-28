@@ -1,3 +1,4 @@
+import {rescue} from './rescue.js'
 import {work} from './work.js'
 
 import {command} from './command.js'
@@ -109,6 +110,13 @@ export const server=createServer(async(req,res)=>{
     }
     const body=Buffer.concat(parts)
 
+    if(req.url==='/rescue'){
+      if(shared){
+        const error=spend('/rescue-coach')
+        if(error)return send(429,{error})
+      }
+      return send(200,await rescue(JSON.parse(body.toString()),call))
+    }
     if(req.url==='/work')return send(200,await work(JSON.parse(body.toString())))
     if(req.url==='/command')return send(200,await command(JSON.parse(body.toString()),call))
     if(req.url==='/search')return send(200,await evidence(JSON.parse(body.toString()),call))

@@ -14,3 +14,10 @@ test('saved plan keeps remaining date selections aligned',()=>{
  assert.deepEqual(p.events,[right])
  assert.deepEqual(p.include,[false])
 })
+
+test('Tamil and Hindi Fridays must not be exported as Sunday',()=>{
+ for(const quote of ['வெள்ளிக்கிழமை இயற்பியல் தேர்வுக்குப் படிக்க ஒரு திட்டம் வேண்டும்.','शुक्रवार को परीक्षा है']){
+   assert.equal(weekdayConflict({quote,date:'2026-12-27'}),true)
+   assert.equal(weekdayConflict({quote,date:'2027-01-01'}),false)
+ }
+})

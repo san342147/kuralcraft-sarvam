@@ -7,3 +7,15 @@
 #results :is(.moveCard,.outDeck,article){min-width:0}
 #results #title{line-height:1.2;text-wrap:balance}
 @media(max-width:650px){#results :is(input,textarea,select){font-size:16px}#results .outRow :is(#outChat,#outEmail){flex:1;padding:6px;font-size:13px}#results .moveCard{padding:16px}}
+#results .barrierDialog{width:min(460px,94vw);max-height:86dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,26px);color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:22px}
+.barrierDialog::backdrop{background:#07070ba8}
+.barrierDialog h2{font-size:22px;line-height:1.24;margin:0}
+.barrierDialog p{font-size:15px;line-height:1.5;margin:14px 0;overflow-wrap:anywhere}
+#barriers{display:grid;gap:5px}
+#barriers button{justify-content:flex-start;text-align:left;padding:8px 12px;min-height:44px;background:var(--surface-2);border-radius:11px}
+#barriers button:disabled:not([aria-pressed]){display:none}
+#barriers button:is(:hover,[aria-pressed]){outline:1px solid var(--path);opacity:1}
+#barrierStatus{color:var(--text-secondary);font-size:14px}
+#barrierMove{font-size:19px;font-weight:600}
+#results #runMove{background:#ffa76d;color:#251408}
+#cancelMove{margin-top:8px}

@@ -19,10 +19,14 @@ for(const locale of ['en','ta','hi',...Object.values(regional).map(v=>v[0])]){
   const format=new Intl.DateTimeFormat(locale,{month:'long',timeZone:'UTC'})
   for(let i=0;i<12;i++)months.set(format.format(Date.UTC(2027,i,1)).toLowerCase(),String(i+1).padStart(2,'0'))
 }
+const weekdayLabels=Array.from({length:7},(_,i)=>['ta','hi',...Object.values(regional).map(r=>r[0])].map(locale=>
+  new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'UTC'}).format(Date.UTC(2026,11,27+i)).normalize('NFC')))
 export function weekdayConflict({date,quote}){
   const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday']
   const names=String(quote).toLowerCase().match(/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/g)||[]
-  return names.length>0&&!names.includes(days[new Date(date).getUTCDay()])
+  const text=String(quote).normalize('NFC')
+  const matches=days.map((name,i)=>names.includes(name)||weekdayLabels[i].some(label=>text.includes(label)))
+  return matches.some(Boolean)&&!matches[new Date(date).getUTCDay()]
 }
 function consistentDate({date,quote}){
   const dates=Array.from(asciiDigits(quote).matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),m=>m[0])

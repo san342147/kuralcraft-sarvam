@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {examples} from './public/examples.js'
+import {makeExamples} from './public/examples.js'
+const examples=makeExamples(new Date('2026-12-27T09:00:00Z'))
 import {calendar,validate} from './public/plan.js'
 
 const scholarship=examples.find(example=>example.name==='Scholarship notice')
@@ -37,4 +38,19 @@ test('all-day scholarship export preserves folded Tamil text',()=>{
   assert.ok(rows.includes('DTEND;VALUE=DATE:20270116'))
   assert.ok(rows.includes('SUMMARY:'+events[0].title))
   assert.ok(rows.includes('DESCRIPTION:'+events[0].quote))
+})
+
+test('samples roll over together at Indian midnight and preserve their evidence',()=>{
+  const before=makeExamples(new Date('2027-12-30T18:29:59Z'))
+  const after=makeExamples(new Date('2027-12-30T18:30:00Z'))
+  assert.equal(before[0].events[0].date,'2027-12-31')
+  assert.equal(after[0].events[0].date,'2028-01-01')
+  assert.match(after[0].tasks[1],/1 January 2028/)
+  assert.match(after[0].draft,/3 January 2028/)
+  assert.match(after[3].draft,/19 ஜனவரி 2028/)
+  assert.equal(new Date(after[2].events[0].date).getUTCDay(),6)
+  for(const item of after){
+    assert.deepEqual(validate(item,item.source).events,item.events)
+    for(const event of item.events)assert.ok(item.source.includes(event.quote))
+  }
 })
