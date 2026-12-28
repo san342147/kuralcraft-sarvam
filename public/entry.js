@@ -8,6 +8,48 @@ if(inside){
   document.body.classList.remove('arrival')
   import('./app.js')
 }else{
-  document.title='Suvadu | Start small. Finish strong.'
-  if(location.hash==='#steps')document.getElementById('steps').scrollIntoView()
+  document.title='Suvadu | Less later. More now.'
+  const el=id=>document.getElementById(id)
+  const tasks=[
+    ['Write a two-page abstract','Name the main finding','Sketch the method','Draft the conclusion','Type “We found that…” and finish it once.','Close every tab except your document. Type your project title.','Write three keywords for your result.'],
+    ['Prepare for an interview','Pick one project','Describe your contribution','Practise your introduction','Say “I built…” and describe one thing you made.','Silence notifications and read the first job requirement aloud.','Write one question for the interviewer.'],
+    ['Revise for physics','Choose one chapter','Recall a formula','Solve one problem','Open your notes and copy just one formula.','Put your phone face down and draw one diagram from memory.','Name one force acting on a moving bicycle.']
+  ]
+  let task=0,reason=0,left=120,end=0,tick
+  function draw(){
+    if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000))
+    el('wClock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
+    el('wDial').style.setProperty('--progress',left*3+'deg')
+    if(!left){clearInterval(tick);end=0}
+    el('wRun').textContent=end?'Pause':left===120?'Start timer ▶':left?'Resume':'Go again'
+    el('wDone').textContent=!left?'Two minutes done. Check off your progress above.':''
+  }
+  function reset(){clearInterval(tick);end=0;left=120;draw()}
+  el('wReset').onclick=reset
+  el('wRun').onclick=()=>{
+    if(end){draw();end=0;clearInterval(tick)}
+    else{end=Date.now()+(left||120)*1000;tick=setInterval(draw,250)}
+    draw()
+  }
+  const picks=[...el('wPicks').children],reasons=[...el('wReasons').children]
+  const checked=tasks.map(()=>new Set())
+  function show(){
+    const row=tasks[task],done=checked[task]
+    picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===task))
+    reasons.forEach((b,i)=>b.setAttribute('aria-pressed',i===reason))
+    el('wTask').textContent=el('wTopic').textContent=row[0]
+    el('wAdvice').textContent=el('wGoal').textContent=row[4+reason]
+    const update=()=>el('wCount').textContent=done.size+' of 3 done'
+    update()
+    el('wList').replaceChildren(...row.slice(1,4).map((text,i)=>{
+      const label=document.createElement('label'),box=document.createElement('input')
+      box.type='checkbox';box.checked=done.has(i)
+      box.onchange=()=>{if(box.checked)done.add(i);else done.delete(i);update()}
+      label.append(box,text);return label
+    }))
+  }
+  picks.forEach((b,i)=>b.onclick=()=>{task=i;show()})
+  reasons.forEach((b,i)=>b.onclick=()=>{reason=i;show()})
+  show()
+  if(location.hash)el(location.hash.slice(1))?.scrollIntoView()
 }

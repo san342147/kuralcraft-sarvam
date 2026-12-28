@@ -3,28 +3,34 @@
 <script>if(location.hostname==='san342147.github.io'&&navigator.onLine&&location.search!=='?offline'&&!location.hash)location.replace('https://suvadu-kuralcraft.onrender.com/')</script><title>Suvadu | Plan, focus and finish</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English or ten Indian languages."><link rel="stylesheet" href="./style.css"></head>
 <body class="arrival">
 <div id="welcome" role="main">
- <div class="sunroom">
-  <div class="welcomeTop">
-   <a class="wordmark" href="./"><img src="./favicon.svg" width="37" height="37" alt="">Suvadu</a>
-   <div class="welcomeLinks"><a href="#steps">How it works</a><a class="door" href="#app">Enter Suvadu ↗</a></div>
-  </div>
-  <div class="welcomeIntro">
-    <span class="sunLabel"><i></i> Powered by Sarvam AI</span>
-    <h1>Start small.<br><em>Finish strong.</em></h1>
-    <p>Tell Suvadu what you’re putting off. Get one step you can start in two minutes, in your language.</p>
-    <div class="welcomeActions"><a href="#app">Enter Suvadu <span>→</span></a><a href="#demo">Try a sample ↗</a></div>
-  </div>
-  <div class="welcomeBase"><a href="#steps">↓ &nbsp; See how it works</a><span>தமிழ் &nbsp; · &nbsp; हिन्दी &nbsp; · &nbsp; English &nbsp; + 8 more</span></div>
- </div>
- <div id="steps">
-   <div><span class="sunLabel">A two-minute walkthrough</span><h2>From a deadline<br>to a <em>first draft.</em></h2><p>Try each step, then open the college example to work through it yourself.</p><a class="door" href="#demo">Open example →</a></div>
-   <div class="walk">
-    <details open name="path"><summary>01 &nbsp; Bring the assignment</summary><p>“Submit a two-page abstract by Friday.” Paste the notice, attach a screenshot or speak it aloud.</p></details>
-    <details name="path"><summary>02 &nbsp; Make it smaller</summary><p>Choose “I’m stuck” and tell Suvadu it feels too big. A smaller goal could be writing just one sentence about your main finding.</p></details>
-    <details name="path"><summary>03 &nbsp; Start the timer</summary><p>Start a two-minute sprint. Write your sentence in Work chat, ask for feedback, then check your deadline against the original notice.</p></details>
-   </div>
- </div>
- <div class="welcomeEnd">Suvadu · Team KuralCraft <a href="#app">Enter Suvadu ↗</a></div>
+<div id="intro">
+<div class="wNav"><a class="wLogo" href="#intro"><img src="./favicon.svg" width="36" height="36" alt="">Suvadu</a>
+<div class="wNavLinks"><a href="#steps">Try it</a><a href="#rescue">Get unstuck</a><a href="#sprint">Focus timer</a></div>
+<a class="wInk" href="#app">Enter Suvadu ↗</a></div>
+<div class="wPage wHero">
+<div><small>✳ &nbsp; Built for students · Powered by Sarvam</small>
+<h1>Less later.<br>More <em>now.</em></h1>
+<p>Turn a voice note, screenshot or messy assignment into one small step you can start right now.</p>
+<div class="wBtns"><a class="wHot" href="#app">Enter Suvadu &nbsp; →</a><a href="#steps">Try it here ↓</a></div></div>
+<img class="wArt" src="./desk-art.webp" alt="A sleeping cat on a smiling orange computer beside textbooks and a timer">
+</div>
+<div class="wStrip">தமிழ் · हिन्दी · తెలుగు · ಕನ್ನಡ · മലയാളം · বাংলা · मराठी · ગુજરાતી · ਪੰਜਾਬੀ · ଓଡ଼ିଆ · English</div></div>
+<div id="steps"><div class="wPage">
+<div><small>01 &nbsp; / &nbsp; The task</small><h2>What’s on<br>your mind?</h2><p>Pick a sample. See how one big task becomes a short checklist. Your choice follows you down the page.</p>
+<div class="wBtns" id="wPicks"><button>Assignment</button><button>Interview</button><button>Exam</button></div></div>
+<div class="wPaper"><small>MY CHECKLIST &nbsp; / &nbsp; <span id="wCount"></span></small><h3 id="wTask"></h3><div id="wList"></div><a href="#rescue">Still stuck? Try a smaller step ↓</a></div>
+</div></div>
+<div id="rescue"><div class="wPage">
+<div><small>02 &nbsp; / &nbsp; The rescue</small><h2>Stuck is a<br>starting point.</h2><p>Tell us what’s hard. Try a practice suggestion here, or use “I’m stuck” in your plan for a response from Sarvam Prism and 105B.</p>
+<div class="wBtns" id="wReasons"><button>Too big</button><button>Distracted</button><button>Short on time</button></div></div>
+<div class="wNote"><div class="wEyes" aria-hidden="true">•ᴗ•</div><small id="wTopic"></small><h3 id="wAdvice" aria-live="polite"></h3><a class="wInk" href="#sprint">Take this step ↓</a></div>
+</div></div>
+<div id="sprint"><div class="wPage">
+<div><small>03 &nbsp; / &nbsp; The focus sprint</small><h2>Just two<br>minutes.</h2><p id="wGoal"></p><div class="wBtns"><button class="wHot" id="wRun">Start timer ▶</button><button id="wReset">Reset</button></div><p id="wDone" role="status"></p></div>
+<div id="wDial"><div><span id="wClock" role="timer">02:00</span><small>FOCUS TIME</small></div></div>
+</div></div>
+<div id="finish"><div class="wFinish"><small>04 &nbsp; / &nbsp; Your turn</small><h2>Bring your <em>own task.</em></h2><p>Speak it, paste it or attach a notice. Work through it in English or one of ten Indian languages.</p><div class="wBtns"><a class="wHot" href="#app">Enter Suvadu →</a><a href="#demo">Open full demo ↗</a></div></div>
+<div class="wNav"><b>Suvadu · Team KuralCraft</b><a href="#intro">Back to top ↑</a></div></div>
 </div>
 <header class="appbar"><nav aria-label="Main">
 <a href="./" class="brand"><img src="./favicon.svg" alt="" width="34" height="34">Suvadu</a>
