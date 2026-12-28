@@ -1,4 +1,4 @@
-import {readPlans,savePlan,removePlan} from './saved.js?v=d7dbab07e672'
+import {readPlans,savePlan,removePlan} from './saved.js?v=1cd85167bee3'
 
 export function setupStudio({$,open,recent,reset,focus,engine}) {
   const key='suvadu.studio.v1'
@@ -152,7 +152,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     })
     btn(controls,'Clear history',()=>{
       if(!confirm('Remove all saved plans, work chats, drafts and recent history? This also clears upcoming reminders.'))return
-      try{localStorage.removeItem('suvadu.saved-plans.v1');localStorage.removeItem('suvadu.work.v1');window.dispatchEvent(new Event('workclear'));recent.length=0;reset();dialog.close();toast('History cleared.')}
+      try{localStorage.removeItem('suvadu.saved-plans.v1');localStorage.removeItem('suvadu.park.v1');localStorage.removeItem('suvadu.work.v1');window.dispatchEvent(new Event('workclear'));recent.length=0;reset();dialog.close();toast('History cleared.')}
       catch{toast('Unable to clear history.')}
     })
   }

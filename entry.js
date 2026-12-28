@@ -1,4 +1,5 @@
-const workspace=()=>['#app','#demo'].includes(location.hash)||location.hash.startsWith('#share=')||location.search==='?offline'
+import {sprint} from './progress.js?v=1cd85167bee3'
+const workspace=()=>['#app','#demo'].includes(location.hash)||location.hash.startsWith('#app/')||location.hash.startsWith('#share=')||location.search==='?offline'
 const inside=workspace()
 window.addEventListener('hashchange',()=>{
   if(inside!==workspace()) location.reload()
@@ -6,7 +7,7 @@ window.addEventListener('hashchange',()=>{
 if(inside){
   document.getElementById('welcome').remove()
   document.body.classList.remove('arrival')
-  import('./app.js?v=d7dbab07e672')
+  import('./app.js?v=1cd85167bee3')
 }else{
   document.title='Suvadu | Less later. More now.'
   const el=id=>document.getElementById(id)
@@ -15,11 +16,13 @@ if(inside){
     ['Prepare for an interview','Pick one project','Describe your contribution','Practise your introduction','Say “I built…” and describe one thing you made.','Silence notifications and read the first job requirement aloud.','Write one question for the interviewer.'],
     ['Revise for physics','Choose one chapter','Recall a formula','Solve one problem','Open your notes and copy just one formula.','Put your phone face down and draw one diagram from memory.','Name one force acting on a moving bicycle.']
   ]
+  const finish=sprint()
   let task=0,reason=0,left=120,end=0,tick
   function draw(){
     if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000))
     el('wClock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
     el('wDial').style.setProperty('--progress',left*3+'deg')
+    if(!left&&end)finish()
     if(!left){clearInterval(tick);end=0}
     el('wRun').textContent=end?'Pause':left===120?'Start timer ▶':left?'Resume':'Go again'
     el('wDone').textContent=!left?'Two minutes done. Check off your progress above.':''
@@ -38,7 +41,9 @@ if(inside){
     picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===task))
     reasons.forEach((b,i)=>b.setAttribute('aria-pressed',i===reason))
     el('wTask').textContent=el('wTopic').textContent=row[0]
-    el('wAdvice').textContent=el('wGoal').textContent=row[4+reason]
+    el('wLive').href='#app/'+['overwhelmed','distracted','time','unclear','fear'][reason]
+    const extra=['Circle one unfamiliar term. Write what you think it means in everyday words.','Write one messy sentence in a private draft. Nobody needs to see it.']
+    el('wAdvice').textContent=el('wGoal').textContent=row[4+reason]??extra[reason-3]
     const update=()=>el('wCount').textContent=done.size+' of 3 done'
     update()
     el('wList').replaceChildren(...row.slice(1,4).map((text,i)=>{

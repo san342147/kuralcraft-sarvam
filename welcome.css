@@ -67,3 +67,15 @@ body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!
 #wList label{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){.wArt{animation:none}}
+
+#wLive{display:inline-block;margin-top:24px}
+#wProgress,#wFeedback{font-size:14px;margin:16px 0;color:#ffcca3}
+#wPark,#wNotes,#wLinks{display:flex;gap:10px;flex-wrap:wrap}
+#wPark input{flex:1;min-width:120px;border-radius:14px;background:#fff8ec;color:#24212b;font:inherit;font-size:16px;padding:12px}
+#welcome #wPark button,#welcome #wNotes button{color:white}
+#welcome #wNotes button{margin-top:10px;overflow-wrap:anywhere;max-width:100%;padding:8px 12px}
+#wLinks{justify-content:center;margin-top:36px}
+#wLinks a{border:1px solid currentColor;border-radius:18px;padding:18px;max-width:290px;text-align:left}
+#wLinks small{display:block;margin-top:8px;line-height:1.6;letter-spacing:0}
+#status progress{accent-color:coral;width:35%;vertical-align:middle}
+@media(max-width:600px){body .dock [data-nav]{font-size:11px;padding-inline:0}body #mode{font-size:11px;white-space:normal}}

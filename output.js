@@ -1,4 +1,4 @@
-import {setupExports} from './exports.js?v=d7dbab07e672'
+import {setupExports} from './exports.js?v=1cd85167bee3'
 export function setupOutput(api){
   const {$,post,live,toast,activity,settings,language}=api
   const root=$('results'), grid=root.querySelector('.grid')
@@ -276,6 +276,7 @@ export function setupOutput(api){
     const i=index,token=version
     for(const [reason,[title,fallback]] of Object.entries(barriers)){
       const btn=create('button',title)
+      btn.dataset.reason=reason
       $('barriers').append(btn)
       btn.onclick=async()=>{
         const id=++attempt

@@ -1,20 +1,21 @@
-import {setupPlanMenu} from './plan-menu.js?v=d7dbab07e672'
-import {orbit} from './orbit.js?v=d7dbab07e672'
-import {queue} from './momentum.js?v=d7dbab07e672'
-import {workspace as workChat} from './work.js?v=d7dbab07e672'
-import {setupCommands} from './commands.js?v=d7dbab07e672'
-import {checkTranslation} from './guard.js?v=d7dbab07e672'
-import {setupDictate} from './dictate.js?v=d7dbab07e672'
+import {momentum} from './progress.js?v=1cd85167bee3'
+import {setupPlanMenu} from './plan-menu.js?v=1cd85167bee3'
+import {orbit} from './orbit.js?v=1cd85167bee3'
+import {queue} from './momentum.js?v=1cd85167bee3'
+import {workspace as workChat} from './work.js?v=1cd85167bee3'
+import {setupCommands} from './commands.js?v=1cd85167bee3'
+import {checkTranslation} from './guard.js?v=1cd85167bee3'
+import {setupDictate} from './dictate.js?v=1cd85167bee3'
 setupDictate()
-import {setupEngine} from './engine.js?v=d7dbab07e672'
-import {setupStudio} from './studio.js?v=d7dbab07e672'
-import {setupOutput} from './output.js?v=d7dbab07e672'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=d7dbab07e672'
-import {localPlan,regional} from './plan.js?v=d7dbab07e672'
-import {calendar} from './plan.js?v=d7dbab07e672'
-import {examples} from './examples.js?v=d7dbab07e672'
+import {setupEngine} from './engine.js?v=1cd85167bee3'
+import {setupStudio} from './studio.js?v=1cd85167bee3'
+import {setupOutput} from './output.js?v=1cd85167bee3'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=1cd85167bee3'
+import {localPlan,regional} from './plan.js?v=1cd85167bee3'
+import {calendar} from './plan.js?v=1cd85167bee3'
+import {examples} from './examples.js?v=1cd85167bee3'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=d7dbab07e672'
+import {desk} from './desk.js?v=1cd85167bee3'
 const paths={
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
@@ -36,6 +37,10 @@ const paths={
 }
 const icon=k=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
+const intent=location.hash.split('/')[1]
+const reasons={unclear:'Don’t understand',overwhelmed:'Too big',distracted:'Distracted',fear:'Afraid to fail',time:'Short on time'}
+let rescueReason=Object.hasOwn(reasons,intent)?intent:null
+let failed=false
 let source='',live=false,busy=false,recorder,timer,current
 const recent=[]
 function modal(title,body){
@@ -232,6 +237,7 @@ $('mic').onclick=async()=>{
       say(clean?'Cleaning with Dictate…':'Transcribing with Saaras…')
       try{
         const response=await post(clean?'dictate':'speech',new Blob(parts,{type:recorder.mimeType}),{'X-Spoken':spoken})
+        if(!response.text?.trim())throw Error('No speech detected. Tap Speak and try again closer to the microphone.')
         const text=($('input').value+' '+response.text).trim()
         if(text.length>3000)throw Error('Voice note too long. Shorten your instructions.')
         $('input').value=text
@@ -245,9 +251,18 @@ $('mic').onclick=async()=>{
     $('mic').classList.add('active')
     $('mic').textContent='Stop';bars($('mic'))
     $('mic').setAttribute('aria-label','Stop recording')
-    say('Listening for up to 25 seconds…')
+    const start=Date.now(),meter=document.createElement('progress'),clock=document.createElement('span')
+    meter.max=25;meter.value=0;meter.setAttribute('aria-label','Voice note duration')
+    const update=()=>{
+      meter.value=Math.min(25,(Date.now()-start)/1000)
+      clock.textContent='00:'+String(Math.floor(meter.value)).padStart(2,'0')+' / 00:25 '
+    }
+    update()
+    $('status').replaceChildren(clock,meter)
+    const pulse=setInterval(update,200)
+    recorder.addEventListener('stop',()=>clearInterval(pulse),{once:true})
     timer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},25000)
-  }catch{stream?.getTracks().forEach(t=>t.stop());lock(false);say('Could not record. Check microphone permission.',true)}
+  }catch{stream?.getTracks().forEach(t=>t.stop());lock(false);say('Allow microphone access in site settings and tap Speak again, or type your task.',true)}
 }
 $('examTry').onclick=()=>{
  const input=$('input')
@@ -272,6 +287,12 @@ $('composer').onsubmit=async e=>{
     const data=await post('plan',JSON.stringify({prompt,source,language:$('language').value}))
     say()
     openKit({...data,prompt,source,requestedLanguage:$('language').value,name:$('filename').textContent})
+    if(rescueReason){
+      $('moveShrink').click()
+      document.querySelector('[data-reason="'+rescueReason+'"]')?.click()
+      rescueReason=null
+      $('rescueIntent')?.remove()
+    }
   }catch(e){say(e.message,true)}finally{lock(false)}
 }
 $('input').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('composer').requestSubmit()}
@@ -562,7 +583,7 @@ function showDeadlines(){
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())
   const reminders=upcomingReminders(plans,today)
   showSprint(plans,reminders)
-  $('deadlineCount').textContent=reminders.length+' upcoming · '+plans.length+' saved'
+  $('deadlineCount').textContent=reminders.length+' upcoming · '+plans.length+' saved · '+momentum()
   if(!reminders.length)add('upcoming','p','No upcoming reminders. Save a plan with a selected future date to see it here.')
   const clashes=new Map()
   for(const {date,plan} of reminders){
@@ -674,17 +695,23 @@ if(localHost||location.hostname.endsWith('.onrender.com')){
       const a=document.createElement('a')
       a.href='https://san342147.github.io/kuralcraft-sarvam/?offline'
       a.textContent='Try offline samples'
-      $('status').replaceChildren('Waking the live server… ',a)
-    },1600)
+      $('mode').textContent='Waking server…'
+      $('mode').title='Free Render server wakes in ~30s. Local preview works immediately.'
+      $('status').replaceChildren('Free Render server wakes in ~30s. Local preview works immediately. ',a)
+    },2000)
     const state=await fetch('/status',{signal:AbortSignal.timeout(45000)}).then(r=>r.json()).finally(()=>clearTimeout(hint))
     live=state.configured===true
     extended=state.tools?.includes('listen')
     regionalLive=state.regionalLanguages===true
-  }catch{say('Local server unavailable. Using Demo Preview.',true)}
+  }catch{failed=true}
 }
-$('mode').textContent=live?'Live':'Demo mode'
+$('mode').textContent=failed?'Retry connection':live?'Live Sarvam':'Demo mode'
 $('mode').title=live?'Server key configured · view session activity':'Local examples and text planning · no live Sarvam key'
 $('mode').classList.toggle('live',live)
+if(failed){
+  $('mode').title='Connection failed. Retry by reloading the app.'
+  $('mode').onclick=()=>location.reload()
+}
 if(!live){
   $('mic').title=$('translate').title=$('listen').title='Requires the connected local app'
   $('file').accept='.txt'
@@ -908,3 +935,18 @@ orbit({$,commands,recommendations,render,live:()=>live,studio})
 setupPlanMenu({$,studio,recent,getCurrent:()=>current})
 
 if(location.hash==='#demo')tryExample(examples[0])
+
+if(intent==='chat')$('chatLaunch').click()
+if(intent==='voice')commands.toggle()
+if(rescueReason){
+  const hint=document.createElement('p')
+  hint.id='rescueIntent'
+  hint.textContent=reasons[rescueReason]+' · '+(live?'Enter your task and make a plan for a Prism + 105B rescue. Choose Listen to hear it.':'Live rescue needs a connected server.')
+  const cancel=document.createElement('button')
+  cancel.type='button';cancel.textContent='Cancel rescue'
+  cancel.onclick=()=>{hint.remove();rescueReason=null}
+  hint.append(' ',cancel)
+  $('composer').before(hint)
+  $('input').focus()
+}
+if(intent)history.replaceState({},'','#app')
