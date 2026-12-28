@@ -176,3 +176,10 @@ Watch the four animated walkthroughs on YouTube. [Scan a circular](https://youtu
 - For a combined live test, upload a screenshot of [sample.txt](sample.txt), record “List the deadlines and draft a reply”, then create a plan. Check both dates and their excerpts before export.
 
 The default server listens on loopback. For an HTTPS phone demo, deploy render.yaml as a Render Blueprint and set SARVAM_API_KEY privately in the hosting dashboard. The public hackathon instance at suvadu-kuralcraft.onrender.com allows 60 live requests including five scans per day per process, resetting at midnight IST or on restart. These are app requests, not a billing limit. Use synthetic notices. Set SUVADU_PRIVATE=1 to restore authentication. Other hosts require authentication by default. The generated SUVADU_ACCESS is a separate demo password for username suvadu. Give that password only to trusted reviewers through a private channel. Rotate after judging. Set a credit limit with the provider where available. The app limits live calls to 12 per minute per process. Static GitHub Pages has no server credentials.
+
+## Finish Mode
+[Start a study or writing session](https://suvadu-kuralcraft.onrender.com/#app/finish). Choose Try physics or enter up to six chapters, choose your language and time budget, then build a session. Generate a lesson or draft, start focus, answer a recall question by voice or text, and check the feedback. Choose review to spend the reserved minutes on a weak topic. Download your work before replacing a session.
+
+Voice commands include “Open Finish Mode for physics”, “My briefing”, “Mark task two done” and “Move reminder 1 to Friday”. Confirm changes before they apply. Re-export changes to your external calendar.
+
+Guest access is the default. Optional GitHub sign-in in Profile verifies a public username only. An opaque session cookie expires within 24 hours or on server restart. There is no cloud sync or separation of local work between users of the same browser. Clear history on shared devices. The hosted service reads GITHUB_CLIENT_SECRET from Render. Local use requires no OAuth credentials.

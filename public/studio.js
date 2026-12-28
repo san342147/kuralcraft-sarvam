@@ -2,8 +2,9 @@ import {readPlans,savePlan,removePlan} from './saved.js'
 
 export function setupStudio({$,open,recent,reset,focus,engine}) {
   const key='suvadu.studio.v1'
+  let account=null
   const state={name:'',role:'Student',org:'',accent:'Paper',speed:1,speaker:'shubh',lead:1440,
-    theme:'dark',reduce:false,days:{}}
+    theme:'light',reduce:false,days:{}}
   try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
   const settings=()=>({speed:state.speed,speaker:state.speaker,lead:state.lead})
   const el=(p,tag,text='',cls='')=>{
@@ -70,13 +71,13 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     const avatar=$('avatar')
     if(!avatar)return
     avatar.replaceChildren()
-    const initials=state.name.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()||'S'
+    const initials=(state.name||account?.login||'').trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()||'S'
     el(avatar,'span',initials,'sv-avatar').dataset.accent=state.accent
     avatar.setAttribute('aria-label','Profile and settings')
   }
   if(!state.trailTheme){
     state.trailTheme=true
-    state.theme='dark';state.reduce=false
+    state.theme='light';state.reduce=false
     state.accent=state.accent==='Cyan'?'Sage':state.accent==='Saffron'?'Peach':'Paper'
     save()
   }
@@ -92,8 +93,40 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     $('language').value=value
     $('language').dispatchEvent(new Event('change'))
   }
+
+  function identity(parent){
+    if(!account?.enabled)return
+    const label=account.login?'Signed in as @'+account.login:'Guest · No sign-in required'
+    el(parent,'strong',label)
+    el(parent,'p','GitHub confirms your username only. Plans and sessions stay in this browser, even after sign-out.')
+    if(account.login){
+      btn(parent,'Sign out',async()=>{
+        try{
+          const response=await fetch('/auth/logout',{method:'POST',headers:{'X-Folio':'1'}})
+          if(!response.ok)throw Error()
+          account.login=null
+          parent.replaceChildren()
+          identity(parent);paint()
+          toast('Signed out. Local history remains on this device.')
+        }catch{toast('Sign-out failed. Please retry.')}
+      })
+    }else{
+      const a=el(parent,'a','Sign in with GitHub ↗')
+      a.href='/auth/github'
+      a.style.cssText='display:inline-block;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg)'
+    }
+  }
+  if(location.hostname==='suvadu-kuralcraft.onrender.com'){
+    fetch('/auth/me').then(r=>r.json()).then(data=>{
+      account=data;paint()
+      const container=$('accountPanel')
+      if(container)identity(container)
+    }).catch(()=>{})
+  }
   function profile(){
     const body=panel('Profile & settings')
+    const accountPanel=el(body,'section')
+    accountPanel.id='accountPanel';identity(accountPanel)
     el(body,'p','Stored locally in your browser · '+($('mode')?.textContent||'Private mode'))
     const stats=el(body,'div','','sv-grid')
     const total=k=>Object.values(state.days).reduce((n,d)=>n+d[k],0)
@@ -147,7 +180,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     if(window.canInstall)btn(controls,'Install app',()=>window.dispatchEvent(new Event('installapp')))
     btn(controls,'Export my data (.json)',()=>{
       const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([JSON.stringify({profile:state,language:$('language').value,plans:plans(),recent,chats:JSON.parse(localStorage.getItem('suvadu.work.v1')||'[]')},null,2)],{type:'application/json'}))
+      a.href=URL.createObjectURL(new Blob([JSON.stringify({profile:state,language:$('language').value,finish:JSON.parse(localStorage.getItem('suvadu.finish.v1')||'null'),plans:plans(),recent,chats:JSON.parse(localStorage.getItem('suvadu.work.v1')||'[]')},null,2)],{type:'application/json'}))
       a.download='suvadu-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
     })
     btn(controls,'Clear history',()=>{

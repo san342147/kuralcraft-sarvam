@@ -1,3 +1,4 @@
+import {setupFinish} from './finish.js'
 import {momentum} from './progress.js'
 import {setupPlanMenu} from './plan-menu.js'
 import {orbit} from './orbit.js'
@@ -949,4 +950,20 @@ if(rescueReason){
   $('composer').before(hint)
   $('input').focus()
 }
+const finishMode=setupFinish({post,live:()=>live,language:()=>$('language').value,studio})
+const finishLaunch=document.createElement('button')
+finishLaunch.id='finishLaunch'
+finishLaunch.type='button'
+finishLaunch.innerHTML='<i>'+icon('book')+'</i><span><strong>Finish Mode</strong><small>Study or draft</small></span>'
+$('lanes').prepend(finishLaunch)
+const finishRail=document.createElement('button')
+finishRail.id='finishRail'
+finishRail.textContent='Finish Mode'
+$('workspace').after(finishRail)
+const finishGoal=()=>$('results').hidden?$('input').value:(current?.prompt||current?.title||'')
+finishLaunch.onclick=finishRail.onclick=$('finishResult').onclick=()=>finishMode(finishGoal())
+window.addEventListener('suvadu:finish',e=>finishMode(e.detail||finishGoal()))
+if(intent==='finish')finishMode()
+if(intent==='signed-in')studio.toast('Signed in with GitHub. Plans stay on this device.')
+if(intent==='cancelled'||intent==='unavailable')studio.toast('Sign-in did not finish. You can continue as a guest.')
 if(intent)history.replaceState({},'','#app')

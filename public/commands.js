@@ -1,4 +1,5 @@
 import {route,queue,briefing} from './momentum.js'
+import {momentum} from './progress.js'
 const clean=text=>text.trim().toLowerCase().replace(/[.?!।,]+$/u,'').trim()
 const affirmative=['yes','confirm','yes confirm','ஆம்','ஆமாம்','சரி','हाँ','हां','అవును','ಹೌದು','അതെ','হ্যাঁ','हो','હા','ਹਾਂ','ହଁ']
 export const accepts=text=>affirmative.includes(clean(text))
@@ -11,6 +12,64 @@ export function taskLines(kit){
 export function taskMatch(lines,quote){
   if(!lines.includes(quote))return -1
   return parseInt(quote,10)-1
+}
+
+const todayIST=()=>new Date(Date.now()+19800000).toISOString().slice(0,10)
+const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday']
+const spokenNumbers=['zero','one','two','three','four','five','six','seven','eight','nine','ten']
+function ordinal(value){
+  return /^\d+$/.test(value)?Number(value):spokenNumbers.indexOf(value)
+}
+export function voiceDate(value,today=todayIST()){
+  const day=new Date(today)
+  const relative={today:0,tomorrow:1,'day after tomorrow':2,'next week':7,'இன்று':0,'நாளை':1}
+  const weekday=weekdays.indexOf(value.replace(/^next /,''))
+  if(Object.hasOwn(relative,value))day.setUTCDate(day.getUTCDate()+relative[value])
+  else if(weekday>=0)day.setUTCDate(day.getUTCDate()+((weekday-day.getUTCDay()+7)%7||7))
+  else if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
+    const d=new Date(value)
+    return value>=today&&Number.isFinite(+d)&&d.toISOString().startsWith(value)?value:null
+  }else return null
+  return day.toISOString().slice(0,10)
+}
+
+export function localAction(text,today=todayIST()){
+  const phrase=clean(text).replace(/^(?:please |can you )/,'')
+  const finish=phrase.match(/^(?:(?:open|launch|start|enter) )?finish mode(?: (?:for|on|with) (.+))?$/)
+  if(finish)return {type:'finish',goal:finish[1]?text.trim().replace(/^.*?finish mode (?:for|on|with) /i,''):''}
+  if(/^(?:mark (?:this|current|the current)(?: task| step)? (?:as )?(?:done|complete|completed)|i(?:'m| am) done|i finished (?:this|the current task)|done|முடித்துவிட்டேன்|முடிந்தது)$/.test(phrase))return {type:'done'}
+  const numbered=phrase.match(/^(?:(?:mark |i finished |complete )(?:task|step) (\w+)(?: (?:as )?(?:done|complete|completed))?|(?:task|step) (\w+) (?:is )?(?:done|complete|completed))$/)
+  if(numbered&&(!phrase.startsWith('mark ')||/ (done|complete|completed)$/.test(phrase)))return {type:'done',index:ordinal(numbered[1]||numbered[2])-1}
+  const move=phrase.match(/^(?:move|reschedule|postpone|shift)(?: (?:my |the |this )?(?:reminder|deadline|date|plan)(?: (?:number )?(\w+))?)? (?:to|for) (.+)$/)
+  if(move)return {type:'reschedule',index:move[1]?ordinal(move[1])-1:null,date:voiceDate(move[2],today)}
+  if(/^(?:reschedule|postpone|move (?:the |my )?(?:deadline|reminder|date))\b/.test(phrase))return {type:'reschedule',date:null}
+  return null
+}
+
+// Rescheduling changes the app's reminder, never the notice or an external calendar.
+export function reminderChange(kit,index,date){
+  const selected=kit.events.flatMap((_,i)=>kit.include[i]?[i]:[])
+  if(index===null&&selected.length>1)return {error:'Several dates are selected. Say “Move reminder 2 to Friday” using its row in Dates.'}
+  const i=index??selected[0]
+  const event=kit.events[i]
+  if(index!==null&&!event)return {error:'No such reminder. Check the row number in Dates.'}
+  if(event?.date===date&&kit.include[i])return {error:'That reminder is already selected for '+date+'.'}
+  const title=event?.title||kit.title
+  const events=kit.events.slice(),include=kit.include.slice()
+  if(event)include[i]=false
+  const match=events.findIndex(e=>e.date===date&&e.title===title)
+  if(match>=0)include[match]=true
+  else if(event?.manual){events[i]={...event,date};include[i]=true}
+  else{events.push({title,date,manual:true,quote:'Chosen by you'});include.push(true)}
+  return {title,from:event?.date,events,include}
+}
+
+export function dayBrief(rows,today,progress){
+  const due=rows.filter(r=>r.date&&r.date<=today)
+  const first=due[0]||rows[0]
+  const count=rows.reduce((total,r)=>total+r.left,0)
+  if(!first)return progress+'. No unfinished steps. Open Finish Mode to begin a new session.'
+  return progress+'. '+count+' open step'+(count===1?'':'s')+' across '+rows.length+' plan'+(rows.length===1?'':'s')+'. '+due.length+' due today or overdue. '+briefing(first)
 }
 
 // Match complete utterances only. Other requests still use Prism.
@@ -47,7 +106,7 @@ export function setupCommands({$,post,recommendations,render,live,output,studio,
     <p id="cmdState" role="status">Try “Start a two-minute timer”, “I'm stuck” or “Read my next step”.</p>
     <audio controls hidden></audio>
     <div class="cmdRow" id="cmdConfirm" hidden><button id="cmdYes">Confirm</button><button id="cmdNo">Cancel</button></div>
-    <div id="shortCommands"><button>My briefing</button><button>Pick for me</button><button>Open work chat</button></div><form class="cmdRow"><input type="text" maxlength="600" aria-label="Type a command" placeholder="Or type a command"><button>Run</button></form>
+    <div id="shortCommands"><button>My briefing</button><button>Pick for me</button><button>Open work chat</button><button>Finish Mode</button></div><form class="cmdRow"><input type="text" maxlength="600" aria-label="Type a command" placeholder="Or type a command"><button>Run</button></form>
     <button id="cmdMic">Start listening</button>`
   const style=document.createElement('style')
   style.textContent=`
@@ -122,7 +181,7 @@ export function setupCommands({$,post,recommendations,render,live,output,studio,
     box.hidden=false
     button.setAttribute('aria-pressed','true')
     dock?.setAttribute('aria-pressed','true')
-    message(active()?'Try “Translate my checklist to Tamil”, “Open calendar” or “Read my next step”.':'Try “Plan my report for Friday”, “Show deadlines” or “Quiz me on biology”.')
+    message(active()?'Try “Mark task two done”, “Move reminder 1 to Friday” or “Read my next step”.':'Try “Start Finish Mode for physics”, “My briefing” or “Quiz me on biology”.')
     mic.focus({preventScroll:true})
   }
   function ask(text,fn){
@@ -137,12 +196,50 @@ export function setupCommands({$,post,recommendations,render,live,output,studio,
     if(!ok)return message('Cancelled. Nothing changed.')
     if(commit)commit()
   }
+  function confirmDone(kit,pos){
+    const original=kit.tasks[pos]
+    if(!original||kit.done[pos])return message('No open step at that number. Check the task list.')
+    ask('Mark “'+original+'” done?',()=>{
+      const checkbox=$('tasks').children[pos]?.querySelector('input[type=checkbox]')
+      if(active()!==kit||kit.tasks[pos]!==original||kit.done[pos]||!checkbox||checkbox.checked)return message('Your plan changed. Please try again.')
+      output.select(0)
+      checkbox.click()
+      message(kit.done[pos]?'Done. '+(kit.done.every(Boolean)?'Plan complete.':'Next: '+$('moveTitle').textContent):'Please check the task directly.')
+    })
+  }
   async function execute(text,n){
     if(!valid(n))return
     if(!text.trim())return message('Try a short command.')
     heard.textContent=text
     if(stopPhrase(text))return off()
     if(confirmation)return answer(accepts(text))
+    const local=localAction(text)
+    if(local){
+      const target=active()
+      if(local.type==='finish'){
+        const goal=local.goal||target?.title||$('input').value.trim()
+        off()
+        window.dispatchEvent(new CustomEvent('suvadu:finish',{detail:goal}))
+        return
+      }
+      if(!target)return message('Open a plan first.')
+      if(local.type==='done')return confirmDone(target,local.index??output.currentIndex())
+      if(!local.date)return message('Try “Reschedule to tomorrow” or “Move reminder 1 to Friday”. Use a future date without a time.')
+      output.select(2)
+      const change=reminderChange(target,local.index,local.date)
+      if(change.error)return message(change.error)
+      const previous=JSON.stringify([target.events,target.include])
+      ask((change.from?'Move':'Add')+' “'+change.title+'” '+(change.from?'from '+change.from+' ':'')+'to '+local.date+' in Suvadu only?',()=>{
+        if(active()!==target||JSON.stringify([target.events,target.include])!==previous||local.date<todayIST())return message('Your plan changed. Please try again.')
+        target.events=change.events
+        target.include=change.include
+        render(target)
+        output.select(2)
+        if(target.id)$('keepPlan').click()
+        message((target.id?$('savedStatus').textContent:'Save the plan to keep this date.')+' External calendars are unchanged.')
+      })
+      return
+    }
     const shortcut=planShortcut(text)
     if(shortcut&&active()){
       if(shortcut.tab===4){
@@ -180,15 +277,17 @@ export function setupCommands({$,post,recommendations,render,live,output,studio,
       return message(briefing(row))
     }
     if(action==='summary'||action==='listenDraft'){
-      const row=active()?queue([active()],new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date()))[0]:recommendations()[0]
-      const words=action==='summary'?briefing(row):active()?$('draft').value:''
+      const today=todayIST(),current=active(),saved=recommendations().map(r=>r.plan)
+      const rows=queue(current?[current,...saved.filter(p=>p.id!==current.id)]:saved,today)
+      const words=action==='summary'?dayBrief(rows,today,momentum()):current?$('draft').value:''
       if(!words)return message('Open a plan with a reply first.')
       message(words)
-      if(!row&&action==='summary')return
+      if(!rows.length&&action==='summary')return
       remaining=0
       const result=await post('listen',JSON.stringify({text:words.slice(0,1500),language:$('language').value,speaker:studio.settings().speaker}))
       if(!valid(n))return
       audio.src='data:audio/wav;base64,'+result.audio
+      audio.playbackRate=studio.settings().speed
       audio.hidden=false;await audio.play().catch(()=>{})
       return
     }
@@ -242,15 +341,7 @@ export function setupCommands({$,post,recommendations,render,live,output,studio,
       if(!valid(n))return
       const pos=taskMatch(lines,quotes[0])
       if(pos<0||active()!==kit)return message('I couldn’t match an open task. Try naming it.')
-      const original=kit.tasks[pos]
-      ask('Mark “'+original+'” done?',()=>{
-        const checkbox=$('tasks').children[pos]?.querySelector('input[type=checkbox]')
-        if(active()!==kit||kit.tasks[pos]!==original||kit.done[pos]||!checkbox)return message('Your plan changed. Please try again.')
-        output.select(0)
-        checkbox.click()
-        message(kit.done[pos]?'Done.':'Please check the task directly.')
-      })
-      return
+      return confirmDone(kit,pos)
     }
     if(intent==='smaller'||intent==='proof'){
       output.select(0)
