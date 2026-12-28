@@ -2,7 +2,7 @@ export function desk({$,examples,studio,live,calendar,download,speakOrTranslate}
   const scene=$('scene'), root=document.documentElement
   const [submit,review]=examples[0].events.map(e=>new Date(e.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}))
   const walker=document.createTreeWalker(scene,NodeFilter.SHOW_TEXT)
-  while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replaceAll('28 Dec',submit).replaceAll('30 Dec',review)
+  while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replaceAll('{submit}',submit).replaceAll('{review}',review)
   document.querySelector('.sendTile p').textContent=examples[0].draft.split('\n\n')[1]
   const motion=()=>root.dataset.motion!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   // Topographic contours behind the route, one path per elevation.

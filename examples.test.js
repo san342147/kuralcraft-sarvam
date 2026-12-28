@@ -54,3 +54,15 @@ test('samples roll over together at Indian midnight and preserve their evidence'
     for(const event of item.events)assert.ok(item.source.includes(event.quote))
   }
 })
+
+test('samples stay ahead of the Indian calendar across year and leap boundaries',()=>{
+ for(const stamp of ['2026-12-31T18:31Z','2028-02-28T18:29Z','2027-01-02T12:00Z']){
+  const now=new Date(stamp),today=new Date(+now+19800000).toISOString().slice(0,10)
+  for(const sample of makeExamples(now))for(const event of sample.events){
+   assert.ok(event.date>today)
+   if(sample.icon==='train')assert.equal(new Date(event.date).getUTCDay(),6)
+   for(const day of event.quote.match(/Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday/g)||[])
+    assert.equal(day,new Date(event.date).toLocaleString('en-US',{weekday:'long',timeZone:'UTC'}))
+  }
+ }
+})

@@ -276,6 +276,7 @@ export function setupOutput(api){
     const i=index,token=version
     for(const [reason,[title,fallback]] of Object.entries(barriers)){
       const btn=create('button',title)
+      btn.dataset.reason=reason
       $('barriers').append(btn)
       btn.onclick=async()=>{
         const id=++attempt

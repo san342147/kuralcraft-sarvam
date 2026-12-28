@@ -4,9 +4,17 @@
 
 A student gets a circular with an abstract due on Monday and a lab visit on Wednesday. Which deadline goes in the calendar? Suvadu turns the notice into a checklist, shows the original sentence behind each date and drafts a reply. The student chooses what to import.
 
-[Try the current interactive demo](https://suvadu-kuralcraft.onrender.com/#demo) · [Earlier 15-second checkpoint recording](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/?offline) · [Run connected mode](#live-mode)
+**[Watch demo (90s)](https://san342147.github.io/kuralcraft-sarvam/Suvadu-90s.mp4)** · 8 live server APIs + 3 guided Indus workflows
 
-The recording shows an English robotics notice becoming a Tamil checklist and reply. Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
+### Run locally (3 steps)
+
+1. Run `npm install` with Node.js 22 or later.
+2. Copy `.env.example` to `.env` and set `SARVAM_API_KEY` privately.
+3. Run `npm start` and open the printed localhost URL.
+
+[Try the current interactive demo](https://suvadu-kuralcraft.onrender.com/#demo) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/?offline) · [Run connected mode](#live-mode)
+
+Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
 
 ## Start in two minutes
 
@@ -61,11 +69,11 @@ All seven routes returned HTTP 200 on the public deployment using synthetic inpu
 | Mayura | `/translate` | Translated the walkthrough notice into Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia. |
 | Bulbul | `/listen` | Produced the English speech used for the Saaras check. |
 
-The ten-language sweep covered translation. A separate Render check used a synthetic Tamil-English image. Document AI preserved Lab 3, the ID requirement and 29 December 2026. The plan returned 2026-12-29. Bulbul generated a Tamil WAV and both Saaras and Dictate transcribed “வெள்ளிக்கிழமை இயற்பியல் தேர்வுக்குப் படிக்க ஒரு திட்டம் வேண்டும்.” The planner incorrectly paired Friday with Sunday. We added regression tests to exclude conflicting weekday dates. Confirm the date in Dates before exporting. This was synthetic audio, not a physical phone microphone test. The [local translation examples](#live-translation-checks) below use a different notice.
+The ten-language sweep covered translation. A separate Render check used a synthetic Tamil-English image. Document AI preserved Lab 3, the ID requirement and 29 December 2026. The plan returned 2026-12-29. Bulbul generated a Tamil WAV and both Saaras and Dictate transcribed “வெள்ளிக்கிழமை இயற்பியல் தேர்வுக்குப் படிக்க ஒரு திட்டம் வேண்டும்.” The regression test rejects Saturday, 26 December 2026 for a Friday request and accepts Friday, 1 January 2027. We added regression tests to exclude conflicting weekday dates. Confirm the date in Dates before exporting. This was synthetic audio, not a physical phone microphone test. The [local translation examples](#live-translation-checks) below use a different notice.
 
 ## Start with a small action
 
-Watch the four animated walkthroughs on YouTube. [Scan a circular](https://youtube.com/shorts/QqG9FRJ9pkc) · [Resolve an unclear deadline](https://youtube.com/shorts/gMLkTucXE-U) · [Translate a voice reminder](https://youtube.com/shorts/VCd9HtWGXfc) · [Start a focus sprint](https://youtube.com/shorts/zs_GcOT2Ur4)
+
 
 Pick a task, start a two-minute timer and mark one step done. Profile tracks active days and focus minutes in this browser. Use Ctrl/Cmd + K to jump to a plan. In connected mode, open Sarvam Engine to see request counts and elapsed time. The recordings show earlier versions.
 
@@ -150,7 +158,15 @@ Calendar entries are **all-day events**. For the lab example, set the 10 AM aler
 
 Use your browser’s **Install App** or **Add to Home Screen** command. After an online visit, the private planner and saved plans can open offline. **Save on this device** stores the plan, source and draft in this browser. Open **Deadlines** to revisit saved plans and export upcoming dates. Clearing browser data removes saved plans. **History** includes saved plans and temporary plans for this tab.
 
+<details><summary>Earlier build checkpoints</summary>
+
+[Earlier 15-second checkpoint recording](https://san342147.github.io/kuralcraft-sarvam/Suvadu-checkpoint2.mp4?checkpoint=2)
+
+Watch the four animated walkthroughs on YouTube. [Scan a circular](https://youtube.com/shorts/QqG9FRJ9pkc) · [Resolve an unclear deadline](https://youtube.com/shorts/gMLkTucXE-U) · [Translate a voice reminder](https://youtube.com/shorts/VCd9HtWGXfc) · [Start a focus sprint](https://youtube.com/shorts/zs_GcOT2Ur4)
+
 [View the mobile deadlines screen](Suvadu-mobile.jpg) · [Watch the 24-second visual walkthrough](https://san342147.github.io/kuralcraft-sarvam/Suvadu-demo.mp4)
+
+</details>
 
 ## Verify the build
 

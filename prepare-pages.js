@@ -8,6 +8,7 @@ const version=git(['rev-parse','--short','HEAD:public'])
 const entries=[...binary,...textFiles,'sw.js'].map(name=>'100644 blob '+git(['hash-object','-w','--no-filters','dist/'+name])+'\t'+name)
 entries.unshift('100644 blob '+git(['rev-parse','HEAD:Suvadu-demo.mp4'])+'\tSuvadu-demo.mp4')
 entries.unshift('100644 blob '+git(['rev-parse','HEAD:Suvadu-checkpoint2.mp4'])+'\tSuvadu-checkpoint2.mp4')
+entries.unshift('100644 blob '+git(['rev-parse','HEAD:Suvadu-90s.mp4'])+'\tSuvadu-90s.mp4')
 const tree=git(['mktree'],entries.join('\n')+'\n')
 const old=git(['rev-parse','gh-pages'])
 if(tree!==git(['rev-parse','gh-pages^{tree}'])){

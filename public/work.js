@@ -1,3 +1,4 @@
+import {parked,storeNotes} from './progress.js'
 export function workspace({$:outside,post,plan,language,live,download}){
  const box=document.createElement('dialog')
  box.id='workroom'
@@ -14,7 +15,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
  <textarea maxlength="4000" id="pad" aria-label="My working draft" placeholder="Write the first sentence here. Your notes stay in this browser unless you include them in a message."></textarea>
  <div class="roomRow"><button id="undoPad" disabled>Undo edit</button><button id="saveText">Download</button><button id="checkPad">Review my work</button></div>
  <details id="laterBox" style="padding:10px 12px;border-radius:14px"><summary style="cursor:pointer">Park a distraction <span id="laterCount"></span></summary>
- <small>Private to this chat. These notes are never sent to Sarvam.</small>
+ <small>Shared with Focus sprint and all chats on this browser. These notes are never sent to Sarvam.</small>
  <form id="laterForm" class="roomRow"><input id="laterText" type="text" aria-label="Distraction to revisit" placeholder="Remember this for later…" maxlength="240" required style="flex:1;min-width:110px;width:auto;height:44px;padding:8px;font-size:16px"><button>Park</button></form>
  <div id="laterList"></div></details>
  <div id="checkpoint"></div><button id="finishRoom">Save progress & pause</button><button id="eraseRoom">Delete chat</button></section></div>`
@@ -36,23 +37,29 @@ export function workspace({$:outside,post,plan,language,live,download}){
    const n=document.createElement(tag);n.textContent=text;n.className=cls||'';parent.append(n);return n
  }
  function btn(p,t,fn){const b=node(p,'button',t);b.onclick=fn;return b}
+ window.addEventListener('storage',e=>{if(room&&e.key==='suvadu.park.v1')later()})
  function later(){
-   const list=$('laterList'),notes=room.later??=[]
+   const list=$('laterList'),notes=parked(),privateNotes=room.later||[]
    list.replaceChildren()
-   $('laterCount').textContent=notes.length?'('+notes.length+')':''
+   for(const [index,text] of privateNotes.entries()){
+     const row=node(list,'div','','roomRow')
+     node(row,'span','This chat only · '+text)
+     btn(row,'Done',()=>{privateNotes.splice(index,1);later();persist()})
+   }
+   $('laterCount').textContent=notes.length+privateNotes.length?'('+(notes.length+privateNotes.length)+')':''
    $('laterText').disabled=notes.length>=12
    $('laterForm').querySelector('button').disabled=notes.length>=12
    for(const [index,note] of notes.entries()){
      const row=node(list,'div','','roomRow')
      node(row,'span',note).style.flex='1'
-     btn(row,'Done',()=>{notes.splice(index,1);later();persist()})
+     btn(row,'Done',()=>{notes.splice(index,1);if(!storeNotes(notes))tell('Storage unavailable');later();persist()})
    }
  }
  $('laterForm').onsubmit=e=>{
    e.preventDefault()
    const field=$('laterText'),text=field.value.trim()
-   if(!text||room.later.length>=12)return
-   room.later.push(text);field.value='';later();persist()
+   if(!text||parked().length>=12)return
+   if(!storeNotes([...parked(),text]))return tell('Storage unavailable');field.value='';later();persist()
    $('laterBox').open=false;pad.focus()
  }
  const showPad=on=>box.classList.toggle('showPad',on)
@@ -149,7 +156,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
  }
  function tick(){if(!deadline)return
    const secs=Math.ceil((deadline-Date.now())/1000)
-   if(secs<=0){reset();$('checkpoint').textContent=room.later.length?'Two minutes done. Revisit your parked notes or keep going.':'Two minutes done. What changed? Keep going or save a restart note.'}
+   if(secs<=0){reset();$('checkpoint').textContent=(room.later?.length||parked().length)?'Two minutes done. Revisit your parked notes or keep going.':'Two minutes done. What changed? Keep going or save a restart note.'}
    else $('startRoom').textContent='Pause '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
  }
  setInterval(tick,500);$('startRoom').onclick=startTimer;$('resetRoom').onclick=reset

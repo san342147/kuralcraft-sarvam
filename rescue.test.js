@@ -20,3 +20,10 @@ test('rescue rejects invalid reasons before spending credits and rejects invente
  assert.equal(calls,0)
  await assert.rejects(rescue(sample,call),/intervention/)
 })
+
+for(const [reason,choice] of [['unclear','clarify'],['fear','rough']]){
+ test('rescue handles '+reason,async()=>{
+  const answer=await rescue({...sample,reason},async()=>({answers:{intervention:{choice}}}),async()=>'Write one line.')
+  assert.equal(answer.strategy,choice)
+ })
+}
