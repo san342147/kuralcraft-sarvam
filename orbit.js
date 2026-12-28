@@ -63,6 +63,32 @@ export function orbit({$,commands,recommendations,render,live,studio}){
  top.prepend(mobileLogo)
  $('railTop').append(logo)
  $('railNav').append(nav)
+ const toggle=document.createElement('button')
+ toggle.id='toggleRail'
+ toggle.innerHTML=icon('M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18')
+ toggle.setAttribute('aria-controls','rail')
+ function collapse(closed){
+   document.body.classList.toggle('railClosed',closed)
+   toggle.setAttribute('aria-expanded',String(!closed))
+   toggle.title=closed?'Show sidebar':'Hide sidebar'
+   toggle.setAttribute('aria-label',toggle.title)
+ }
+ toggle.onclick=()=>{
+   const closed=!document.body.classList.contains('railClosed')
+   collapse(closed)
+   try{localStorage.setItem('suvadu.railClosed',String(closed))}catch{}
+ }
+ collapse(false)
+ try{if(localStorage.getItem('suvadu.railClosed')==='true')collapse(true)}catch{}
+ top.prepend(toggle)
+ const search=document.createElement('button')
+ search.id='searchPlans'
+ search.innerHTML=icon('M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6')
+ search.title='Search all plans'
+ search.setAttribute('aria-label',search.title)
+ search.onclick=()=>{studio.history();$('historyView').querySelector('input[type=search]')?.focus()}
+ $('railRecents').firstElementChild.append(search)
+ if(!$('workspace').querySelector('svg'))$('workspace').prepend(document.createRange().createContextualFragment(icon('M12 5v14M5 12h14')))
  const launch=$('chatLaunch')
  launch.innerHTML=chat+'Work chat'
  $('workspace').after(launch)
@@ -74,14 +100,14 @@ export function orbit({$,commands,recommendations,render,live,studio}){
  launch.after(waveButton)
  const zone=document.querySelector('.write .hero')
  zone.innerHTML=`<button id="orb" aria-label="Open voice assistant" title="Open voice assistant"><canvas width="700" height="470"></canvas><span>${wave}</span></button>
- <div class="lead"><h1>What’s the <em>first move?</em></h1>
- <p>Turn a task into small steps, then work through them with Sarvam.</p></div>`
+ <div class="lead"><h1>What will you finish today?</h1>
+ <p>Bring a task, a voice note or a notice. Start with a two-minute step.</p></div>`
  $('orb').onclick=commands.toggle
  light($('orb').querySelector('canvas'),$('commandBox'))
  const stack=$('composer').parentNode
  const tools=document.querySelector('.tools')
  tools.append($('go'))
- $('input').placeholder='What are you putting off? Type a task or paste a message…'
+ $('input').placeholder='I have a physics exam tomorrow and haven’t started…'
  $('attach').innerHTML=icon('M20.5 11.5 12 20a6 6 0 0 1-8.5-8.5L13 2a4 4 0 0 1 5.7 5.7L9.2 17.2a2 2 0 0 1-2.8-2.8L15 5.8')+'Attach'
  $('attach').setAttribute('aria-label','Attach a document or photo')
  $('attach').title='Attach PDF, JPG, PNG or TXT · up to 4 MB'
@@ -124,7 +150,7 @@ export function orbit({$,commands,recommendations,render,live,studio}){
  }
  const caption=document.createElement('div')
  caption.className='responseRow'
- caption.innerHTML='<label for="input">Your task</label>'
+ caption.innerHTML='<label for="input">'+icon('M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z')+' Your task</label>'
  caption.append($('picker'))
  $('composer').prepend(caption)
  $('listen').title='Listen to your text'
@@ -144,9 +170,11 @@ export function orbit({$,commands,recommendations,render,live,studio}){
  const exam=$('examTry')
  exam.removeAttribute('style');exam.textContent='Exam schedule'
  samples.append(exam)
- const sampleTitle=document.createElement('div')
- sampleTitle.className='miniTitle';sampleTitle.textContent='Try an example'
+ const sampleTitle=document.createElement('details')
+ sampleTitle.id='exampleMenu'
+ sampleTitle.innerHTML='<summary>Try a sample task</summary>'
  samples.before(sampleTitle)
+ sampleTitle.append(samples)
  const scene=$('scene')
  const demo=document.createElement('details')
  demo.id='walkthrough';demo.innerHTML='<summary>See how a college notice becomes a plan</summary>'

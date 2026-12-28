@@ -1,21 +1,22 @@
-import {momentum} from './progress.js?v=34b406b195b2'
-import {setupPlanMenu} from './plan-menu.js?v=34b406b195b2'
-import {orbit} from './orbit.js?v=34b406b195b2'
-import {queue} from './momentum.js?v=34b406b195b2'
-import {workspace as workChat} from './work.js?v=34b406b195b2'
-import {setupCommands} from './commands.js?v=34b406b195b2'
-import {checkTranslation} from './guard.js?v=34b406b195b2'
-import {setupDictate} from './dictate.js?v=34b406b195b2'
+import {setupFinish} from './finish.js?v=dc120b7bd016'
+import {momentum} from './progress.js?v=dc120b7bd016'
+import {setupPlanMenu} from './plan-menu.js?v=dc120b7bd016'
+import {orbit} from './orbit.js?v=dc120b7bd016'
+import {queue} from './momentum.js?v=dc120b7bd016'
+import {workspace as workChat} from './work.js?v=dc120b7bd016'
+import {setupCommands} from './commands.js?v=dc120b7bd016'
+import {checkTranslation} from './guard.js?v=dc120b7bd016'
+import {setupDictate} from './dictate.js?v=dc120b7bd016'
 setupDictate()
-import {setupEngine} from './engine.js?v=34b406b195b2'
-import {setupStudio} from './studio.js?v=34b406b195b2'
-import {setupOutput} from './output.js?v=34b406b195b2'
-import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=34b406b195b2'
-import {localPlan,regional} from './plan.js?v=34b406b195b2'
-import {calendar} from './plan.js?v=34b406b195b2'
-import {examples} from './examples.js?v=34b406b195b2'
+import {setupEngine} from './engine.js?v=dc120b7bd016'
+import {setupStudio} from './studio.js?v=dc120b7bd016'
+import {setupOutput} from './output.js?v=dc120b7bd016'
+import {readPlans, savePlan, removePlan, upcomingReminders} from './saved.js?v=dc120b7bd016'
+import {localPlan,regional} from './plan.js?v=dc120b7bd016'
+import {calendar} from './plan.js?v=dc120b7bd016'
+import {examples} from './examples.js?v=dc120b7bd016'
 const $=id=>document.getElementById(id)
-import {desk} from './desk.js?v=34b406b195b2'
+import {desk} from './desk.js?v=dc120b7bd016'
 const paths={
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
@@ -949,4 +950,20 @@ if(rescueReason){
   $('composer').before(hint)
   $('input').focus()
 }
+const finishMode=setupFinish({post,live:()=>live,language:()=>$('language').value,studio})
+const finishLaunch=document.createElement('button')
+finishLaunch.id='finishLaunch'
+finishLaunch.type='button'
+finishLaunch.innerHTML='<i>'+icon('book')+'</i><span><strong>Finish Mode</strong><small>Study or draft</small></span>'
+$('lanes').prepend(finishLaunch)
+const finishRail=document.createElement('button')
+finishRail.id='finishRail'
+finishRail.textContent='Finish Mode'
+$('workspace').after(finishRail)
+const finishGoal=()=>$('results').hidden?$('input').value:(current?.prompt||current?.title||'')
+finishLaunch.onclick=finishRail.onclick=$('finishResult').onclick=()=>finishMode(finishGoal())
+window.addEventListener('suvadu:finish',e=>finishMode(e.detail||finishGoal()))
+if(intent==='finish')finishMode()
+if(intent==='signed-in')studio.toast('Signed in with GitHub. Plans stay on this device.')
+if(intent==='cancelled'||intent==='unavailable')studio.toast('Sign-in did not finish. You can continue as a guest.')
 if(intent)history.replaceState({},'','#app')

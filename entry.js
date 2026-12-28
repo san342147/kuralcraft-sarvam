@@ -1,4 +1,4 @@
-import {sprint} from './progress.js?v=34b406b195b2'
+import {sprint} from './progress.js?v=dc120b7bd016'
 const workspace=()=>['#app','#demo'].includes(location.hash)||location.hash.startsWith('#app/')||location.hash.startsWith('#share=')||location.search==='?offline'
 const inside=workspace()
 window.addEventListener('hashchange',()=>{
@@ -7,7 +7,7 @@ window.addEventListener('hashchange',()=>{
 if(inside){
   document.getElementById('welcome').remove()
   document.body.classList.remove('arrival')
-  import('./app.js?v=34b406b195b2')
+  import('./app.js?v=dc120b7bd016')
 }else{
   document.title='Suvadu | Less later. More now.'
   const el=id=>document.getElementById(id)

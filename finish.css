@@ -1,0 +1,45 @@
+#finishRoom{
+  padding:0;margin:auto;width:min(94vw,900px);max-width:none;max-height:92dvh;
+  background:var(--surface);color:var(--ink);border:1px solid var(--border);
+  border-radius:24px;overflow:hidden;line-height:1.5;text-align:left;
+}
+#finishRoom[open]{display:flex;flex-direction:column}
+#finishRoom :is(header,footer){display:flex;position:static;align-items:center;gap:12px;padding:13px 24px;margin:0;border:0;background:var(--surface-2);flex:none}
+#finishRoom .fmSave{margin-left:auto;color:var(--muted);font-size:12px}
+#finishRoom footer{font-size:13px;color:var(--muted)}
+#finishRoom .fmBody{padding:clamp(16px,3vw,32px);overflow:auto;overscroll-behavior:contain}
+#finishRoom :is(h2,h3){margin:16px 0;font:750 clamp(23px,3vw,32px)/1.24 var(--display);letter-spacing:-.025em;color:inherit;overflow-wrap:anywhere}
+#finishRoom h3{font-size:23px;margin-top:0}
+#finishRoom p{margin:10px 0 16px;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+#finishRoom .fmRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#finishRoom button{min-height:44px;padding:9px 16px;white-space:normal;height:auto;border-radius:14px;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+#finishRoom button:hover{border-color:var(--path)}
+#finishRoom button.fmPrimary{background:var(--ink);color:var(--bg)}
+#finishRoom button:disabled{opacity:.6;cursor:progress}
+#finishRoom button[hidden]{display:none}
+#finishRoom label{display:block;font-weight:650;font-size:14px;flex:1 1 110px;min-width:0}
+#finishRoom :is(input,textarea,select){display:block;width:100%;padding:12px;margin-top:6px;background:var(--bg-input);color:var(--ink);border:1px solid var(--border);border-radius:12px;font-weight:400;font-family:inherit;font-size:16px;line-height:1.5;min-height:48px;height:auto;max-height:35dvh;resize:vertical;appearance:auto}
+#finishRoom .fmGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;margin-top:20px}
+#finishRoom progress{height:6px;width:100%;accent-color:var(--path)}
+#finishRoom .fmSide{background:var(--bg-input);border:1px solid var(--border);border-radius:18px;align-self:start;padding:16px}
+#finishRoom .fmLine{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding:10px 0;font-size:14px}
+#finishRoom .fmLine b{white-space:nowrap}
+#finishRoom .fmCurrent{color:var(--path);font-weight:700}
+#finishRoom .fmTime{font-family:var(--mono);font-size:26px;letter-spacing:-1px}
+#finishRoom .fmExcerpt{padding:14px 18px;border-inline-start:3px solid var(--path);background:var(--surface-2);border-radius:2px 14px 14px 2px}
+#finishRoom details{padding:8px;margin:6px 0;border-radius:10px;box-shadow:none;font-size:14px}
+#finishRoom small{display:block;margin:8px auto 8px 0;font-size:13px;color:var(--muted)}
+#finishRoom audio{width:100%}
+@media(max-width:680px){
+ #finishRoom{width:100vw;max-height:100dvh;height:100dvh;border:0;border-radius:0}
+ #finishRoom .fmBody{flex:auto;padding:16px}
+ #finishRoom .fmGrid{display:flex;flex-direction:column-reverse;gap:14px}
+ #finishRoom .fmSide{width:100%}
+ #finishRoom :is(header,footer){padding:10px 16px}
+ #finishRoom header{padding-top:max(10px,env(safe-area-inset-top))}
+ #finishRoom footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ #finishRoom .fmSave{max-width:120px}
+ #finishRoom button{padding:9px 12px}
+}
+#finishRoom button.fmRecording{border-color:var(--urgent);box-shadow:0 0 0 5px color-mix(in srgb,var(--urgent) 20%,transparent)}
+#finishRoom button.fmRecording:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--urgent);margin-right:8px}

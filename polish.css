@@ -1,0 +1,142 @@
+/* Workspace shell. Keep guest, voice and keyboard actions reachable. */
+html[data-theme=light] {
+ --bg:#fcfcfb; --surface:#fff; --surface-2:#f1f3f2; --border:#dfe3e2;
+ --muted:#58635f; --ink:#16221e; --bg-input:#fafbf9; --path:#11664f;
+ --live:#087251; --side:#f1f3f2; --wash:#e3f3ec; --lift:#1f3c3012;
+}
+html[data-theme=dark],html:not([data-theme]) {
+ --bg:#101716; --surface:#192321; --surface-2:#24322e; --border:#354540;
+ --ink:#f3f7f4; --muted:#b2bfb9; --path:#81e6be; --bg-input:#13201c;
+ --side:#151f1d; --wash:#203e32; --lift:#0004;
+}
+body:not(.arrival){background:var(--bg);font-family:"Plus Jakarta Sans","Anek Indic",system-ui,sans-serif}
+body:not(.arrival)::before,.appbar nav::before{display:none}
+body:not(.arrival) main {max-width:min(1170px,calc(100% - 54px))}
+.appbar nav{height:auto;padding:12px 24px}
+.appbar nav .right{margin-left:auto;gap:8px}
+.appbar #mode{font-size:13px;font-weight:600;gap:6px}
+.appbar #mode.live:before{box-shadow:0 0 0 4px var(--wash)}
+.appbar #avatar{width:40px;height:40px;min-width:40px;min-height:40px;color:var(--ink)}
+.appbar #about{font-size:13px;background:var(--surface);border:1px solid var(--border);padding-inline:14px}
+#toggleRail{display:none}
+@media(min-width:961px){
+ html:root {--rail:clamp(230px,19vw,286px)}
+ body.railClosed{--rail:0px}
+ body.railClosed #rail{display:none}
+ .appbar nav #toggleRail{display:grid;place-items:center;width:44px;position:fixed;left:calc(var(--rail) - 54px);top:14px;border-radius:10px}
+ body.railClosed .appbar nav #toggleRail{left:12px}
+ .appbar{z-index:22}
+ #rail{background:var(--side);padding:14px 13px 16px;gap:22px}
+ #railTop{padding-inline:7px 40px}
+ #rail .brand{font-size:25px;letter-spacing:-.045em}
+ #rail .segments button,#rail #chatLaunch,#rail #railHelp{padding:10px 13px;min-height:45px;border-radius:11px;letter-spacing:-.02em;color:var(--ink);font:560 14px/1.3 "Plus Jakarta Sans",sans-serif}
+ #rail .segments button:hover,#rail #chatLaunch:hover,#rail #railHelp:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+ #rail .segments button[aria-pressed=true],body:has(#home:not([hidden])) #rail .segments #workspace,body:has(#deadlineDesk:not([hidden])) #rail .segments #deadlines,body:has(#historyView:not([hidden])) #rail .segments #history{
+    background:var(--surface);box-shadow:0 2px 4px var(--lift),inset 0 0 0 1px var(--border)
+ }
+ #rail #finishRail{color:var(--path)}
+ #rail #finishRail:not(:has(svg)):before{content:'◎';width:19px;text-align:center;font:23px/1 system-ui}
+ #railRecents{padding-top:8px}
+ #railRecents small{display:flex;align-items:center;justify-content:space-between;padding:0 0 2px 10px;text-transform:none;letter-spacing:0;font:600 13px "Plus Jakarta Sans",sans-serif}
+ #rail #searchPlans{width:40px;min-height:40px;display:grid;place-items:center;padding:0}
+ #searchPlans svg{width:17px}
+ #railRecents .planLine button:first-child{font:500 13px/1.3 "Plus Jakarta Sans",sans-serif;letter-spacing:-.01em;color:var(--ink)}
+ #railRecents .planLine:hover{background:var(--surface)}
+ #railEnd{border-top:1px solid var(--border);padding-top:9px}
+}
+#home .spread{max-width:800px;padding-top:clamp(6px,calc(16svh - 100px),98px);margin:0 auto 36px}
+#home .write .hero{display:flex;align-items:center;flex-direction:column;margin:0 auto 26px}
+#home .hero h1{font:670 clamp(30px,3vw,43px)/1.22 "Plus Jakarta Sans",sans-serif;letter-spacing:-.052em;text-wrap:balance;color:var(--ink)}
+#home .hero p{font:500 15px/1.6 "Plus Jakarta Sans",sans-serif;margin:10px auto 0;color:var(--muted)}
+#home .write #orb{margin:0 auto 8px;width:128px;height:86px}
+#home .write #orb span{height:42px;width:42px;color:#fff;background:#193f34;border-color:transparent;box-shadow:none}
+#home .write #orb span svg{width:22px;height:22px}
+#home .write #orb:is(:hover,[aria-pressed=true]) span{background:#b7471d;box-shadow:0 0 26px #ffa36585}
+#home .stack.surface:not(.sheet){background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 4px var(--lift),0 14px 34px var(--lift);padding:10px 14px 14px;border-radius:24px;transition:border-color .2s,box-shadow .2s}
+#home .stack.surface:not(.sheet):focus-within{border-color:color-mix(in srgb,var(--path) 60%,var(--border));box-shadow:0 0 0 3px var(--wash),0 12px 32px var(--lift)}
+#composer .responseRow label{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14px}
+#composer .responseRow label svg{width:17px;color:var(--path)}
+#composer #choose{background:var(--surface);font-size:14px;font-weight:550}
+#composer #choose:hover,#composer #choose[aria-expanded=true]{background:var(--surface-2)}
+#composer .editor #input{font-family:inherit;line-height:1.55;background:transparent;color:var(--ink);padding-left:6px;border:0;resize:none;max-height:min(280px,35dvh)}
+#composer .editor #input::placeholder{color:var(--muted);opacity:1}
+#composer .tools button:not(#go):not(.active){background:transparent;color:var(--muted);border-radius:12px}
+#composer .tools button:not(#go):not(.active):hover{background:var(--surface-2);color:var(--ink)}
+#composer .tools #go,#workroom #askNow,#workroom #finishRoom,#taskChat{background:var(--path);color:var(--bg);border-radius:14px;box-shadow:none}
+#composer .tools #go:hover{filter:brightness(1.1)}
+#home #status:not(:empty){padding:10px 4px 0;margin-top:9px;border-top:1px solid var(--border);font:500 12px/1.5 "Plus Jakarta Sans",sans-serif}
+#home #status.error{color:var(--urgent)}
+#home #lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px auto}
+#home #lanes button{align-items:center;min-height:58px;gap:8px;text-align:left;padding:10px 9px;border-radius:15px;border:1px solid transparent;background:transparent}
+#home #lanes button:hover{border-color:var(--border);background:var(--surface)}
+#home #lanes button>svg{display:none}
+#home #lanes button i{background:var(--surface-2);color:var(--muted);padding:8px;border-radius:11px}
+#home #lanes #finishLaunch{color:var(--path);background:var(--wash)}
+#home #lanes #finishLaunch i{background:var(--path);color:var(--bg)}
+#home #lanes strong{font:650 14px/1.38 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+#home #lanes small{font:500 12px/1.4 "Plus Jakarta Sans",sans-serif;color:var(--muted)}
+#home #progressDock:not([hidden]){margin:4px 0 20px;background:var(--surface-2);border:0;font-size:14px}
+#home #exampleMenu,#home #walkthrough{border:0;box-shadow:none;margin:0 auto;text-align:center;color:var(--muted);background:transparent;padding:0}
+#home #exampleMenu summary,#home #walkthrough summary{font-weight:550;font-size:14px;cursor:pointer;min-height:44px;padding:12px 6px}
+#home #exampleMenu summary:hover,#home #walkthrough summary:hover{color:var(--ink)}
+#home #samples{margin-top:4px;gap:8px}
+#home #samples button{border:1px solid var(--border);background:var(--surface);font-size:13px;line-height:1.4;padding:6px 10px;white-space:normal}
+#home #samples button:hover{border-color:var(--path)}
+#home #samples strong{font-size:13px}
+#home #walkthrough{margin-top:6px}
+#home .tiles section,#home #services,.outDeck,.moveCard{box-shadow:none}
+#home .engineTitle{margin-top:24px}
+#rescueIntent{color:var(--path);font-size:14px;padding:8px}
+@media(max-width:960px){
+ .appbar nav{padding:8px 16px;min-height:60px}
+ body .dock{box-shadow:0 3px 16px var(--lift);border-radius:22px}
+ body .dock button{border-radius:16px;font-size:12px}
+ body .dock button[data-nav=mic]{width:46px;height:46px;border-radius:50%}
+ #home #lanes button{flex-direction:row;text-align:left}
+}
+@media(max-width:760px){
+ body:not(.arrival) main{max-width:calc(100% - 28px)}
+ #home .spread{padding-top:clamp(2px,3svh,25px);margin-bottom:16px}
+ #home .hero h1{font-size:clamp(23px,6.1vw,34px)}
+ #home .hero p{font-size:14px;max-width:35ch;line-height:1.45}
+ #home .write .hero{margin-bottom:18px}
+ #home .write #orb{height:66px;width:98px;margin-bottom:5px}
+ #home .write #orb span{width:36px;height:36px}
+ #home .stack.surface:not(.sheet){padding:7px 10px 11px;border-radius:19px}
+ #composer #choose{padding:0 6px}
+ #composer .editor #input{font-size:16px}
+ #composer .tools{gap:4px}
+ #composer .tools #go{font-size:14px}
+ #home #lanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px auto}
+ #home #lanes button{border-color:var(--border);border-radius:13px;background:var(--surface);min-height:54px;gap:7px;padding:7px}
+ #home #lanes button i{padding:6px;border-radius:9px}
+ #home #lanes button i svg{width:17px;height:17px}
+ #home #lanes button strong{font-size:13px}
+ #home #lanes small{display:none}
+ #home #progressDock:not([hidden]){font-size:13px;margin:4px 0 12px}
+ #home #samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #home #samples button{padding-inline:4px}
+ #home #samples button:last-child:nth-child(odd){grid-column:1/-1}
+ #home .stack.sheet{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ #home #status:not(:empty){font-size:12px}
+ .appbar nav .right{gap:4px}
+ .appbar #about{display:none}
+ .appbar .brand{font-size:21px}
+ .appbar #mode{font-size:12px}
+ #results,#workroom,.outDeck,.moveCard,.sv-plan{overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+ .appbar nav{padding-inline:10px}
+ .appbar .brand{font-size:19px;gap:5px}
+ .appbar #mode{font-size:11px;padding-inline:6px}
+ #home #lanes button strong{font-size:12px}
+ body .dock button[data-nav]{font-size:10px}
+}
+@media(max-width:960px) and (pointer:coarse){
+ body:has(input:focus,textarea:focus) .dock{display:none}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #home .write .hero{flex-direction:row;justify-content:center;gap:12px}
+ #home .write #orb{margin:0;width:88px;height:59px}
+ #home .hero p{display:none}
+}
