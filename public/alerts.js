@@ -35,7 +35,7 @@ export function accountPanel(event,create=false){
  function signUp(create){
   content.replaceChildren();status.textContent=''
   heading.textContent=create?'Create account':'Sign in'
-  node('p','One login for plans, Work chat, Finish Mode and reminders. Work stays on this device. Keep your password safe because there is no email recovery.',content)
+  node('p','One login for plans, Work chat, Finish Mode and reminders. Enable sync to save work to Supabase across devices. Keep your password safe because there is no email recovery.',content)
   const form=node('form','',content)
   const name=input(form,'Username','text')
   name.pattern='[a-zA-Z0-9_]{3,24}';name.placeholder='3–24 letters, numbers or _'
@@ -65,16 +65,18 @@ export function accountPanel(event,create=false){
   const later=new Date(Date.now()+600000)
   const local=new Date(later.getTime()-later.getTimezoneOffset()*60000).toISOString().slice(0,16)
   const when=input(content,'Local date and time','datetime-local',event?.date&&event.date>local.slice(0,10)?event.date+'T09:00':local)
-  const add=button('Notify this phone',async()=>{
-   if(!label.value.trim()||!(Date.parse(when.value)>Date.now()))throw Error('Enter a title and a future time.')
+  const schedule=async(test=false)=>{
+   if(!test&&(!label.value.trim()||!(Date.parse(when.value)>Date.now())))throw Error('Enter a title and a future time.')
    if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in device settings first.')
    const reg=await navigator.serviceWorker.register('./sw.js')
    await navigator.serviceWorker.ready
    const device=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
-   const result=await request('add',{device,label:label.value.trim(),due:new Date(when.value).toISOString()})
+   const result=await request('add',{device,label:test?'Suvadu reminder test':label.value.trim(),due:new Date(test?Date.now()+60000:when.value).toISOString()})
    if(!result.ok)throw Error('Please sign in again.')
-   await refresh();status.textContent='Reminder scheduled on this device.'
-  },content)
+   await refresh();status.textContent=test?'Close the app now. Expect a test in about 1-2 minutes.':'Reminder scheduled on this device.'
+  }
+  const add=button('Notify this phone',()=>schedule(),content)
+  const testButton=button('Test closed-app reminder',()=>schedule(true),content)
   add.className='svConfirm'
   button('Save as calendar alert',()=>{
    const start=Date.parse(when.value)
@@ -92,7 +94,7 @@ export function accountPanel(event,create=false){
    status.textContent='Open the file in Calendar and confirm the alert time.'
   },content)
   if(!key||!('PushManager' in window)||!('Notification' in window)||!('serviceWorker' in navigator)){
-   add.disabled=true
+   testButton.disabled=add.disabled=true
    node('p',!key?'Push service is not configured.':'Use Chrome on Android or open Suvadu from your iPhone Home Screen on iOS 16.4 or newer.',content)
   }
   node('h3','Scheduled · '+items.length,content)

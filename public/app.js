@@ -323,12 +323,12 @@ function openKit(kit){
   if(!kit.example){
     try{
       Object.assign(kit,savePlan(localStorage,kit))
-      studio.toast('Plan saved on this device',()=>{
+      studio.toast('Plan saved',()=>{
         try{
           removePlan(localStorage,kit.id)
           delete kit.id
           window.dispatchEvent(new Event('storage'))
-          if(current===kit){$('keepPlan').textContent='Save on this device';$('savedStatus').textContent='Automatic save undone.'}
+          if(current===kit){$('keepPlan').textContent='Save plan';$('savedStatus').textContent='Automatic save undone.'}
           if(!$('deadlineDesk').hidden)showDeadlines()
           if(!$('historyView').hidden)studio.history()
         }catch{studio.toast('Could not undo. Remove the plan in History.')}
@@ -382,7 +382,7 @@ function render(kit){
   $('proofHint').textContent=live?'Token Factory finds related lines. Prism checks timing. Each sends this notice to Sarvam.':'Private keyword search · Connect Sarvam for meaning-based search and deadline checks.'
   current=kit
   $('deadlineDesk').hidden=true
-  $('keepPlan').textContent=kit.id?'Update saved plan':'Save on this device'
+  $('keepPlan').textContent=kit.id?'Update saved plan':'Save plan'
   $('savedStatus').textContent=''
   $('readDraft').hidden=!live
   $('sampleEdit').hidden=!kit.example
@@ -488,9 +488,9 @@ $('keepPlan').onclick=()=>{
   try{
     Object.assign(current,savePlan(localStorage,current))
     window.dispatchEvent(new Event('storage'))
-    studio.toast('Plan saved on this device')
+    studio.toast('Plan saved')
     $('keepPlan').textContent='Update saved plan'
-    $('savedStatus').textContent='Saved in this browser. Open My deadlines to find it.'
+    $('savedStatus').textContent='Saved in workspace. Open My deadlines to find it.'
   }catch(error){$('savedStatus').textContent=error.message==='Your list is full. Remove a plan before saving another.'?error.message:'Could not save in this browser. Try downloading the checklist instead.'}
 }
 
@@ -628,7 +628,7 @@ function showDeadlines(){
       download('suvadu-upcoming.ics',calendar(unique,studio.settings().lead),'text/calendar;charset=utf-8')
     }
   }
-  if(!plans.length)add('savedPlans','p','Create a plan or try an example, then choose Save on this device.')
+  if(!plans.length)add('savedPlans','p','Create a plan or try an example, then choose Save plan.')
   for(const plan of plans){
     const row=add('savedPlans','div','')
     row.className='saved-row'

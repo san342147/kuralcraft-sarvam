@@ -49,7 +49,7 @@ if(inside){
     if(user){
       github.hidden=true;guest.hidden=true
       el('wHint').textContent='Signed in with '+(user.provider==='github'?'GitHub':'Suvadu')
-      el('wPrivacy').textContent='Your workspace is saved separately on this device.'
+      el('wPrivacy').textContent='Manage workspace sync in your profile.'
       return
     }
     checking?.abort()
@@ -76,7 +76,7 @@ if(inside){
         label.textContent=account.login?'Continue as @'+account.login:'Continue with GitHub'
         guest.hidden=Boolean(account.login)
         el('wHint').textContent=account.login?'You’re already signed in.':'Choose how to enter your workspace.'
-        el('wPrivacy').textContent='Each workspace stays on this device. Use a Suvadu account for phone alerts.'
+        el('wPrivacy').textContent='Use a Suvadu account for cloud sync and phone alerts.'
         if(account.login&&access.open)github.focus()
       })
   }

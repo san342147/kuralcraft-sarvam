@@ -38,13 +38,21 @@ export async function alerts(req,res,send){
   if(req.method!=='POST'||(action!=='deliver'&&(req.headers.origin!==origin||req.headers['x-folio']!=='1')))return send(403,{error:'Open Suvadu to continue.'})
   let buf=''
   req.setEncoding('utf8')
-  for await(const part of req){buf+=part;if(buf.length>6000)return send(413,{error:'Request too large.'})}
+  for await(const part of req){buf+=part;if(buf.length>(action==='sync'?3200000:6000))return send(413,{error:'Request too large.'})}
   const data=JSON.parse(buf)
   if(action==='deliver'){
    if(!keys||!/^[a-f\d-]{36}$/.test(data.code))return send(400,{})
    const item=await api('/rest/v1/rpc/take_alert','POST',{code:data.code})
    if(!item||!validDevice(item.device))return send(404,{})
-   await webpush.sendNotification(item.device,JSON.stringify({title:item.label,id:item.id}),{vapidDetails:keys,TTL:3600,urgency:'high',timeout:10000})
+   for(let attempt=0;;attempt++){
+    try{
+      await webpush.sendNotification(item.device,JSON.stringify({title:item.label,id:item.id}),{vapidDetails:keys,TTL:3600,urgency:'high',timeout:10000})
+      break
+    }catch(err){
+     if(attempt>=2||(err.statusCode<500&&err.statusCode!==429))throw err
+     await new Promise(resolve=>setTimeout(resolve,1500*(attempt+1)))
+    }
+   }
    return send(200,{ok:true})
   }
   if(action==='logout'){
@@ -72,6 +80,17 @@ export async function alerts(req,res,send){
    session(d);token=d.access_token
   }
   if(!token)return send(200,{username:null})
+  if(action==='sync'){
+   const {account,field,content,previous,stamp}=data
+   if(!/^[a-f0-9-]{36}$/.test(account))return send(400,{error:'Missing account'})
+   if(field===undefined){
+    const rows=await api('/rest/v1/workspace_data?select=slot,value,rev&owner=eq.'+account,'GET',undefined,token)
+    return send(200,{rows})
+   }
+   if(typeof field!=='string'||(content!==null&&typeof content!=='string')||!stamp)return send(400,{error:'Invalid data'})
+   const saved=await api('/rest/v1/rpc/sync_slot','POST',{account,field,content,previous,stamp},token)
+   return send(200,{saved})
+  }
   if(action==='identity'){
    const user=await api('/auth/v1/user','GET',undefined,token)
    return send(200,{username:user.email.split('@')[0],id:user.id})

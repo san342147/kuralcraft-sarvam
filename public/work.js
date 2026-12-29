@@ -14,10 +14,10 @@ export function workspace({$:outside,post,plan,language,live,download}){
  <div class="roomRow"><button id="dictation">Speak</button><label><input id="includePad" type="checkbox"> Include my work</label><button id="askNow">Send ↑</button></div>
  <small role="status" id="roomStatus"></small></div></section>
  <section class="notebook"><div class="roomRow"><strong>My work</strong><button id="startRoom">Start 2 min</button><button id="resetRoom">Reset</button></div>
- <textarea maxlength="4000" id="pad" aria-label="My working draft" placeholder="Write the first sentence here. Your notes stay in this browser unless you include them in a message."></textarea>
+ <textarea maxlength="4000" id="pad" aria-label="My working draft" placeholder="Write the first sentence here. Include your notes to share them with the assistant."></textarea>
  <div class="roomRow"><button id="undoPad" disabled>Undo edit</button><button id="saveText">Download</button><button id="checkPad">Review my work</button></div>
  <details id="laterBox"><summary>${chevron}Park a distraction <span id="laterCount"></span></summary>
- <small>Private local notes — shared with Focus sprint, never sent to Sarvam.</small>
+ <small>Workspace notes — shared with Focus sprint, never sent to Sarvam.</small>
  <form id="laterForm" class="roomRow"><input id="laterText" type="text" aria-label="Distraction to revisit" placeholder="Remember this for later…" maxlength="240" required style="flex:1;min-width:110px;width:auto;height:44px;padding:8px;font-size:16px"><button>Park</button></form>
  <div id="laterList"></div></details>
  <div id="checkpoint"></div><button id="saveChatPause">Save progress & pause</button><button id="eraseRoom">Delete chat</button></section></div>`
@@ -154,7 +154,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
    room=next;pad.value=room.draft||'';ask.value=room.pending||'';undo=null;$('undoPad').disabled=true
    $('laterBox').open=false;$('laterText').value='';later()
    $('includePad').checked=false;showPad(false);menu();paint();checkpoint();reset()
-   tell(live()?'Sarvam 105B · Saved in this browser. Avoid sensitive details.':'Offline · use My work and timer. Chat needs live access.')
+   tell(live()?'Sarvam 105B · Saved in workspace. Avoid sensitive details.':'Offline · use My work and timer. Chat needs live access.')
  }
  function create(goal='',planId=''){
    if(rooms.length>=20){tell('Delete a chat to make room for another.');return}
@@ -228,7 +228,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
      room.messages.push({role:'user',text:question},{role:'assistant',text:answer.reply,...answer})
      room.messages=room.messages.slice(-60)
      ask.value='';$('includePad').checked=false;rooms=[room,...rooms.filter(x=>x!==room)]
-     persist();menu();paint();tell('Saved on this device · Only the last 6 messages are sent for context.')
+     persist();menu();paint();tell('Saved in workspace · Only the last 6 messages are sent for context.')
    }catch(e){if(serial===id){paint();tell(e.message+' Your question is ready to retry.')}}
    finally{if(id===serial){pending=false;ask.disabled=false;$('askNow').disabled=false}}
  }

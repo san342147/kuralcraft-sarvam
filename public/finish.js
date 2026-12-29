@@ -26,7 +26,7 @@ export function setupFinish({post,live,language,studio}){
   function save(){
     try{
       localStorage.setItem(key,JSON.stringify(session))
-      dialog.querySelector('.fmSave').textContent='Saved on this device'
+      dialog.querySelector('.fmSave').textContent='Saved in workspace'
     }catch{dialog.querySelector('.fmSave').textContent='Storage full · copy your work'}
   }
   function cancel(){
@@ -323,7 +323,7 @@ export function setupFinish({post,live,language,studio}){
     }catch{}
     dialog.showModal()
     if(session){
-      dialog.querySelector('.fmSave').textContent='Saved on this device'
+      dialog.querySelector('.fmSave').textContent='Saved in workspace'
       render()
       if(goal&&goal!==session.goal){
         const b=button(body,'Start with this plan instead',()=>{formDraft=null;setup(goal.slice(0,500))})

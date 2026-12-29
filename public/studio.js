@@ -104,7 +104,8 @@ export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
     if(!hostedAlerts)return
     if(user){
       el(parent,'strong','@'+user.login+' · '+(user.provider==='github'?'GitHub':'Suvadu'))
-      el(parent,'p','Plans, chats, progress and settings are separate for this account on this device.')
+      if(localStorage.syncPanel)localStorage.syncPanel(parent)
+      else el(parent,'p','This workspace stays on this device.')
       if(user.provider==='suvadu')btn(parent,'Phone reminders',()=>accountPanel())
       btn(parent,'Sign out',()=>signOut().catch(e=>toast(e.message)))
     }else{
@@ -121,7 +122,7 @@ export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
 
     const accountPanel=el(body,'section')
     accountPanel.id='accountPanel';identity(accountPanel)
-    el(body,'p','Stored locally in your browser · '+($('mode')?.textContent||'Private mode'))
+    el(body,'p','Workspace · '+($('mode')?.textContent||'Private mode'))
     const stats=el(body,'div','','sv-grid')
     const total=k=>Object.values(state.days).reduce((n,d)=>n+d[k],0)
     const xp=10*total('task')+total('minute')+5*total('notice')
@@ -178,7 +179,7 @@ export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
       a.download='suvadu-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
     })
     btn(controls,'Clear history',()=>{
-      if(!confirm('Remove all saved plans, work chats, drafts and recent history? This also clears upcoming reminders.'))return
+      if(!confirm('Remove all saved plans, work chats, drafts and recent history? This affects synced devices. Scheduled phone alerts must be cancelled separately.'))return
       try{localStorage.removeItem('suvadu.saved-plans.v1');localStorage.removeItem('suvadu.park.v1');localStorage.removeItem('suvadu.work.v1');window.dispatchEvent(new Event('workclear'));recent.length=0;reset();dialog.close();toast('History cleared.')}
       catch{toast('Unable to clear history.')}
     })
@@ -206,7 +207,7 @@ export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
     const description=el(confirm,'p')
     description.id='removalText'
     el(description,'strong','“'+kit.title+'”')
-    description.append(kit.id?'will be permanently removed from this device.':'will be removed from this session.')
+    description.append(kit.id?'will be permanently removed from this workspace.':'will be removed from this session.')
     const actions=el(confirm,'div')
     const cancel=btn(actions,'Cancel',()=>confirm.close())
     const refresh=()=>{
@@ -221,7 +222,7 @@ export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
       const active=id&&current?.id===id
       if(active){
         delete current.id
-        $('keepPlan').textContent='Save on this device'
+        $('keepPlan').textContent='Save plan'
         $('savedStatus').textContent='This plan is no longer saved.'
       }
       confirm.close();refresh()

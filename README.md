@@ -123,7 +123,7 @@ Try “Submit the report tomorrow. Bring your ID card. Lunch is free.” in conn
 
 1. Choose **Make my plan**, then **Check deadline**. [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks the main action and whether the timing is explicit. In our live test it identified a submission with relative timing. Confirm the actual date before scheduling.
 2. Ask “What identification is needed?” and select **Find evidence**. [Token Factory embeddings](https://docs.sarvam.ai/api/token-factory/embeddings-api) ranked “Bring your ID card.” first in our live test. The browser displays exact lines, which may still be irrelevant. Both tools send the original input to Sarvam on demand. Demo Preview searches keywords locally.
-3. Use **Save on this device**, then open **Focus**. Work on the first unfinished task, pause as needed, then choose the task checkbox to save progress and advance. Keep the tab open for the timer.
+3. Use **Save plan**, then open **Focus**. Work on the first unfinished task, pause as needed, then choose the task checkbox to save progress and advance. Keep the tab open for the timer.
 
 Run `node verify-services.js --live` with Connect.cmd running for a billable check of document extraction, planning, translation and a speech round trip. If the generated checklist misses the selected Indian script, use the translation option and review the result.
 
@@ -156,7 +156,7 @@ Calendar entries are **all-day events**. For the lab example, set the 10 AM aler
 
 ## Keep track on your phone
 
-Use your browser’s **Install App** or **Add to Home Screen** command. After an online visit, the private planner and saved plans can open offline. **Save on this device** stores the plan, source and draft in this browser. Open **Deadlines** to revisit saved plans and export upcoming dates. Clearing browser data removes saved plans. **History** includes saved plans and temporary plans for this tab.
+Use your browser’s **Install App** or **Add to Home Screen** command. After an online visit, the private planner and saved plans can open offline. **Save plan** stores the plan, source and draft in this browser. Open **Deadlines** to revisit saved plans and export upcoming dates. Clearing browser data removes local copies. **History** includes saved plans and temporary plans for this tab.
 
 <details><summary>Earlier build checkpoints</summary>
 
@@ -179,7 +179,11 @@ The default server listens on loopback. For an HTTPS phone demo, deploy render.y
 
 ## Phone reminders
 
-Choose **Enter Suvadu → Create account** or **Sign in to Suvadu**. Your account opens the full workspace. Open **Profile → Phone reminders** to manage alerts. Save your password securely. These accounts use internal aliases without email recovery. Reminders are stored online. Plans, chats, study sessions, progress and preferences are separated by account in the current browser. Existing unscoped data stays in the guest workspace.
+Choose **Enter Suvadu → Create account** or **Sign in to Suvadu**. Your account opens the full workspace. Open **Profile → Phone reminders** to manage alerts. Save your password securely. These accounts use internal aliases without email recovery. Reminders are stored online. Plans, chats, study sessions, progress and preferences are separated by account in the current browser. Guest and GitHub work stays local.
+
+Choose **Profile → Enable cloud sync** on each device with the same Suvadu username. This copies saved plans including source text, Work chats and drafts, parked notes, Finish Mode, progress and preferences to Supabase. Reload to receive updates. Changes upload after a short pause. Simultaneous edits to a section require choosing a version on reload. Keep a local export before switching devices. The limit is 1.5 MB per section. Apply workspace.sql after reminders.sql on a new deployment.
+
+Choose **Phone reminders → Test closed-app reminder**, allow notifications and close the app. The test targets only the device that schedules it.
 
 Open **Dates → Set phone alert** or enter a title and time yourself. Allow notifications on the receiving device. On iOS 16.4 or newer, launch from the Home Screen. For a calendar fallback, import the downloaded file and check the alarm. Cancel pending reminders before leaving a shared phone. Signing out alone does not stop alerts.
 

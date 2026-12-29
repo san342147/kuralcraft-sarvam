@@ -295,7 +295,7 @@ export function setupCommands({$,post,recommendations,render,live,output,studio,
       const target=active()
       if(!target)return message('Open a plan first.')
       if(action==='voice'){output.select(4);off();return}
-      return ask('Save this plan on this device?',()=>{if(active()===target){$('keepPlan').click();message($('savedStatus').textContent||'Check the save status in your plan.')}})
+      return ask('Save this plan?',()=>{if(active()===target){$('keepPlan').click();message($('savedStatus').textContent||'Check the save status in your plan.')}})
     }
     if(action==='start'&&!active()){
       if($('home').hidden)return message('Open Plan first to start a focus sprint.')

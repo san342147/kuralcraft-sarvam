@@ -23,7 +23,9 @@ export function switchWorkspace(path){
  }else if(!path&&!location.hash)location.reload()
  else location.replace('/'+path)
 }
+let cloud
 export async function signOut(){
+ if(cloud)await cloud.flush()
  const endpoint=user?.provider==='github'?'/auth/logout':'/alerts/logout'
  const r=await fetch(endpoint,{method:'POST',headers:{'X-Folio':'1'},body:'{}'})
  if(!r.ok)throw Error('Could not sign out. Please retry.')
@@ -44,6 +46,11 @@ export async function startWorkspace(){
  if(!hosted)return
  user=await identify()
  workspaceStore=scopedStorage(browserStore,user?.id)
+ if(user?.provider==='suvadu'){
+  const {connect}=await import('./sync.js')
+  cloud=await connect(workspaceStore,user)
+  workspaceStore=cloud
+ }
  window.addEventListener('storage',e=>{if(e.key===marker)location.reload()})
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
  document.addEventListener('visibilitychange',async()=>{
