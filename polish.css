@@ -203,12 +203,12 @@ html :disabled{opacity:.42!important;border-color:transparent!important;outline:
 @media(forced-colors:active){html :focus-visible{outline:2px solid Highlight!important}}
 
 /* Native script labels must work without installed system fonts. */
-@font-face{font-family:"Anek Indic";src:url("./anek-devanagari.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+900-97f}
-@font-face{font-family:"Anek Indic";src:url("./anek-bangla.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+980-9ff}
-@font-face{font-family:"Anek Indic";src:url("./anek-gurmukhi.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+a00-a7f}
-@font-face{font-family:"Anek Indic";src:url("./anek-gujarati.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+a80-aff}
-@font-face{font-family:"Anek Indic";src:url("./anek-odia.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+b00-b7f}
-@font-face{font-family:"Anek Indic";src:url("./anek-tamil.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+b80-bff}
-@font-face{font-family:"Anek Indic";src:url("./anek-telugu.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c00-c7f}
-@font-face{font-family:"Anek Indic";src:url("./anek-kannada.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c80-cff}
-@font-face{font-family:"Anek Indic";src:url("./anek-malayalam.woff2?v=963e3bee6cfa") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+d00-d7f}
+@font-face{font-family:"Anek Indic";src:url("./anek-devanagari.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+900-97f}
+@font-face{font-family:"Anek Indic";src:url("./anek-bangla.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+980-9ff}
+@font-face{font-family:"Anek Indic";src:url("./anek-gurmukhi.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+a00-a7f}
+@font-face{font-family:"Anek Indic";src:url("./anek-gujarati.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+a80-aff}
+@font-face{font-family:"Anek Indic";src:url("./anek-odia.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+b00-b7f}
+@font-face{font-family:"Anek Indic";src:url("./anek-tamil.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+b80-bff}
+@font-face{font-family:"Anek Indic";src:url("./anek-telugu.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c00-c7f}
+@font-face{font-family:"Anek Indic";src:url("./anek-kannada.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c80-cff}
+@font-face{font-family:"Anek Indic";src:url("./anek-malayalam.woff2?v=9d200afaef70") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+d00-d7f}

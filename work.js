@@ -1,4 +1,4 @@
-import {parked,storeNotes} from './progress.js?v=963e3bee6cfa'
+import {parked,storeNotes} from './progress.js?v=9d200afaef70'
 export function workspace({$:outside,post,plan,language,live,download}){
  const box=document.createElement('dialog')
  box.id='workroom'

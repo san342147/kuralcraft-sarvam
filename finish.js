@@ -1,4 +1,4 @@
-import {regional} from './plan.js?v=963e3bee6cfa'
+import {regional} from './plan.js?v=9d200afaef70'
 
 const key='suvadu.finish.v1'
 const clock=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')

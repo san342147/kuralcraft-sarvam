@@ -1,5 +1,5 @@
 if(location.hostname==='san342147.github.io'&&navigator.onLine&&location.search!=='?offline'&&!location.hash)location.replace('https://suvadu-kuralcraft.onrender.com/')
-import {sprint} from './progress.js?v=963e3bee6cfa'
+import {sprint} from './progress.js?v=9d200afaef70'
 const workspace=()=>['#app','#demo'].includes(location.hash)||location.hash.startsWith('#app/')||location.hash.startsWith('#share=')||location.search==='?offline'
 const inside=workspace()
 window.addEventListener('hashchange',()=>{
@@ -8,10 +8,56 @@ window.addEventListener('hashchange',()=>{
 if(inside){
   document.getElementById('welcome').remove()
   document.body.classList.remove('arrival')
-  import('./app.js?v=963e3bee6cfa')
+  import('./app.js?v=9d200afaef70')
 }else{
   document.title='Suvadu | Less later. More now.'
   const el=id=>document.getElementById(id)
+  const access=el('wAccess'),github=el('wGitHub'),guest=el('wGuest')
+  let checking
+  function checkAccount(){
+    checking?.abort()
+    checking=new AbortController()
+    const signal=checking.signal
+    github.removeAttribute('href')
+    github.setAttribute('aria-disabled','true')
+    const label=github.querySelector('span')
+    label.textContent='Checking GitHub access…'
+    const request=checking,timeout=setTimeout(()=>request.abort(),6000)
+    fetch('/auth/me',{cache:'no-store',signal})
+      .then(res=>res.ok?res.json():null)
+      .catch(()=>null)
+      .then(account=>{
+        clearTimeout(timeout)
+        if(signal!==checking.signal)return
+        if(!account?.enabled){
+          label.textContent='GitHub sign-in unavailable'
+          el('wPrivacy').textContent='Guest access is still available. Plans stay in this browser.'
+          return
+        }
+        github.removeAttribute('aria-disabled')
+        github.href=account.login?'#app':'/auth/github'
+        label.textContent=account.login?'Continue as @'+account.login:'Continue with GitHub'
+        guest.hidden=Boolean(account.login)
+        el('wHint').textContent=account.login?'You’re already signed in.':'Choose how to enter your workspace.'
+        el('wPrivacy').textContent=account.login?'Plans stay in this browser. Sign out in your profile to use guest mode.':'GitHub verifies your username. Plans stay in this browser with either option.'
+        if(account.login&&access.open)github.focus()
+      })
+  }
+  for(const button of document.querySelectorAll('#welcome [data-enter]')){
+    button.onclick=()=>{
+      guest.hidden=false
+      el('wHint').textContent='Choose how to enter your workspace.'
+      el('wPrivacy').textContent='Plans stay in this browser.'
+      access.showModal()
+      checkAccount()
+    }
+  }
+  el('wClose').onclick=()=>access.close()
+  access.onclick=event=>{
+    if(event.target!==access)return
+    const rect=access.getBoundingClientRect()
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)access.close()
+  }
   const tasks=[
     ['Write a two-page abstract','Name the main finding','Sketch the method','Draft the conclusion','Type “We found that…” and finish it once.','Close every tab except your document. Type your project title.','Write three keywords for your result.'],
     ['Prepare for an interview','Pick one project','Describe your contribution','Practise your introduction','Say “I built…” and describe one thing you made.','Silence notifications and read the first job requirement aloud.','Write one question for the interviewer.'],
@@ -25,7 +71,7 @@ if(inside){
     el('wDial').style.setProperty('--progress',left*3+'deg')
     if(!left&&end)finish()
     if(!left){clearInterval(tick);end=0}
-    el('wRun').textContent=end?'Pause':left===120?'Start timer ▶':left?'Resume':'Go again'
+    el('wRun').textContent=end?'Pause':left===120?'Start timer':left?'Resume':'Go again'
     el('wDone').textContent=!left?'Two minutes done. Check off your progress above.':''
   }
   function reset(){clearInterval(tick);end=0;left=120;draw()}

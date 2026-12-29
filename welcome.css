@@ -1,82 +1,124 @@
-body.arrival{display:block!important;margin:0!important;padding:0!important;background:#F7F6F3!important;overflow-x:clip}
+body.arrival{display:block!important;margin:0!important;padding:0!important;background:#f7f6f3!important;overflow-x:clip}
 body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!important}
-#welcome{--pen:#171614;--red:#C84B28;font:550 16px/1.55 "Plus Jakarta Sans",sans-serif;color:var(--pen);letter-spacing:0;color-scheme:light}
-#welcome :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:46px;text-decoration:none;color:inherit;font:750 15px/1.4 "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
-#welcome :is(a,button):hover{transform:translateY(-3px)}
-#welcome :focus-visible{outline:3px solid #1498ba;outline-offset:4px}
-#welcome :is(button,a.wInk,.wHot){padding:12px 21px;border:2px solid var(--pen);border-radius:14px;background:transparent}
-#welcome :is(.wInk,button[aria-pressed=true]){background:var(--pen);color:white}
-#welcome .wHot{background:#C84B28;color:#fff;box-shadow:0 5px 0 var(--pen);padding:16px 27px;font-size:17px}
-#welcome .wHot:hover{box-shadow:0 8px 0 var(--pen)}
-#welcome .wHot:active{transform:translateY(4px);box-shadow:none}
-#intro,#finish{background:radial-gradient(#7d55321b 1px,transparent 1.5px) 0 0/20px 20px,#F7F6F3}
-.wNav,.wPage,.wFinish{width:min(87%,1260px);margin:auto}
-.wNav,.wNavLinks,.wBtns{display:flex;align-items:center;gap:28px}
-.wNav{justify-content:space-between;padding:22px 0;border-bottom:1px solid #37261630}
-#welcome .wLogo{gap:10px;font-size:27px;letter-spacing:-1.5px;font-weight:800}
-.wPage{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;min-height:85svh;padding:86px 0}
-.wPage.wHero{min-height:calc(100svh - 160px);padding:42px 0;gap:0}
-.wArt{display:block;width:100%;max-height:69svh;object-fit:contain;filter:drop-shadow(0 16px 14px #64280a1a);animation:wFloat 6s ease-in-out infinite}
-#welcome small{font:700 13px/1.5 "JetBrains Mono",monospace;color:inherit;letter-spacing:.02em}
-#welcome h1,#welcome h2,#welcome h3{font:800 clamp(46px,5.1vw,83px)/1.06 "Plus Jakarta Sans",sans-serif;letter-spacing:-.065em;color:inherit;margin:22px 0;text-align:left;max-width:none}
-#welcome h1{font-size:clamp(60px,7.25vw,112px)}
-#welcome em{font:italic 1.23em/.87 "Instrument Serif",serif;color:var(--red);letter-spacing:-.04em}
-#welcome p{font:550 clamp(16px,1.35vw,21px)/1.65 "Plus Jakarta Sans",sans-serif;max-width:26em;margin:0 0 30px;color:inherit}
-.wBtns{gap:12px;flex-wrap:wrap}
-.wHero .wBtns,.wFinish .wBtns{gap:26px}
-.wStrip{background:#123631;color:#fff4d9;text-align:center;padding:20px 4%;font-size:clamp(15px,1.36vw,22px);word-spacing:8px}
-#steps{background:#cde8d9}
+#welcome{--pen:#201c19;--rust:#b53c1a;--fade:#625b55;--rule:#29221c20;--accent:#c84b28;color-scheme:light;color:var(--pen);font:500 16px/1.55 "Plus Jakarta Sans","Anek Indic",sans-serif;letter-spacing:0}
+#welcome :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;max-width:100%;text-decoration:none;color:inherit;font:700 15px/1.45 "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s,color .18s}
+#welcome :is(button,.wInk,.wHot,:where(#wGuest)){padding:12px 20px;border:1px solid var(--rule);border-radius:14px;background:#ffffffaa}
+#welcome :is(.wInk,button[aria-pressed=true]){background:var(--pen);border-color:transparent;color:white}
+#welcome .wHot{background:var(--accent);color:white;border-color:transparent;box-shadow:inset 0 1px 0 #ffffff30,0 5px 12px #a638161c;padding:15px 25px;font-size:16px}
+#welcome a svg,#welcome button svg{display:block;flex:none;width:19px;height:19px;pointer-events:none}
+#welcome svg:not([fill]){fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#welcome .wDown{transform:rotate(90deg)}
+#welcome .wUp{transform:rotate(-90deg)}
+.wSymbols{position:absolute}
+#welcome :is(a,button):active{transform:scale(.98)}
+.wNav,.wPage,.wFinish{width:min(88%,1216px);margin:auto}
+.wNav,.wNavLinks,.wBtns{display:flex;align-items:center;gap:32px}
+.wNav{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--rule)}
+#welcome .wLogo{font-size:25px;letter-spacing:-.06em;font-weight:800}
+#welcome .wNavLinks a{font-weight:600;color:#554d47}
+.wPage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8%;align-items:center;min-height:83svh;padding:90px 0}
+#intro{background:radial-gradient(ellipse at 76% 54%,#ffdfbe77,transparent 46%),#faf9f5}
+.wPage.wHero{min-height:calc(100svh - 166px);padding:clamp(42px,5.6vh,84px) 0;gap:1%}
+.wScene{position:relative;isolation:isolate}
+.wScene:before{content:"";position:absolute;inset:-5%;background:radial-gradient(#97663844 1px,transparent 1.4px) 0 0/18px 18px;mask-image:radial-gradient(closest-side,#000 50%,transparent);z-index:-1}
+.wArt{display:block;width:100%;aspect-ratio:1;max-height:65svh;object-fit:contain;filter:drop-shadow(0 18px 14px #79330719);animation:wFloat 7s ease-in-out infinite}
+#welcome small{display:block;font:600 12px/1.5 "JetBrains Mono",monospace;color:inherit;letter-spacing:.045em;text-transform:uppercase}
+#welcome .wBy{display:flex;gap:10px;align-items:center;color:#6a4536;font-size:clamp(10px,.9vw,12px);letter-spacing:.02em}
+.wBy span{height:1px;width:26px;background:#bb6f4c}
+#welcome h1,#welcome h2,#welcome h3{font:750 clamp(44px,5.25vw,80px)/1.05 "Plus Jakarta Sans",sans-serif;letter-spacing:-.055em;color:inherit;margin:22px 0;text-align:left;max-width:none}
+#welcome h1{font-size:clamp(62px,7.65vw,114px);line-height:1.09;margin:18px 0 28px;letter-spacing:-.065em;word-spacing:.055em}
+#welcome em{font:italic 400 1.16em/.92 "Instrument Serif",Georgia,serif;color:var(--rust);letter-spacing:-.04em}
+#welcome p{font:500 clamp(16px,1.31vw,20px)/1.65 "Plus Jakarta Sans",sans-serif;max-width:26em;margin:0 0 30px;color:var(--fade);text-wrap:pretty}
+.wBtns{gap:10px;flex-wrap:wrap}
+.wHero .wBtns,.wFinish .wBtns{gap:24px}
+.wStrip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px clamp(16px,2.8vw,52px);background:#f0ece3;border-block:1px solid var(--rule);color:#574c42;text-align:center;padding:25px 4%;font:600 clamp(16px,1.32vw,21px)/1.5 "Anek Indic","Plus Jakarta Sans",sans-serif}
+#steps{background:#f7f6f3}
 #rescue{background:#fae1cc}
 #rescue .wNote{grid-area:1/1}
 #welcome h3{font-size:clamp(26px,2.4vw,40px);letter-spacing:-.04em;line-height:1.24}
-.wPaper,.wNote{position:relative;background:#fffdf4;border:2px solid;border-radius:22px;box-shadow:7px 8px 0;padding:clamp(24px,3vw,52px)}
-.wPaper:before{content:"";position:absolute;left:35%;top:-15px;width:30%;height:32px;background:#f7bd58db;transform:rotate(-4deg)}
-#wList label{display:flex;align-items:center;gap:14px;min-height:54px;border-top:1px solid #33251332;cursor:pointer;font-size:17px;color:inherit}
-#wList input{appearance:auto;width:22px;height:22px;accent-color:#287759;margin:0}
+.wPaper,.wNote{position:relative;background:#fff;border:1px solid var(--rule);border-radius:24px;box-shadow:0 22px 48px -28px #5c3c224f,0 3px 5px #5c3c2208;padding:clamp(24px,3.2vw,52px)}
+.wPaper:before{content:"";position:absolute;left:35%;top:-14px;width:30%;height:28px;background:#f7bd58b0;transform:rotate(-4deg)}
+#wList label{display:flex;align-items:center;gap:14px;min-height:54px;border-top:1px solid var(--rule);cursor:pointer;font-size:17px;color:inherit}
+#wList input{appearance:none;display:grid;place-items:center;flex:none;width:21px;height:21px;border-radius:7px;background:white;border:1px solid #968f87;margin:0;cursor:pointer}
+#wList input:checked{background:#197149;border-color:transparent}
+#wList input:checked:before{content:"";width:10px;height:5px;border:solid white;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
 #wList label:has(:checked){text-decoration:line-through;color:#506854}
-.wPaper a{margin-top:15px}
-.wNote{background:#fff6d8;transform:rotate(-2deg)}
-.wEyes{font:bold 35px monospace;margin-bottom:20px}
-#sprint{background:#141417;color:#F7F6F3}
-#welcome #sprint button{border-color:#F7F6F3}
-#welcome #sprint .wHot{color:#141417;background:#F27652;box-shadow:none}
+#welcome :is(.wPaper a,#wLive){margin-top:15px;color:#9a3418}
+.wNote{background:#fff9ef;transform:rotate(-1.5deg)}
+#welcome .wNote h3{margin:32px 0}
+#sprint{background:#141417;color:#f7f6f3}
+#welcome #sprint p{color:#d6d6dc}
+#welcome #sprint button{border-color:#ffffff4a;color:white;background:#222226}
+#welcome #sprint .wHot{color:#141417;background:#ff986f;box-shadow:none}
 #wDone{margin-top:20px!important}
-#wDial{width:min(92%,420px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#F27652 var(--progress,360deg),#313136 0);display:grid;place-items:center;margin:auto;box-shadow:0 0 80px #ff76421f}
-#wDial>div{background:#141417;border-radius:50%;width:93%;height:93%;display:grid;align-content:center;text-align:center}
-#wClock{font:700 clamp(44px,7vw,110px)/1.35 "JetBrains Mono",monospace;letter-spacing:-.08em}
-.wFinish{text-align:center;padding:120px 0;min-height:70svh;display:grid;justify-items:center;align-content:center}
-#welcome .wFinish h2{text-align:center}
-.wFinish .wBtns{justify-content:center}
-#finish .wNav{border-top:1px solid #33251332;font-size:13px}
-@keyframes wFloat{50%{transform:translateY(-9px) rotate(1deg)}}
-@media(max-width:800px){
-.wNavLinks{display:none}.wNav{padding:14px 0;gap:6px}
-#welcome .wLogo{font-size:22px;gap:7px}.wLogo img{width:31px;height:31px}
-#welcome :is(button,a.wInk,.wHot){padding:11px 14px;font-size:14px}
-.wPage{grid-template-columns:1fr;gap:44px;padding:72px 0;min-height:auto;width:min(88%,540px)}
-.wPage.wHero{padding:26px 0 46px;text-align:center;min-height:auto}
-.wArt{grid-row:1;width:min(80%,315px);height:clamp(190px,33svh,310px);margin:auto}
-#welcome .wHero h1{text-align:center;font-size:clamp(48px,14vw,76px);margin:14px 0 18px}
-#welcome small{font-size:11px}
-.wHero .wBtns{justify-content:center;gap:14px}
-#welcome .wHero p{margin:0 auto 22px}
-#rescue .wNote{grid-area:auto}
-.wStrip{word-spacing:2px;padding:16px}
-.wFinish{padding:82px 0}
-#wClock{font-size:16vw}
-#wList label{font-size:15px}
-}
-@media(prefers-reduced-motion:reduce){.wArt{animation:none}}
-
-#wLive{display:inline-block;margin-top:24px}
+#wDial{width:min(92%,420px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#f27652 var(--progress,360deg),#313136 0);display:grid;place-items:center;margin:auto;box-shadow:0 0 80px #ff76421f}
+#wDial>div{background:#141417;border-radius:50%;width:95%;height:95%;display:grid;align-content:center;text-align:center}
+#wClock{font:600 clamp(44px,6.6vw,100px)/1.35 "JetBrains Mono",monospace;letter-spacing:-.08em}
 #wProgress,#wFeedback{font-size:14px;margin:16px 0;color:#ffcca3}
 #wPark,#wNotes,#wLinks{display:flex;gap:10px;flex-wrap:wrap}
 #wPark input{flex:1;min-width:120px;border-radius:14px;background:#fff8ec;color:#141417;font:inherit;font-size:16px;padding:12px}
-#welcome #wPark button,#welcome #wNotes button{color:white}
-#welcome #wNotes button{margin-top:10px;overflow-wrap:anywhere;max-width:100%;padding:8px 12px}
-#wLinks{justify-content:center;margin-top:36px}
-#wLinks a{border:1px solid currentColor;border-radius:18px;padding:18px;max-width:290px;text-align:left}
-#wLinks small{display:block;margin-top:8px;line-height:1.6;letter-spacing:0}
+#wPark input::placeholder{color:#625b55}
+#welcome #wNotes button{margin-top:10px;overflow-wrap:anywhere;max-width:100%;padding:8px 12px;white-space:normal}
+.wFinish{text-align:center;padding:105px 0;min-height:72svh;display:grid;justify-items:center;align-content:center}
+#welcome .wFinish h2{text-align:center}
+.wFinish .wBtns{justify-content:center}
+#finish .wNav{border-top:1px solid var(--rule);font-size:13px}
+#wLinks{justify-content:center;margin-top:46px}
+#wLinks a{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:20px;width:318px;text-align:left;justify-content:start;gap:16px}
+#wLinks a svg{color:var(--rust);width:24px;height:24px}
+#wLinks a small{margin-top:4px;font:500 13px/1.6 "Plus Jakarta Sans",sans-serif;color:var(--fade);text-transform:none;letter-spacing:0}
+#wAccess{width:min(428px,calc(100% - 28px));margin:auto;padding:0;inset:0;border-radius:26px;background:#fffefa;color:var(--pen);border:1px solid #ffffff92;box-shadow:0 22px 100px #21140e45;overflow:auto;overscroll-behavior:contain}
+#wAccess[open]{animation:wLift .24s var(--ease)}
+#wAccess::backdrop{background:#241a155c;backdrop-filter:blur(9px)}
+#wAccess .wSunrise{display:grid;justify-items:center;align-items:end;height:124px;background:radial-gradient(ellipse at center bottom,#fffefa 0 33%,transparent 34%),repeating-radial-gradient(circle at center 120%,transparent 0 11px,#fff8ea63 12px 13px),linear-gradient(165deg,#ffd7af,#ee8353)}
+#wAccess .wSunrise img{transform:translateY(10px);box-shadow:0 7px 18px #6828092b;border-radius:17px}
+#wAccess #wClose{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#fffefaed;z-index:1}
+.wAccount{text-align:center;padding:36px 34px 28px}
+#wAccess h2{font:750 30px/1.2 "Plus Jakarta Sans",sans-serif;letter-spacing:-.05em;text-align:center;margin:0}
+#wAccess p{font-size:15px;margin:10px auto 22px}
+#wAccess a{width:100%;min-height:54px;padding:12px 14px}
+#wAccess #wGuest{border:1px solid #d6d0c6;border-radius:14px;margin-top:12px}
+#wAccess #wGitHub[aria-disabled=true]{background:#eeeae3;color:#675f56;cursor:default}
+#wAccess #wGitHub svg{width:21px;height:21px}
+#wAccess #wPrivacy{font-size:13px;line-height:1.6;margin:22px auto 0;max-width:305px}
+@keyframes wLift{from{transform:translateY(9px) scale(.985);opacity:0}}
+@keyframes wFloat{50%{transform:translateY(-7px) rotate(.6deg)}}
+@media(hover:hover){
+ #welcome :is(button,a):not([aria-disabled]):hover{transform:translateY(-2px)}
+ #welcome .wNavLinks a:hover{color:var(--rust)}
+ #welcome .wHot:hover{background:var(--rust)}
+ #welcome .wInk:hover{background:#39312b}
+}
+@media(max-width:880px){
+ .wNavLinks{display:none}.wNav{padding:14px 0;gap:6px}
+ #welcome .wLogo{font-size:22px;gap:7px}.wLogo img{width:31px;height:31px}
+ #welcome :is(button,.wInk,.wHot){padding:11px 14px;font-size:14px}
+ .wPage{grid-template-columns:minmax(0,1fr);gap:42px;padding:68px 0;min-height:auto;width:min(88%,540px)}
+ .wPage.wHero{padding:22px 0 46px;text-align:center;min-height:auto;gap:20px}
+ .wScene{grid-row:1}.wArt{width:min(80%,295px);height:clamp(175px,31svh,285px);margin:auto}
+ #welcome .wHero h1{text-align:center;font-size:clamp(48px,14vw,74px);margin:14px 0 18px}
+ #welcome small{font-size:11px}
+ #welcome .wBy{justify-content:center;gap:7px;font-size:clamp(8px,2.55vw,11px)}
+ .wBy span{width:16px}
+ .wHero .wBtns{justify-content:center;gap:14px}
+ #welcome .wHero p{margin:0 auto 22px}
+ #rescue .wNote{grid-area:auto}
+ .wStrip{gap:8px 18px;padding:16px}
+ .wFinish{padding:82px 0;display:flex;flex-direction:column;align-items:center}
+ #wClock{font-size:16vw}
+ #wList label{font-size:15px}
+ #wLinks a{max-width:min(100%,84vw)}
+ #sprint #wDial{grid-row:1;width:min(66%,250px)}
+ .wAccount{padding:32px 20px 24px}
+ #wAccess h2{font-size:clamp(23px,6.8vw,30px)}
+ #wAccess .wSunrise{height:102px}
+}
+@media(max-width:429px){
+ #welcome .wHero .wBtns,#welcome .wFinish .wBtns{gap:6px;display:grid}
+ #welcome .wNav button{gap:6px;padding:10px;font-size:13px}
+ #welcome .wNav .wLogo{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){#welcome *,#wAccess[open]{animation:none;transition:none}}
 #status progress{accent-color:coral;width:35%;vertical-align:middle}
 @media(max-width:600px){body .dock [data-nav]{font-size:11px;padding-inline:0}body #mode{font-size:11px;white-space:normal}}
 /* Keep touch feedback on the control itself, including its icon. */
