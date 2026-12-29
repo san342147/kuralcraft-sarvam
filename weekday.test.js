@@ -21,3 +21,9 @@ test('Tamil and Hindi Fridays must not be exported as Sunday',()=>{
    assert.equal(weekdayConflict({quote,date:'2027-01-01'}),false)
  }
 })
+
+test('Hindi Wednesday matches Wednesday but conflicts with Thursday',()=>{
+ const quote='बुधवार को रिपोर्ट जमा करें'
+ assert.equal(weekdayConflict({quote,date:'2027-01-06'}),false)
+ assert.equal(weekdayConflict({quote,date:'2027-01-07'}),true)
+})
