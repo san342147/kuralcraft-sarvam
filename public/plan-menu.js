@@ -95,8 +95,9 @@ export function setupPlanMenu({$,studio,recent,getCurrent}) {
     const more=document.createElement('button')
     more.className='planMore'
     more.type='button'
-    more.textContent='•••'
+    more.innerHTML='<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
     more.setAttribute('aria-haspopup','dialog')
+    more.setAttribute('aria-controls',menu.id)
     more.setAttribute('aria-label','Plan options for '+(button.firstChild?.textContent||'saved plan'))
     more.onclick=()=>show(more,id())
     row.append(more)
@@ -115,6 +116,10 @@ export function setupPlanMenu({$,studio,recent,getCurrent}) {
       b.replaceWith(row)
       row.append(b)
       bind(row,b,()=>b.dataset.planId)
+      if(b.dataset.pinned==='true'){
+        b.insertAdjacentHTML('afterbegin','<svg class="planPin" width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3l6 6-3 1-4 5-1 5-9-9 5-1 5-4zM9 15l-6 6"/></svg>')
+        b.setAttribute('aria-label','Pinned plan: '+b.title)
+      }
     }
     for(const row of $('historyView').querySelectorAll('.sv-plan[data-plan-id]')){
       if(!row.querySelector('.planMore'))bind(row,row.firstElementChild,()=>row.dataset.planId)

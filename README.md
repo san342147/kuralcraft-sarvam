@@ -14,7 +14,7 @@ A student gets a circular with an abstract due on Monday and a lab visit on Wedn
 
 [Try the current interactive demo](https://suvadu-kuralcraft.onrender.com/#demo) · [Live Suvadu](https://suvadu-kuralcraft.onrender.com/) · [Offline-friendly samples](https://san342147.github.io/kuralcraft-sarvam/?offline) · [Run connected mode](#live-mode)
 
-Render handles the Sarvam key. Visitors can try the live app without signing in. GitHub Pages runs the local planner and samples.
+Render handles the Sarvam key. Choose **Enter Suvadu** and continue as a guest, or verify a username through GitHub. Both modes store plans in the current browser. GitHub Pages runs the local planner and samples.
 
 ## Start in two minutes
 
@@ -83,17 +83,17 @@ Run **npm run build** for static output in dist. Run **node verify-evidence.js -
 
 Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarvam/?offline), paste these lines and choose **Make my plan**.
 
-> Please submit a two-page abstract by 28 December 2026.
+> Please submit a two-page abstract by 4 January 2027.
 >
-> Bring a printed copy and your college ID to Lab 3 on 30 December 2026 at 10 AM IST.
+> Bring a printed copy and your college ID to Lab 3 on 6 January 2027 at 10 AM IST.
 >
 > Please reply to confirm attendance.
 
-1. Expect three checklist items and two dates. Start a two-minute sprint in **Focus**, then open **Dates**. Click the quotation under **30 December** to highlight the lab instructions in the original.
+1. Expect three checklist items and two dates. Start a two-minute sprint in **Focus**, then open **Dates**. Click the quotation under **6 January** to highlight the lab instructions in the original.
 2. Uncheck the lab visit and download the calendar file. Only the abstract deadline should remain in the `.ics` file.
 3. In **Reply**, edit the reply before copying it. Suvadu never sends email or writes to your calendar automatically.
 
-**Demo Preview** preserves your sentences and uses a template reply. Enter up to seven instructions and 2,000 characters. Use explicit dates such as `2026-12-28` or `28 December 2026`. Try a regional sample to check local month names and digits. The planner covers Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia and English. Prepared example cards also run without API credits.
+**Demo Preview** preserves your sentences and uses a template reply. Enter up to seven instructions and 2,000 characters. Use explicit dates such as `2027-01-04` or `4 January 2027`. Try a regional sample to check local month names and digits. The planner covers Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia and English. Prepared example cards also run without API credits.
 
 ## Live mode
 
