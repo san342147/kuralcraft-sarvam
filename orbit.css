@@ -37,7 +37,7 @@ main{padding-top:12px;max-width:var(--wrap);margin-inline:auto}
 #input{min-height:68px;font-size:19px}
 #composer .tools{gap:8px;align-items:center}
 #composer .tools button{border-radius:13px}
-#composer .tools #go,#workroom #askNow,#workroom #finishRoom,#taskChat{background:linear-gradient(110deg,#ffbd82,#ff8554);color:#241107;border:0;font-weight:660}
+#composer .tools #go,#workroom #askNow,#workroom #saveChatPause,#taskChat{background:linear-gradient(110deg,#ffbd82,#ff8554);color:#241107;border:0;font-weight:660}
 #composer .tools #go{width:auto;padding:0 20px;min-height:46px;height:46px;font-size:16px}
 #status:not(:empty){font-size:13px;color:var(--muted);text-align:left}
 #lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 30px}

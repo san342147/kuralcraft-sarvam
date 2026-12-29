@@ -1,5 +1,5 @@
 const services=[
- ['document','Document AI','Document parse API','Read a scanned circular or PDF','clip'],
+ ['document','Document AI','Document parse API','Read a scanned circular or PDF','scan'],
  ['speech','Saaras','saaras:v4','Transcribe a spoken instruction','mic'],
  ['plan','Sarvam 105B','sarvam-105b-conversations','Plan tasks and draft replies','spark'],
  ['triage','Prism','sarvam-prism','Check deadlines and interpret voice commands','zap'],

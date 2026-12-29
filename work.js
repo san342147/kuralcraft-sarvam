@@ -1,10 +1,11 @@
-import {parked,storeNotes} from './progress.js?v=dc120b7bd016'
+import {parked,storeNotes} from './progress.js?v=963e3bee6cfa'
 export function workspace({$:outside,post,plan,language,live,download}){
  const box=document.createElement('dialog')
  box.id='workroom'
  const $=id=>box.querySelector('#'+id)||outside(id)
  box.setAttribute('aria-label','Work chat')
- box.innerHTML=`<header><strong>✳ &nbsp;Work chat</strong><button id="newRoom">＋ New</button><select id="sessions" aria-label="Past chats"></select><button id="leaveRoom" aria-label="Close work chat">✕</button></header>
+ const chevron='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+ box.innerHTML=`<header><strong>✳ &nbsp;Work chat</strong><button id="newRoom">＋ New</button><button id="sessions" aria-controls="chatList" aria-expanded="false" aria-label="Past chats"><span></span>${chevron}</button><div id="chatList" role="group" aria-label="Chat history" hidden></div><button id="leaveRoom" aria-label="Close work chat">✕</button></header>
  <div class="roomTabs"><button id="roomChat">Chat</button><button id="roomPad">My work</button></div>
  <div class="roomBody"><section class="talk">
  <div id="messages" role="log"></div>
@@ -14,11 +15,11 @@ export function workspace({$:outside,post,plan,language,live,download}){
  <section class="notebook"><div class="roomRow"><strong>My work</strong><button id="startRoom">Start 2 min</button><button id="resetRoom">Reset</button></div>
  <textarea maxlength="4000" id="pad" aria-label="My working draft" placeholder="Write the first sentence here. Your notes stay in this browser unless you include them in a message."></textarea>
  <div class="roomRow"><button id="undoPad" disabled>Undo edit</button><button id="saveText">Download</button><button id="checkPad">Review my work</button></div>
- <details id="laterBox" style="padding:10px 12px;border-radius:14px"><summary style="cursor:pointer">Park a distraction <span id="laterCount"></span></summary>
- <small>Shared with Focus sprint and all chats on this browser. These notes are never sent to Sarvam.</small>
+ <details id="laterBox"><summary>${chevron}Park a distraction <span id="laterCount"></span></summary>
+ <small>Private local notes — shared with Focus sprint, never sent to Sarvam.</small>
  <form id="laterForm" class="roomRow"><input id="laterText" type="text" aria-label="Distraction to revisit" placeholder="Remember this for later…" maxlength="240" required style="flex:1;min-width:110px;width:auto;height:44px;padding:8px;font-size:16px"><button>Park</button></form>
  <div id="laterList"></div></details>
- <div id="checkpoint"></div><button id="finishRoom">Save progress & pause</button><button id="eraseRoom">Delete chat</button></section></div>`
+ <div id="checkpoint"></div><button id="saveChatPause">Save progress & pause</button><button id="eraseRoom">Delete chat</button></section></div>`
  document.body.append(box)
  const storage='suvadu.work.v1',pad=$('pad'),ask=$('roomQuestion'),log=$('messages'),tell=t=>$('roomStatus').textContent=t
  let rooms=[],room,undo=null,deadline=0,remaining=120,pending=false,player,mic,serial=0
@@ -29,10 +30,48 @@ export function workspace({$:outside,post,plan,language,live,download}){
    room.draft=pad.value;room.pending=ask.value
    try{localStorage.setItem(storage,JSON.stringify(rooms))}catch{tell('Storage full. Download your work before closing.')}
  }
+ const picker=$('sessions'),list=$('chatList')
+ const empty=x=>!x.messages.length&&!x.later?.length&&![x.goal,x.draft,x.pending,x.step].some(v=>v?.trim())
+ // Earlier sessions could leave multiple blank chats that used the 20-chat limit.
+ const existingBlank=rooms.find(empty)
+ rooms=rooms.filter(x=>x===existingBlank||!empty(x))
+ const caption=x=>[x.goal,x.draft,x.pending,x.step,x.messages[0]?.text].find(v=>v?.trim())?.trim().slice(0,80)||(empty(x)?'New chat':'Saved notes')
  function menu(){
-   $('sessions').replaceChildren(...rooms.map(x=>new Option((x.goal||x.draft||x.pending||'New chat').slice(0,42),x.id)))
-   $('sessions').value=room.id
+   picker.firstElementChild.textContent=picker.title=caption(room)
+   picker.setAttribute('aria-label','Past chats · '+picker.title)
+   list.hidden=true
+   picker.setAttribute('aria-expanded','false')
  }
+ function closeList(){list.hidden=true;picker.setAttribute('aria-expanded','false')}
+ picker.onclick=()=>{
+   if(!list.hidden)return closeList()
+   persist();menu()
+   list.replaceChildren()
+   const blank=empty(room)?room:rooms.find(empty)
+   for(const x of rooms){
+     if(empty(x)&&x!==blank)continue
+     const option=btn(list,caption(x),()=>{
+       persist();closeList()
+       if(x!==room)select(x)
+       picker.focus()
+     })
+     option.setAttribute('aria-current',String(x===room))
+   }
+   list.hidden=false
+   picker.setAttribute('aria-expanded','true')
+   list.querySelector('[aria-current=true]')?.focus()
+ }
+ box.addEventListener('pointerdown',e=>{if(!picker.contains(e.target)&&!list.contains(e.target))closeList()})
+ box.addEventListener('focusin',e=>{if(!picker.contains(e.target)&&!list.contains(e.target))closeList()})
+ box.addEventListener('keydown',e=>{
+   if(list.hidden)return
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeList();picker.focus();return}
+   if(list.contains(e.target)&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+     e.preventDefault()
+     const next=e.key==='Home'?list.firstChild:e.key==='End'?list.lastChild:e.key==='ArrowDown'?e.target.nextSibling||list.firstChild:e.target.previousSibling||list.lastChild
+     next.focus()
+   }
+ })
  function node(parent,tag,text,cls){
    const n=document.createElement(tag);n.textContent=text;n.className=cls||'';parent.append(n);return n
  }
@@ -137,8 +176,14 @@ export function workspace({$:outside,post,plan,language,live,download}){
  })
  $('chatLaunch').onclick=()=>launch(false)
  $('taskChat').onclick=()=>launch(true)
- $('newRoom').onclick=()=>{persist();create()}
- $('sessions').onchange=()=>{persist();select(rooms.find(x=>x.id===$('sessions').value))}
+ $('newRoom').onclick=()=>{
+   persist()
+   const blank=rooms.find(empty)
+   if(!blank)create()
+   else if(blank!==room)select(blank)
+   else showPad(false)
+   ask.focus()
+ }
  $('leaveRoom').onclick=()=>box.close()
  box.onclose=()=>{serial++;persist();player?.pause();stopVoice();pending=false;reset()}
  $('roomChat').onclick=()=>showPad(false);$('roomPad').onclick=()=>showPad(true)
@@ -148,7 +193,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
  }
  $('undoPad').onclick=()=>{if(undo!==null){pad.value=undo;undo=null;$('undoPad').disabled=true;persist()}}
  $('saveText').onclick=()=>{if(!pad.value.trim())return pad.focus();download('Suvadu-work.txt',pad.value,'text/plain;charset=utf-8')}
- pad.oninput=()=>{undo=null;$('undoPad').disabled=true;persist()};ask.oninput=persist
+ pad.oninput=()=>{undo=null;$('undoPad').disabled=true;persist();menu()};ask.oninput=()=>{persist();menu()}
  function reset(){deadline=0;remaining=120;$('startRoom').textContent='Start 2 min'}
  function startTimer(){
    if(deadline){remaining=Math.max(1,Math.ceil((deadline-Date.now())/1000));deadline=0;$('startRoom').textContent='Resume '+remaining+'s'}
@@ -160,7 +205,7 @@ export function workspace({$:outside,post,plan,language,live,download}){
    else $('startRoom').textContent='Pause '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
  }
  setInterval(tick,500);$('startRoom').onclick=startTimer;$('resetRoom').onclick=reset
- $('finishRoom').onclick=()=>{
+ $('saveChatPause').onclick=()=>{
    const note=prompt('What is the first thing to do when you return?',room.step||'')
    if(note===null)return
    room.step=note.slice(0,300);rooms=[room,...rooms.filter(x=>x!==room)];persist();box.close()

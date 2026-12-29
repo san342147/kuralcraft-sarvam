@@ -1,6 +1,6 @@
-import {readPlans,savePlan,removePlan} from './saved.js?v=dc120b7bd016'
+import {readPlans,savePlan,removePlan} from './saved.js?v=963e3bee6cfa'
 
-export function setupStudio({$,open,recent,reset,focus,engine}) {
+export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
   const key='suvadu.studio.v1'
   let account=null
   const state={name:'',role:'Student',org:'',accent:'Paper',speed:1,speaker:'shubh',lead:1440,
@@ -24,6 +24,10 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
   dialog.setAttribute('aria-labelledby','sv-title')
   const stack=el(document.body,'div','','sv-stack')
   stack.setAttribute('aria-live','polite')
+  const footer=document.querySelector('.sitefoot')
+  if(footer)new IntersectionObserver(([entry])=>{
+    stack.classList.toggle('aboveFooter',entry.isIntersecting)
+  },{rootMargin:'0px 0px 36px'}).observe(footer)
   function toast(message,undo){
     if(stack.childElementCount>=3)stack.firstElementChild.remove()
     const row=el(stack,'div','','sv-toast')
@@ -202,6 +206,53 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     input.focus()
     return input
   }
+  function confirmRemoval(kit){
+    const confirm=el(document.body,'dialog','','removePlanDialog')
+    confirm.setAttribute('aria-labelledby','removalTitle')
+    confirm.setAttribute('aria-describedby','removalText')
+    const head=el(confirm,'div')
+    el(head,'h2',kit.id?'Remove saved plan?':'Remove plan?').id='removalTitle'
+    btn(head,'×',()=>confirm.close()).setAttribute('aria-label','Close')
+    const description=el(confirm,'p')
+    description.id='removalText'
+    el(description,'strong','“'+kit.title+'”')
+    description.append(kit.id?'will be permanently removed from this device.':'will be removed from this session.')
+    const actions=el(confirm,'div')
+    const cancel=btn(actions,'Cancel',()=>confirm.close())
+    const refresh=()=>{
+      window.dispatchEvent(new Event('storage'))
+      if(!$('historyView').hidden)$('historyView').querySelector('input')?.dispatchEvent(new Event('input'))
+      if(!$('deadlineDesk').hidden)$('deadlines').click()
+    }
+    btn(actions,'Remove plan',()=>{
+      const id=kit.id,current=getCurrent?.()
+      try{if(id)removePlan(localStorage,id)}catch{confirm.close();return toast('Unable to remove this plan.')}
+      for(let i=recent.length-1;i>=0;i--)if(recent[i]===kit||(id&&recent[i].id===id))recent.splice(i,1)
+      const active=id&&current?.id===id
+      if(active){
+        delete current.id
+        $('keepPlan').textContent='Save on this device'
+        $('savedStatus').textContent='This plan is no longer saved.'
+      }
+      confirm.close();refresh()
+      toast('Plan removed',()=>{
+        try{
+          if(id){
+            if(plans().some(p=>p.id===id))return toast('Plan already restored.')
+            savePlan(localStorage,{...kit,id})
+            if(active&&current===getCurrent()&&!current.id){
+              current.id=id
+              $('savedStatus').textContent='Plan restored.'
+            }
+          }else recent.unshift(kit)
+          refresh()
+        }catch{toast('Could not restore the plan.')}
+      })
+    },'removePlanButton')
+    confirm.onclose=()=>confirm.remove()
+    confirm.showModal()
+    cancel.focus()
+  }
   function history(){
     if(dialog.open)dialog.close()
     for(const id of ['home','results','deadlineDesk'])$(id).hidden=true
@@ -228,17 +279,7 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
           catch{toast('Could not save the pin.')}
         })
         pin.setAttribute('aria-label',(kit.pinned?'Unpin ':'Pin and save ')+kit.title)
-        btn(row,'Delete',()=>{
-          const matches=k=>k===kit||(kit.id&&k.id===kit.id)
-          try{if(kit.id)removePlan(localStorage,kit.id)}catch{return toast('Unable to remove this plan.')}
-          for(let i=recent.length-1;i>=0;i--)if(matches(recent[i]))recent.splice(i,1)
-          const refresh=()=>{draw();if(!$('deadlineDesk').hidden)$('deadlines').click()}
-          refresh()
-          toast('Plan removed',()=>{
-            try{if(kit.id)savePlan(localStorage,kit);else recent.unshift(kit);refresh()}
-            catch{toast('Could not restore the plan.')}
-          })
-        })
+        btn(row,'Delete',()=>confirmRemoval(kit))
       }
     }
     input.oninput=draw;draw()
@@ -329,5 +370,5 @@ export function setupStudio({$,open,recent,reset,focus,engine}) {
     el(root,'small','Countdown to the end of each day in India. Check the notice for exact times.')
     ticker=setInterval(tick,30000)
   }
-  return {settings,activity,toast,profile,history,shortcuts,theme,deadlines}
+  return {settings,activity,toast,profile,history,shortcuts,theme,deadlines,confirmRemoval}
 }

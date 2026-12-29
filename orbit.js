@@ -104,7 +104,6 @@ export function orbit({$,commands,recommendations,render,live,studio}){
  <p>Bring a task, a voice note or a notice. Start with a two-minute step.</p></div>`
  $('orb').onclick=commands.toggle
  light($('orb').querySelector('canvas'),$('commandBox'))
- const stack=$('composer').parentNode
  const tools=document.querySelector('.tools')
  tools.append($('go'))
  $('input').placeholder='I have a physics exam tomorrow and haven’t started…'
@@ -113,7 +112,7 @@ export function orbit({$,commands,recommendations,render,live,studio}){
  $('attach').title='Attach PDF, JPG, PNG or TXT · up to 4 MB'
  const actions=document.createElement('div')
  actions.id='lanes'
- stack.after(actions)
+ document.querySelector('.privacyHint').after(actions)
  const card=(id,symbol,name,copy,fn)=>{
    const b=document.createElement('button')
    b.id=id;b.type='button'
