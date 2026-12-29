@@ -1,5 +1,5 @@
 body.arrival{display:block!important;margin:0!important;padding:0!important;background:#f7f6f3!important;overflow-x:clip}
-body.arrival>:not(#welcome),body.arrival:before,body.arrival:after{display:none!important}
+body.arrival>:not(#welcome):not(.svAlerts),body.arrival:before,body.arrival:after{display:none!important}
 #welcome{--pen:#201c19;--rust:#b53c1a;--fade:#625b55;--rule:#29221c20;--accent:#c84b28;color-scheme:light;color:var(--pen);font:500 16px/1.55 "Plus Jakarta Sans","Anek Indic",sans-serif;letter-spacing:0}
 #welcome :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;max-width:100%;text-decoration:none;color:inherit;font:700 15px/1.45 "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s,color .18s}
 #welcome :is(button,.wInk,.wHot,:where(#wGuest)){padding:12px 20px;border:1px solid var(--rule);border-radius:14px;background:#ffffffaa}

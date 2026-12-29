@@ -11,5 +11,8 @@
     "smoke": "node check.js --live",
     "start": "node --env-file-if-exists=.env server.js",
     "build": "node build.js"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
   }
 }

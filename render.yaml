@@ -13,5 +13,7 @@ services:
         value: "1"
       - key: SUVADU_ACCESS
         generateValue: true
+      - key: SUVADU_PUSH_SEED
+        generateValue: true
       - key: SARVAM_API_KEY
         sync: false

@@ -97,7 +97,7 @@ Open the [offline-friendly planner](https://san342147.github.io/kuralcraft-sarva
 
 ## Live mode
 
-Use Node.js 24 and a current browser. Clone the repository and open its root folder. No package installation is required.
+Use Node.js 24 and a current browser. Clone the repository, open its root folder and run `npm ci`.
 
 On Windows, double-click **Connect.cmd** and enter your [Indus key](https://indus.sarvam.ai/key-management) at the hidden prompt. Keep the terminal open and use [the connected tab](http://127.0.0.1:4318) marked **Live**. Choose Y to remember the key encrypted under your Windows profile outside the project. Choose N for memory only. Run Connect.cmd clear to forget a saved key. Its short paid chat check verifies Sarvam 105B only.
 
@@ -176,6 +176,14 @@ Watch the four animated walkthroughs on YouTube. [Scan a circular](https://youtu
 - For a combined live test, upload a screenshot of [sample.txt](sample.txt), record “List the deadlines and draft a reply”, then create a plan. Check both dates and their excerpts before export.
 
 The default server listens on loopback. For an HTTPS phone demo, deploy render.yaml as a Render Blueprint and set SARVAM_API_KEY privately in the hosting dashboard. The public hackathon instance at suvadu-kuralcraft.onrender.com allows 60 live requests including five scans per day per process, resetting at midnight IST or on restart. These are app requests, not a billing limit. Use synthetic notices. Set SUVADU_PRIVATE=1 to restore authentication. Other hosts require authentication by default. The generated SUVADU_ACCESS is a separate demo password for username suvadu. Give that password only to trusted reviewers through a private channel. Rotate after judging. Set a credit limit with the provider where available. The app limits live calls to 12 per minute per process. Static GitHub Pages has no server credentials.
+
+## Phone reminders
+
+On the hosted app, open **Account & reminders** at entry or in Profile. Create a separate reminder account with a username and password. Save your password securely. These accounts use internal aliases without email recovery. GitHub and guest plans remain local to this browser.
+
+Open **Dates → Set phone alert** or enter a title and time yourself. Allow notifications on the receiving device. On iOS 16.4 or newer, launch from the Home Screen. For a calendar fallback, import the downloaded file and check the alarm. Cancel pending reminders before leaving a shared phone. Signing out alone does not stop alerts.
+
+The Suvadu Supabase project stores reminder titles, due times and device subscriptions. The scheduler in `reminders.sql` checks each minute. Delivery is best effort and may be delayed by network, device settings or server startup. The server requires a stable secret `SUVADU_PUSH_SEED` of at least 32 random characters. The hosted URLs and Supabase publishable key are deployment-specific. Keep signing credentials out of Git.
 
 ## Finish Mode
 [Start a study or writing session](https://suvadu-kuralcraft.onrender.com/#app/finish). Choose Try physics or enter up to six chapters, choose your language and time budget, then build a session. Generate a lesson or draft, start focus, answer a recall question by voice or text, and check the feedback. Choose review to spend the reserved minutes on a weak topic. Download your work before replacing a session.

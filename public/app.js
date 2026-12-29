@@ -1,3 +1,4 @@
+import {accountPanel,hostedAlerts} from './alerts.js'
 import {setupFinish} from './finish.js'
 import {momentum} from './progress.js'
 import {setupPlanMenu} from './plan-menu.js'
@@ -428,6 +429,7 @@ function render(kit){
     box.onchange=()=>{kit.include[i]=box.checked;count()}
     label.prepend(box)
     const quote=add('events','button','“'+event.quote+'” ↗')
+    if(hostedAlerts)add('events','button','Set phone alert').onclick=()=>accountPanel(event)
     if(event.manual){quote.textContent='Chosen by you';quote.disabled=true}
     quote.className='quote'
     quote.title='See the date in the original text'

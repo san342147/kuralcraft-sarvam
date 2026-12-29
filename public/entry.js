@@ -1,4 +1,5 @@
 if(location.hostname==='san342147.github.io'&&navigator.onLine&&location.search!=='?offline'&&!location.hash)location.replace('https://suvadu-kuralcraft.onrender.com/')
+import './alerts.js'
 import {sprint} from './progress.js'
 const workspace=()=>['#app','#demo'].includes(location.hash)||location.hash.startsWith('#app/')||location.hash.startsWith('#share=')||location.search==='?offline'
 const inside=workspace()

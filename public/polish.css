@@ -212,3 +212,15 @@ html :disabled{opacity:.42!important;border-color:transparent!important;outline:
 @font-face{font-family:"Anek Indic";src:url("./anek-telugu.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c00-c7f}
 @font-face{font-family:"Anek Indic";src:url("./anek-kannada.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c80-cff}
 @font-face{font-family:"Anek Indic";src:url("./anek-malayalam.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+d00-d7f}
+#welcome #wAccess .svAccountOpen,dialog.svAlerts .svConfirm{display:block;width:100%;background:#ae3919;color:white;border-radius:14px;margin:12px 0;font-weight:700}
+body dialog.svAlerts{box-sizing:border-box;width:min(430px,94vw);max-height:88dvh;overflow:auto;padding:24px;border:1px solid #cfc9c1;border-radius:24px;background:#fffdf9;color:#231c17;text-align:left;overflow-wrap:anywhere;color-scheme:light}
+.svAlerts::backdrop{background:#100c0977;backdrop-filter:blur(6px)}
+dialog.svAlerts h2{font-size:24px;line-height:1.4;margin:6px 0 20px}
+dialog.svAlerts p{font-size:14px;line-height:1.5;color:#514941}
+dialog.svAlerts :is(input,button){box-sizing:border-box;background:white;border:1px solid #d7cdc3;border-radius:12px;min-height:44px;color:#231c17;padding:10px 13px;font-size:16px;max-width:100%;margin:6px 0;cursor:pointer}
+dialog.svAlerts input{display:block;width:100%;margin-bottom:14px;cursor:text}
+dialog.svAlerts label{display:block;font-weight:600;font-size:14px}
+dialog.svAlerts section{padding:10px 0;border-bottom:1px solid #ddd;display:grid;gap:6px}
+dialog.svAlerts button.svDismiss{float:right;margin:0 0 8px 6px}
+dialog.svAlerts button:disabled{opacity:.55}
+dialog.svAlerts [role=status]{color:#9c3317}

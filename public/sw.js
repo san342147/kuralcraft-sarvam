@@ -1,3 +1,13 @@
+self.addEventListener('push',event=>{
+  const data=event.data?.json()||{}
+  event.waitUntil(self.registration.showNotification('Suvadu',{
+    body:data.title||'Ready for your next step?',icon:'./icon-192.png',tag:data.id
+  }))
+})
+self.addEventListener('notificationclick',event=>{
+  event.notification.close()
+  event.waitUntil(self.clients.openWindow(new URL('./#app',self.location.href).href))
+})
 const release = 'SUVADU_RELEASE'
 const cacheName = 'suvadu-app-' + release
 const shell = new URL('./', self.location.href).href

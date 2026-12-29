@@ -1,3 +1,4 @@
+import {accountPanel,hostedAlerts} from './alerts.js'
 import {readPlans,savePlan,removePlan} from './saved.js'
 
 export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
@@ -129,6 +130,7 @@ export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
   }
   function profile(){
     const body=panel('Profile & settings')
+    if(hostedAlerts)btn(body,'Account & reminders',()=>accountPanel())
     const accountPanel=el(body,'section')
     accountPanel.id='accountPanel';identity(accountPanel)
     el(body,'p','Stored locally in your browser · '+($('mode')?.textContent||'Private mode'))

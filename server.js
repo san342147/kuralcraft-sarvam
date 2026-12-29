@@ -1,3 +1,4 @@
+import {alerts} from './alerts.js'
 import {githubAuth} from './github-auth.js'
 const auth=githubAuth(process.env.GITHUB_CLIENT_SECRET)
 import {rescue} from './rescue.js'
@@ -80,6 +81,7 @@ export const server=createServer(async(req,res)=>{
     if(shared&&req.headers['x-forwarded-proto']!=='https')return send(403,{error:'Use HTTPS.'})
     if(hosted&&!shared&&!authorize(req,res,expected,process.env.SUVADU_ACCESS))return
     if(req.headers.host!==expected)return send(403,{error:'Open the local address printed in the terminal.'})
+    if(shared&&req.url.startsWith('/alerts/'))return await alerts(req,res,send)
     if(hosted&&req.url.startsWith('/auth/'))return await auth(req,res,send)
     if(req.method==='GET'&&req.url==='/status')return send(200,{configured:!!key,tools:['document','speech','plan','translate','listen','triage','search','dictate'],regionalLanguages:true})
     if(hosted&&req.method==='GET'&&req.url==='/sw.js'){
