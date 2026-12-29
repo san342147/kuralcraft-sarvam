@@ -1,3 +1,4 @@
+import {workspaceStore as localStorage} from './workspace.js'
 import {accountPanel,hostedAlerts} from './alerts.js'
 import {setupFinish} from './finish.js'
 import {momentum} from './progress.js'

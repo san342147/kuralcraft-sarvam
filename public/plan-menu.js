@@ -1,3 +1,4 @@
+import {workspaceStore as localStorage} from './workspace.js'
 import {readPlans, savePlan} from './saved.js'
 
 export function setupPlanMenu({$,studio,recent,getCurrent}) {

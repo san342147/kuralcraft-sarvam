@@ -1,8 +1,11 @@
 if(location.hostname==='san342147.github.io'&&navigator.onLine&&location.search!=='?offline'&&!location.hash)location.replace('https://suvadu-kuralcraft.onrender.com/')
-import './alerts.js'
+import {accountPanel} from './alerts.js'
+import {startWorkspace,user,hosted,signOut} from './workspace.js'
 import {sprint} from './progress.js'
 const workspace=()=>['#app','#demo'].includes(location.hash)||location.hash.startsWith('#app/')||location.hash.startsWith('#share=')||location.search==='?offline'
 const inside=workspace()
+let identityUnavailable=false
+try{await startWorkspace()}catch{identityUnavailable=true}
 window.addEventListener('hashchange',()=>{
   if(inside!==workspace()) location.reload()
 })
@@ -10,12 +13,35 @@ if(inside){
   document.getElementById('welcome').remove()
   document.body.classList.remove('arrival')
   import('./app.js')
+  if(identityUnavailable){
+    const note=document.createElement('button')
+    note.textContent='Offline guest workspace · Retry sign-in'
+    note.onclick=()=>location.reload()
+    document.body.prepend(note)
+  }else if(location.hash==='#app/reminders')accountPanel()
 }else{
   document.title='Suvadu | Less later. More now.'
   const el=id=>document.getElementById(id)
   const access=el('wAccess'),github=el('wGitHub'),guest=el('wGuest')
+  if(hosted){
+    const primary=document.createElement('button')
+    primary.className='svAccountOpen'
+    primary.textContent=user?'Open workspace · @'+user.login:'Sign in to Suvadu'
+    primary.onclick=()=>user?location.assign('#app'):accountPanel()
+    const secondary=document.createElement('button')
+    secondary.className='svAccountAlt'
+    secondary.textContent=user?'Sign out':'Create account'
+    secondary.onclick=()=>user?signOut().catch(e=>el('wPrivacy').textContent=e.message):accountPanel(null,true)
+    el('wHint').after(primary,secondary)
+  }
   let checking
   function checkAccount(){
+    if(user){
+      github.hidden=true;guest.hidden=true
+      el('wHint').textContent='Signed in with '+(user.provider==='github'?'GitHub':'Suvadu')
+      el('wPrivacy').textContent='Your workspace is saved separately on this device.'
+      return
+    }
     checking?.abort()
     checking=new AbortController()
     const signal=checking.signal
@@ -40,7 +66,7 @@ if(inside){
         label.textContent=account.login?'Continue as @'+account.login:'Continue with GitHub'
         guest.hidden=Boolean(account.login)
         el('wHint').textContent=account.login?'You’re already signed in.':'Choose how to enter your workspace.'
-        el('wPrivacy').textContent=account.login?'Plans stay in this browser. Sign out in your profile to use guest mode.':'GitHub verifies your username. Plans stay in this browser with either option.'
+        el('wPrivacy').textContent='Each workspace stays on this device. Use a Suvadu account for phone alerts.'
         if(account.login&&access.open)github.focus()
       })
   }

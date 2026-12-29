@@ -1,3 +1,4 @@
+import {workspaceStore as localStorage} from './workspace.js'
 // The orb is drawn locally. Microphone access only happens inside the consent flows.
 function light(canvas,box){
  const ctx=canvas.getContext('2d')

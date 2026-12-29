@@ -23,7 +23,7 @@ export function githubAuth(client_secret,request=fetch){
    return send(200,{ok:true})
   }
   if(req.method!=='GET')return send(405,{error:'Unsupported method'})
-  if(url.pathname==='/auth/me')return send(200,{login,enabled:!!client_secret})
+  if(url.pathname==='/auth/me')return send(200,{login,id:login?session.userId:null,enabled:!!client_secret})
   if(!client_secret)return redirect('/#app/unavailable')
   if(url.pathname==='/auth/github'){
    const state=random(),verifier=random()
@@ -43,13 +43,13 @@ export function githubAuth(client_secret,request=fetch){
    if(!access_token)return fail()
    const profile=await request('https://api.github.com/user',{headers:{Authorization:'Bearer '+access_token,Accept:'application/vnd.github+json','User-Agent':'Suvadu'},signal:AbortSignal.timeout(12000),redirect:'error'})
    if(!profile.ok)return fail()
-   const {login}=await profile.json()
+   const {login,id:userId}=await profile.json()
    if(typeof login!=='string'||!login)return fail()
    for(const [k,v] of sessions)if(v.expires<=Date.now())sessions.delete(k)
    sessions.delete(id)
    if(sessions.size>=5000)sessions.delete(sessions.keys().next().value)
    const next=random()
-   sessions.set(next,{login,expires:Date.now()+86400000})
+   sessions.set(next,{login,userId:userId||login,expires:Date.now()+86400000})
    return redirect('/#app/signed-in',[clear,cookie('suvadu',next,86400)])
   }catch{return fail()}
  }

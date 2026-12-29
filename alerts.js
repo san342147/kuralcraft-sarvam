@@ -72,6 +72,10 @@ export async function alerts(req,res,send){
    session(d);token=d.access_token
   }
   if(!token)return send(200,{username:null})
+  if(action==='identity'){
+   const user=await api('/auth/v1/user','GET',undefined,token)
+   return send(200,{username:user.email.split('@')[0],id:user.id})
+  }
   if(action==='list'){
    const user=await api('/auth/v1/user','GET',undefined,token)
    const items=await api(table+'?select=id,label,due&order=due.asc','GET',undefined,token)
@@ -87,7 +91,7 @@ export async function alerts(req,res,send){
   }
   return send(400,{error:'Check your reminder time and browser notification support.'})
  }catch(e){
-  if(action==='list'&&['400','401','403'].includes(e.message)){session(null);return send(200,{username:null})}
+  if(['list','identity'].includes(action)&&['400','401','403'].includes(e.message)){session(null);return send(200,{username:null})}
   return send(400,{error:e.message==='409'?'Already scheduled.':action==='login'?'Check your username and password.':action==='signup'?'Could not register. Try another username or retry later.':'Unable to complete this request. Sign in and retry.'})
  }
 }

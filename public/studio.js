@@ -1,9 +1,10 @@
+import {user,signOut,workspaceStore as localStorage} from './workspace.js'
 import {accountPanel,hostedAlerts} from './alerts.js'
 import {readPlans,savePlan,removePlan} from './saved.js'
 
 export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
   const key='suvadu.studio.v1'
-  let account=null
+  const account=user
   const state={name:'',role:'Student',org:'',accent:'Paper',speed:1,speaker:'shubh',lead:1440,
     theme:'light',reduce:false,days:{}}
   try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
@@ -100,37 +101,24 @@ export function setupStudio({$,open,recent,reset,focus,engine,getCurrent}) {
   }
 
   function identity(parent){
-    if(!account?.enabled)return
-    const label=account.login?'Signed in as @'+account.login:'Guest · No sign-in required'
-    el(parent,'strong',label)
-    el(parent,'p','GitHub confirms your username only. Plans and sessions stay in this browser, even after sign-out.')
-    if(account.login){
-      btn(parent,'Sign out',async()=>{
-        try{
-          const response=await fetch('/auth/logout',{method:'POST',headers:{'X-Folio':'1'}})
-          if(!response.ok)throw Error()
-          account.login=null
-          parent.replaceChildren()
-          identity(parent);paint()
-          toast('Signed out. Local history remains on this device.')
-        }catch{toast('Sign-out failed. Please retry.')}
-      })
+    if(!hostedAlerts)return
+    if(user){
+      el(parent,'strong','@'+user.login+' · '+(user.provider==='github'?'GitHub':'Suvadu'))
+      el(parent,'p','Plans, chats, progress and settings are separate for this account on this device.')
+      if(user.provider==='suvadu')btn(parent,'Phone reminders',()=>accountPanel())
+      btn(parent,'Sign out',()=>signOut().catch(e=>toast(e.message)))
     }else{
-      const a=el(parent,'a','Sign in with GitHub ↗')
+      el(parent,'strong','Guest workspace')
+      el(parent,'p','Guest work stays here when you sign in.')
+      btn(parent,'Sign in',()=>accountPanel())
+      btn(parent,'Create account',()=>accountPanel(null,true))
+      const a=el(parent,'a','Continue with GitHub')
       a.href='/auth/github'
-      a.style.cssText='display:inline-block;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg)'
     }
-  }
-  if(location.hostname==='suvadu-kuralcraft.onrender.com'){
-    fetch('/auth/me').then(r=>r.json()).then(data=>{
-      account=data;paint()
-      const container=$('accountPanel')
-      if(container)identity(container)
-    }).catch(()=>{})
   }
   function profile(){
     const body=panel('Profile & settings')
-    if(hostedAlerts)btn(body,'Account & reminders',()=>accountPanel())
+
     const accountPanel=el(body,'section')
     accountPanel.id='accountPanel';identity(accountPanel)
     el(body,'p','Stored locally in your browser · '+($('mode')?.textContent||'Private mode'))

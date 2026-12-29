@@ -179,7 +179,7 @@ The default server listens on loopback. For an HTTPS phone demo, deploy render.y
 
 ## Phone reminders
 
-On the hosted app, open **Account & reminders** at entry or in Profile. Create a separate reminder account with a username and password. Save your password securely. These accounts use internal aliases without email recovery. GitHub and guest plans remain local to this browser.
+Choose **Enter Suvadu → Create account** or **Sign in to Suvadu**. Your account opens the full workspace. Open **Profile → Phone reminders** to manage alerts. Save your password securely. These accounts use internal aliases without email recovery. Reminders are stored online. Plans, chats, study sessions, progress and preferences are separated by account in the current browser. Existing unscoped data stays in the guest workspace.
 
 Open **Dates → Set phone alert** or enter a title and time yourself. Allow notifications on the receiving device. On iOS 16.4 or newer, launch from the Home Screen. For a calendar fallback, import the downloaded file and check the alarm. Cancel pending reminders before leaving a shared phone. Signing out alone does not stop alerts.
 
@@ -190,4 +190,4 @@ The Suvadu Supabase project stores reminder titles, due times and device subscri
 
 Voice commands include “Open Finish Mode for physics”, “My briefing”, “Mark task two done” and “Move reminder 1 to Friday”. Confirm changes before they apply. Re-export changes to your external calendar.
 
-Guest access is the default. Optional GitHub sign-in in Profile verifies a public username only. An opaque session cookie expires within 24 hours or on server restart. There is no cloud sync or separation of local work between users of the same browser. Clear history on shared devices. The hosted service reads GITHUB_CLIENT_SECRET from Render. Local use requires no OAuth credentials.
+GitHub sign-in opens its own device-local workspace. Its session expires within 24 hours or on server restart. Local storage is not encrypted or protected from someone with access to the browser profile. Use separate browser profiles on shared devices. The hosted service reads GITHUB_CLIENT_SECRET from Render. Local use requires no OAuth credentials.

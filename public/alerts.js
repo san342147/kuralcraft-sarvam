@@ -1,10 +1,11 @@
+import {switchWorkspace,signOut,user} from './workspace.js'
 export async function request(action,data={}){
  const response=await fetch('/alerts/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Folio':'1'},body:JSON.stringify(data)})
  const result=await response.json()
  if(!response.ok)throw Error(result.error||'Try again later.')
  return result
 }
-export function accountPanel(event){
+export function accountPanel(event,create=false){
  const dialog=document.createElement('dialog')
  dialog.className='svAlerts'
  document.body.append(dialog)
@@ -34,7 +35,7 @@ export function accountPanel(event){
  function signUp(create){
   content.replaceChildren();status.textContent=''
   heading.textContent=create?'Create account':'Sign in'
-  node('p','Use a Suvadu username for phone alerts. Plans stay in this browser. Save your password securely. There is no email recovery.',content)
+  node('p','One login for plans, Work chat, Finish Mode and reminders. Work stays on this device. Keep your password safe because there is no email recovery.',content)
   const form=node('form','',content)
   const name=input(form,'Username','text')
   name.pattern='[a-zA-Z0-9_]{3,24}';name.placeholder='3–24 letters, numbers or _'
@@ -48,14 +49,14 @@ export function accountPanel(event){
    try{
     await request(create?'signup':'login',{username:name.value,password:pw.value})
     pw.value=''
-    await refresh()
+    switchWorkspace(event?'#app/reminders':'#app')
    }catch(err){status.textContent=err.message}finally{submit.disabled=false}
   }
   button(create?'Already registered? Sign in':'Create a new account',()=>signUp(!create),content)
  }
  async function refresh(){
   const {username,items,key}=await request('list')
-  if(!username)return signUp(false)
+  if(!username)return signUp(create)
   heading.textContent='@'+username
   content.replaceChildren();status.textContent=''
   node('p','Reminders are saved to this account. Your phone may show the title on its lock screen. Delivery can be delayed. Cancel pending alerts before signing out on a shared device.',content)
@@ -99,17 +100,10 @@ export function accountPanel(event){
    const row=node('section',item.label+' · '+new Date(item.due).toLocaleString(),content)
    button('Cancel',async()=>{await request('cancel',{id:item.id});await refresh()},row)
   }
-  button('Sign out of reminders',async()=>{await request('logout');dialog.close()},content)
+  button('Sign out of Suvadu',signOut,content)
  }
- refresh().catch(()=>status.textContent='Reminders are unavailable. Check your connection and try again.')
+ if(user?.provider==='github'){
+  status.textContent='Phone alerts require a Suvadu account. Sign out of GitHub in Profile first. You can also use the calendar export.'
+ }else refresh().catch(()=>status.textContent='Account service unavailable. Check your connection and try again.')
 }
 export const hostedAlerts=location.hostname==='suvadu-kuralcraft.onrender.com'
-if(hostedAlerts){
- const root=document.getElementById('wAccess')?.querySelector('.wAccount')
- if(root){
-  const b=document.createElement('button')
-  b.type='button';b.textContent='Account & reminders';b.className='svAccountOpen'
-  b.onclick=()=>accountPanel()
-  root.querySelector('#wHint').after(b)
- }
-}

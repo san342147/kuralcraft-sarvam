@@ -224,3 +224,7 @@ dialog.svAlerts section{padding:10px 0;border-bottom:1px solid #ddd;display:grid
 dialog.svAlerts button.svDismiss{float:right;margin:0 0 8px 6px}
 dialog.svAlerts button:disabled{opacity:.55}
 dialog.svAlerts [role=status]{color:#9c3317}
+#wAccess [hidden]{display:none!important}
+#welcome #wAccess .svAccountAlt{display:block;width:100%;margin:0 0 12px;min-height:46px;background:white;color:#30241d}
+#wAccess[open]{max-height:92dvh;overflow:auto}
+#accountPanel button,#accountPanel a{display:inline-flex;align-items:center;min-height:44px;margin:4px 8px 4px 0}

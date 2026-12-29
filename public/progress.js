@@ -1,3 +1,4 @@
+import {workspaceStore as localStorage} from './workspace.js'
 const key='suvadu.park.v1'
 const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10)
 export function parked(){

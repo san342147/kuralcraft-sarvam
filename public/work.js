@@ -1,3 +1,4 @@
+import {workspaceStore as localStorage} from './workspace.js'
 import {parked,storeNotes} from './progress.js'
 export function workspace({$:outside,post,plan,language,live,download}){
  const box=document.createElement('dialog')

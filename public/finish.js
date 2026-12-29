@@ -1,3 +1,4 @@
+import {workspaceStore as localStorage} from './workspace.js'
 import {regional} from './plan.js'
 
 const key='suvadu.finish.v1'
