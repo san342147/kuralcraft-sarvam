@@ -1,4 +1,4 @@
-import {regional} from './plan.js?v=9d200afaef70'
+import {regional} from './plan.js?v=b39d28d55516'
 
 const key='suvadu.finish.v1'
 const clock=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
@@ -170,8 +170,8 @@ export function setupFinish({post,live,language,studio}){
     if(session)button(actions,'Back to my session',()=>{formDraft=null;render()})
     say('Separate topics with commas. Speak sends audio to Sarvam. Lessons and checks use your goal, topic and notes.')
   }
-  function work(topic,question,draft=''){
-    return post('work',JSON.stringify({language:session.lang,goal:session.goal,draft:draft.slice(0,4000),history:[],question:'Current topic: '+topic+'. '+question}))
+  function work(topic,question,draft='',mode){
+    return post('work',JSON.stringify({language:session.lang,goal:session.goal,draft:draft.slice(0,4000),history:[],question:'Current topic: '+topic+'. '+question,mode}))
   }
   function report(){
     const text=[session.goal,...session.history.map(a=>[a.topic,a.notes,a.question,a.answer,a.feedback,a.outcome].filter(Boolean).join('\n')), ...session.queue.map(a=>[a.topic,a.notes,a.answer].filter(Boolean).join('\n'))].join('\n\n')
@@ -289,8 +289,11 @@ export function setupFinish({post,live,language,studio}){
         button(actions,live()?'Check answer':'Self-check',()=>{
           if(!a.answer?.trim()){reply.focus();return}
           if(!live()){a.feedback='Compare with your notes: '+a.notes;save();render();return}
-          run('Checking your answer…',()=>work(a.topic,'Assess the answer against the question. Put exactly PASS or REVIEW in the step field. Compare each requested part with the full answer. In reply, credit correct parts and correct only demonstrable errors. Never claim a direction, unit, or fact is missing if stated anywhere. For PASS explain why without inventing a gap. Do not ask another question.',JSON.stringify({question:a.question,answer:a.answer,notes:a.notes.slice(0,1000)})),data=>{
-            a.feedback=data.reply
+          const attempt=JSON.stringify({question:a.question,answer:a.answer,context:a.notes?.slice(0,1000)})
+          if(attempt.length>4000){say('Shorten your answer before checking it.');return}
+          run('Checking your answer…',()=>work(a.topic,'Check this answer.',attempt,'assessment'),data=>{
+            const comparison=data.reference ? (data.match?'Number matches':'Check the number')+' · '+a.answer.trim()+' '+(data.match?'=':'≠')+' '+data.reference+'\n\n' : ''
+            a.feedback=comparison+data.reply
             a.suggestion=/^pass\b/i.test(data.step)?'Completed':/^review\b/i.test(data.step)?'Needs review':''
             save();render()
           })
@@ -301,6 +304,10 @@ export function setupFinish({post,live,language,studio}){
         if(a.suggestion)el(main,'p','Suggested · '+a.suggestion+'. You decide what to log.')
         const actions=row(main)
         listen(actions,a.feedback)
+        button(actions,'Try again',()=>{
+          delete a.feedback;delete a.suggestion
+          save();render();body.querySelector('.fmMain textarea')?.focus()
+        })
         button(actions,s.reserve?'Review next · '+s.reserve+' min':'Flag for review',()=>finishBlock(a,true),a.suggestion==='Needs review'?'fmPrimary':'')
         button(actions,'Mark complete',()=>finishBlock(a,false),a.suggestion==='Needs review'?'':'fmPrimary')
       }

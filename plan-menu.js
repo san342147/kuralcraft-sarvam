@@ -1,4 +1,4 @@
-import {readPlans, savePlan} from './saved.js?v=9d200afaef70'
+import {readPlans, savePlan} from './saved.js?v=b39d28d55516'
 
 export function setupPlanMenu({$,studio,recent,getCurrent}) {
   const menu=document.createElement('dialog')
