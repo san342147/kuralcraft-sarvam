@@ -26,7 +26,8 @@ async function api(path,method,body,bearer){
  const r=await fetch(base+path,{method,headers:{...headers,...(bearer?{Authorization:'Bearer '+bearer}:{})},
  body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)})
  if(!r.ok)throw Error(String(r.status))
- return r.status===204?null:r.json()
+ const text=await r.text()
+ return text.trim()?JSON.parse(text):null
 }
 const cookie=(k,v,seconds)=>'__Host-sv'+k+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+seconds
 export async function alerts(req,res,send){
