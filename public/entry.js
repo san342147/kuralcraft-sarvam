@@ -4,6 +4,16 @@ import {startWorkspace,user,hosted,signOut} from './workspace.js'
 import {sprint} from './progress.js'
 const workspace=()=>['#app','#demo'].includes(location.hash)||location.hash.startsWith('#app/')||location.hash.startsWith('#share=')||location.search==='?offline'
 const inside=workspace()
+let pendingEntry
+if(!inside&&hosted){
+  for(const button of document.querySelectorAll('#welcome [data-enter]')){
+    button.onclick=()=>{
+      pendingEntry=button
+      button.setAttribute('aria-busy','true')
+      button.textContent='Opening…'
+    }
+  }
+}
 let identityUnavailable=false
 try{await startWorkspace()}catch{identityUnavailable=true}
 window.addEventListener('hashchange',()=>{
@@ -71,6 +81,10 @@ if(inside){
       })
   }
   for(const button of document.querySelectorAll('#welcome [data-enter]')){
+    if(button.hasAttribute('aria-busy')){
+      button.removeAttribute('aria-busy')
+      button.textContent='Enter Suvadu ↗'
+    }
     button.onclick=()=>{
       guest.hidden=false
       el('wHint').textContent='Choose how to enter your workspace.'
@@ -80,6 +94,7 @@ if(inside){
     }
   }
   el('wClose').onclick=()=>access.close()
+  pendingEntry?.click()
   access.onclick=event=>{
     if(event.target!==access)return
     const rect=access.getBoundingClientRect()
