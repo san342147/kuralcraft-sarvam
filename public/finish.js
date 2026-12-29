@@ -228,7 +228,7 @@ export function setupFinish({post,live,language,studio}){
       const last=s.history.at(-1)
       el(main,'small',a?'Block recap':'Session recap')
       el(main,'h3',last.topic+' · '+last.outcome)
-      el(main,'p',clock(s.spent)+' focused · '+s.history.length+' blocks logged')
+      el(main,'p',clock(s.spent)+' focused · '+s.history.length+(s.history.length===1?' block logged':' blocks logged'))
       el(main,'p',last.answer||last.notes,'fmExcerpt')
       if(last.feedback)el(main,'p',last.feedback)
       const gaps=[...new Set(s.history.map(x=>x.topic))].filter(t=>s.history.filter(x=>x.topic===t).at(-1).outcome==='Needs review')
@@ -289,7 +289,7 @@ export function setupFinish({post,live,language,studio}){
         button(actions,live()?'Check answer':'Self-check',()=>{
           if(!a.answer?.trim()){reply.focus();return}
           if(!live()){a.feedback='Compare with your notes: '+a.notes;save();render();return}
-          run('Checking your answer…',()=>work(a.topic,'Assess the answer against the question. Put exactly PASS or REVIEW in the step field. Explain what was right and correct one specific gap in reply. Do not ask another question.',JSON.stringify({question:a.question,answer:a.answer,notes:a.notes.slice(0,1000)})),data=>{
+          run('Checking your answer…',()=>work(a.topic,'Assess the answer against the question. Put exactly PASS or REVIEW in the step field. Compare each requested part with the full answer. In reply, credit correct parts and correct only demonstrable errors. Never claim a direction, unit, or fact is missing if stated anywhere. For PASS explain why without inventing a gap. Do not ask another question.',JSON.stringify({question:a.question,answer:a.answer,notes:a.notes.slice(0,1000)})),data=>{
             a.feedback=data.reply
             a.suggestion=/^pass\b/i.test(data.step)?'Completed':/^review\b/i.test(data.step)?'Needs review':''
             save();render()

@@ -1,13 +1,22 @@
 /* Workspace shell. Keep guest, voice and keyboard actions reachable. */
 html[data-theme=light] {
- --bg:#fcfcfb; --surface:#fff; --surface-2:#f1f3f2; --border:#dfe3e2;
- --muted:#58635f; --ink:#16221e; --bg-input:#fafbf9; --path:#11664f;
- --live:#087251; --side:#f1f3f2; --wash:#e3f3ec; --lift:#1f3c3012;
+ --bg:#F7F6F3; --surface:#fff; --surface-muted:#F0EDE6; --surface-elevated:#fff;
+ --border:rgba(20,20,19,.08); --border-strong:rgba(20,20,19,.14); --ink:#171614; --ink-muted:#625E57;
+ --accent:#C84B28; --accent-hover:#AD3D1E; --on-accent:#fff; --secondary:#1E3A8A;
+ --success:#15803D; --danger:#DC2626; --lift:#2613060b;
 }
 html[data-theme=dark],html:not([data-theme]) {
- --bg:#101716; --surface:#192321; --surface-2:#24322e; --border:#354540;
- --ink:#f3f7f4; --muted:#b2bfb9; --path:#81e6be; --bg-input:#13201c;
- --side:#151f1d; --wash:#203e32; --lift:#0004;
+ --bg:#0B0B0D; --surface:#141417; --surface-elevated:#1C1C20; --surface-muted:#222226;
+ --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.15); --ink:#F4F4F5; --ink-muted:#9E9EA7;
+ --accent:#E8613C; --accent-hover:#F27652; --on-accent:#100E0D; --secondary:#DDDDE2;
+ --success:#34D399; --danger:#F87171; --lift:#0004;
+}
+html:root {
+ --display:"Plus Jakarta Sans","Anek Indic",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
+ --ease:cubic-bezier(.22,1,.36,1); --bg-deep:var(--bg); --bg-input:var(--surface);
+ --muted:var(--ink-muted); --surface-2:var(--surface-muted); --side:var(--surface-muted);
+ --path:var(--accent); --urgent:var(--danger); --live:var(--success); --cobalt:var(--secondary);
+ --wash:color-mix(in srgb,var(--accent) 9%,var(--surface)); --now:var(--accent); --navy:var(--on-accent);
 }
 body:not(.arrival){background:var(--bg);font-family:"Plus Jakarta Sans","Anek Indic",system-ui,sans-serif}
 body:not(.arrival)::before,.appbar nav::before{display:none}
@@ -49,11 +58,10 @@ body:not(.arrival) main {max-width:min(1170px,calc(100% - 54px))}
 #home .hero h1{font:670 clamp(30px,3vw,43px)/1.22 "Plus Jakarta Sans",sans-serif;letter-spacing:-.052em;text-wrap:balance;color:var(--ink)}
 #home .hero p{font:500 15px/1.6 "Plus Jakarta Sans",sans-serif;margin:10px auto 0;color:var(--muted)}
 #home .write #orb{margin:0 auto 8px;width:128px;height:86px}
-#home .write #orb span{height:42px;width:42px;color:#fff;background:#193f34;border-color:transparent;box-shadow:none}
+#home .write #orb span{height:42px;width:42px;color:#fff;background:var(--accent);border-color:transparent;box-shadow:none}
 #home .write #orb span svg{width:22px;height:22px}
 #home .write #orb:is(:hover,[aria-pressed=true]) span{background:#b7471d;box-shadow:0 0 26px #ffa36585}
 #home .stack.surface:not(.sheet){background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 4px var(--lift),0 14px 34px var(--lift);padding:10px 14px 14px;border-radius:24px;transition:border-color .2s,box-shadow .2s}
-#home .stack.surface:not(.sheet):focus-within{border-color:color-mix(in srgb,var(--path) 60%,var(--border));box-shadow:0 0 0 3px var(--wash),0 12px 32px var(--lift)}
 #composer .responseRow label{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14px}
 #composer .responseRow label svg{width:17px;color:var(--path)}
 #composer #choose{background:var(--surface);font-size:14px;font-weight:550}
@@ -62,8 +70,8 @@ body:not(.arrival) main {max-width:min(1170px,calc(100% - 54px))}
 #composer .editor #input::placeholder{color:var(--muted);opacity:1}
 #composer .tools button:not(#go):not(.active){background:transparent;color:var(--muted);border-radius:12px}
 #composer .tools button:not(#go):not(.active):hover{background:var(--surface-2);color:var(--ink)}
-#composer .tools #go,#workroom #askNow,#workroom #finishRoom,#taskChat{background:var(--path);color:var(--bg);border-radius:14px;box-shadow:none}
-#composer .tools #go:hover{filter:brightness(1.1)}
+#composer .tools #go,#workroom #askNow,#workroom #saveChatPause,#taskChat{background:var(--path);color:var(--on-accent);border-radius:14px;box-shadow:none}
+#composer .tools #go:hover{background:var(--accent-hover)}
 #home #status:not(:empty){padding:10px 4px 0;margin-top:9px;border-top:1px solid var(--border);font:500 12px/1.5 "Plus Jakarta Sans",sans-serif}
 #home #status.error{color:var(--urgent)}
 #home #lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px auto}
@@ -72,7 +80,7 @@ body:not(.arrival) main {max-width:min(1170px,calc(100% - 54px))}
 #home #lanes button>svg{display:none}
 #home #lanes button i{background:var(--surface-2);color:var(--muted);padding:8px;border-radius:11px}
 #home #lanes #finishLaunch{color:var(--path);background:var(--wash)}
-#home #lanes #finishLaunch i{background:var(--path);color:var(--bg)}
+#home #lanes #finishLaunch i{background:var(--path);color:var(--on-accent)}
 #home #lanes strong{font:650 14px/1.38 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
 #home #lanes small{font:500 12px/1.4 "Plus Jakarta Sans",sans-serif;color:var(--muted)}
 #home #progressDock:not([hidden]){margin:4px 0 20px;background:var(--surface-2);border:0;font-size:14px}
@@ -140,3 +148,67 @@ body:not(.arrival) main {max-width:min(1170px,calc(100% - 54px))}
  #home .write #orb{margin:0;width:88px;height:59px}
  #home .hero p{display:none}
 }
+
+/* The keyboard ring follows the actual control, never its container. */
+html :focus-visible{outline:none!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)!important;border-color:var(--accent)!important}
+html :is(input,textarea,select):focus:not(:focus-visible){outline:none;box-shadow:none}
+html :disabled{opacity:.42!important;border-color:transparent!important;outline:none!important;box-shadow:none!important}
+#home .stack.surface.sheet:focus-within{border-color:var(--border);box-shadow:0 -8px 24px var(--lift)}
+#home #composer{gap:5px}
+#composer .editor #input{min-height:54px;border-radius:8px;padding-block:3px;line-height:1.45}
+#composer #clear{top:0;right:0}
+#composer #choose[aria-expanded=true]{box-shadow:none}
+#home .privacyHint{margin:9px 8px 0;text-align:center;font:500 11px/1.55 var(--display);color:var(--muted)}
+#home #composer .tools button{font-family:var(--display);font-weight:600;letter-spacing:-.018em}
+#home #composer .tools button:not(#go):not(.active){background:var(--surface-muted);color:var(--ink);border:0}
+#home #composer .tools button:not(#go):not(.active):hover{background:color-mix(in srgb,var(--ink) 9%,var(--surface))}
+#composer .tools svg{width:18px;height:18px;stroke-width:1.75}
+@container compose (min-width:605px){
+ #composer .tools :is(#listen,#translate){width:auto}
+ #composer .tools #listen span,#composer .tools #translate span{display:inline}
+ #home #composer .tools button:not(#go){font-size:14px;padding-inline:11px}
+}
+@container compose (max-width:604.98px){
+ #home #composer .tools button:not(#go):not(.active){font-size:0;gap:0;width:44px;flex:0 0 44px;padding:0}
+ #home #composer .tools button:not(#go):not(.active) svg{width:20px;height:20px}
+}
+@container compose (max-width:410px){
+ #home #composer .tools button:not(#go):not(.active){flex:1}
+ #home #composer .tools #go{width:100%;margin-top:3px}
+}
+#home #services,#home .tiles section{border:0;box-shadow:0 2px 5px var(--lift),0 8px 23px var(--lift);border-radius:18px}
+#home #services{gap:5px;padding:7px}
+#home #services button{background:var(--surface-muted);border:0;border-radius:12px;min-width:0;padding:12px;gap:9px}
+#home #services button:is(:hover,[data-state=pending]){background:var(--wash)}
+#home #services button span{font:600 13px/1.4 var(--display);letter-spacing:-.015em;overflow-wrap:anywhere}
+#home #services button :is(small,b){font:500 11px/1.4 var(--mono)}
+#home .tiles section{display:flex;flex-direction:column;align-items:start;gap:12px;padding:20px}
+#home .tiles h3{font:650 16px/1.4 var(--display);margin:0}
+#home .tiles section>div{margin:0;flex-wrap:wrap}
+#home .tiles button{color:var(--ink);background:var(--surface-muted);border:0;border-radius:11px;font:600 13px/1.35 var(--display);min-height:44px;padding-inline:12px}
+#home .tiles button:hover{background:var(--wash)}
+#home .tiles .scrollMask{mask-image:none;overflow:visible;width:100%}
+#home #scriptLine{display:flex;flex-wrap:wrap;gap:5px;width:100%;animation:none;padding:0}
+#home #scriptLine span{font:500 13px/1.75 var(--display);padding:3px 8px;border-radius:8px;background:var(--surface-muted);white-space:nowrap;transition:background .18s var(--ease)}
+#home #scriptLine span:hover{background:var(--wash)}
+#home #pickLang,#home .tiles .sendTile div{margin-top:auto}
+#home .sendTile p{font:500 14px/1.65 var(--display);color:var(--muted)}
+#home .tiles .pom{align-items:center;gap:8px}
+#home .pom h3{align-self:flex-start}
+#home .pom #miniClock{position:static;order:1;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;width:84px;height:84px;margin:auto 0;background:radial-gradient(closest-side,var(--surface) 88%,transparent 90%),conic-gradient(var(--accent) var(--arc,360deg),var(--surface-muted) 0);font:600 17px var(--mono)}
+#home .pom div{order:2;background:var(--surface-muted);padding:3px;border-radius:12px;justify-content:center}
+#home .pom div button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 4px var(--lift)}
+#home .pom #run{order:3;background:var(--ink);color:var(--surface);min-width:min(150px,100%)}
+@media(min-width:961px) and (max-width:1260px){#home #services{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(forced-colors:active){html :focus-visible{outline:2px solid Highlight!important}}
+
+/* Native script labels must work without installed system fonts. */
+@font-face{font-family:"Anek Indic";src:url("./anek-devanagari.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+900-97f}
+@font-face{font-family:"Anek Indic";src:url("./anek-bangla.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+980-9ff}
+@font-face{font-family:"Anek Indic";src:url("./anek-gurmukhi.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+a00-a7f}
+@font-face{font-family:"Anek Indic";src:url("./anek-gujarati.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+a80-aff}
+@font-face{font-family:"Anek Indic";src:url("./anek-odia.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+b00-b7f}
+@font-face{font-family:"Anek Indic";src:url("./anek-tamil.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+b80-bff}
+@font-face{font-family:"Anek Indic";src:url("./anek-telugu.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c00-c7f}
+@font-face{font-family:"Anek Indic";src:url("./anek-kannada.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+c80-cff}
+@font-face{font-family:"Anek Indic";src:url("./anek-malayalam.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+d00-d7f}

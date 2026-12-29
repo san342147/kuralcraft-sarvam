@@ -147,12 +147,12 @@ dialog::backdrop{background:#030510a6;backdrop-filter:blur(5px)}
 #results,#deadlineDesk{overflow-wrap:anywhere}
 #title,#deadlineDesk>h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:16px 0}
 #deadlineCount,.note,#badge,#savedStatus{font-size:.85rem;color:var(--muted);margin:12px 0}
-#results article,details,.proof,#sprint{margin-bottom:16px}
-.result-actions,#proofForm,.saved-row,.deadline-item,#sprint,.sprint-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.saved-row,.deadline-item,#sprint{justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+#results article,details,.proof,#savedSprint{margin-bottom:16px}
+.result-actions,#proofForm,.saved-row,.deadline-item,#savedSprint,.sprint-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.saved-row,.deadline-item,#savedSprint{justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .saved-row small,.deadline-detail{display:block;color:var(--muted)}
 .saved-row button,.deadline-item button{text-align:left;max-width:100%}
-#sprint{background:var(--soft);border-radius:20px;padding:20px}
+#savedSprint{background:var(--soft);border-radius:20px;padding:20px}
 #sprintClock{display:grid;place-items:center;width:92px;aspect-ratio:1;border-radius:50%;font-size:20px;background:radial-gradient(closest-side,var(--panel) 88%,transparent 90%),conic-gradient(var(--green) var(--elapsed,0%),var(--line) 0)}
 #proofForm input{flex:1 1 200px}
 #proofHint{display:block;margin-top:8px}

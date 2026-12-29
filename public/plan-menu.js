@@ -5,7 +5,7 @@ export function setupPlanMenu({$,studio,recent,getCurrent}) {
   menu.id='planActions'
   menu.setAttribute('aria-labelledby','planActionsLabel')
   document.body.append(menu)
-  menu.addEventListener('click',e=>{
+  menu.addEventListener('pointerdown',e=>{
     const box=menu.getBoundingClientRect()
     if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)menu.close()
   })
@@ -20,9 +20,17 @@ export function setupPlanMenu({$,studio,recent,getCurrent}) {
     label.id='planActionsLabel'
     label.textContent=plan.title
     menu.append(label)
+    const paths={
+      'Pin plan':'M15 3l6 6-3 1-4 5-1 5-9-9 5-1 5-4zM9 15l-6 6',
+      'Unpin plan':'M3 3l18 18M15 3l6 6-3 1-2 3M7 10l-3 1 9 9 1-4M9 15l-6 6',
+      'Rename':'M15 5l4 4M4 16l13-13 4 4-13 13-5 1z',
+      'Copy checklist':'M9 9h12v12H9zM6 15H3V3h12v3',
+      'Delete':'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'
+    }
     function action(text,fn){
       const b=document.createElement('button')
-      b.textContent=text
+      if(paths[text])b.innerHTML=`<svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[text]}"/></svg>`
+      b.append(text)
       b.type='button'
       b.onclick=fn
       menu.append(b)
@@ -77,7 +85,8 @@ export function setupPlanMenu({$,studio,recent,getCurrent}) {
       try{await navigator.clipboard.writeText(text);menu.close();studio.toast('Checklist copied.')}
       catch{label.textContent='Copy unavailable. Select the text below.';const box=document.createElement('textarea');box.value=text;box.readOnly=true;menu.append(box);position();box.select()}
     })
-    action('Cancel',()=>menu.close())
+    menu.append(document.createElement('hr'))
+    action('Delete',()=>{menu.close();studio.confirmRemoval(plan)}).className='removePlanButton'
     menu.showModal()
     position()
   }
@@ -101,6 +110,8 @@ export function setupPlanMenu({$,studio,recent,getCurrent}) {
     for(const b of rail.querySelectorAll(':scope > div > button[data-plan-id]')){
       const row=document.createElement('div')
       row.className='planLine'
+      b.title=b.textContent
+      b.textContent=b.title.replace(/\s+Action Kit\s*$/i,'')||b.title
       b.replaceWith(row)
       row.append(b)
       bind(row,b,()=>b.dataset.planId)

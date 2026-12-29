@@ -1,8 +1,7 @@
 export function desk({$,examples,studio,live,calendar,download,speakOrTranslate}){
   const scene=$('scene'), root=document.documentElement
   const [submit,review]=examples[0].events.map(e=>new Date(e.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}))
-  const walker=document.createTreeWalker(scene,NodeFilter.SHOW_TEXT)
-  while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replaceAll('{submit}',submit).replaceAll('{review}',review)
+  for(const el of scene.querySelectorAll('[data-day]'))el.textContent=el.dataset.day==='review'?review:submit
   document.querySelector('.sendTile p').textContent=examples[0].draft.split('\n\n')[1]
   const motion=()=>root.dataset.motion!=='reduce'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   // Topographic contours behind the route, one path per elevation.
@@ -17,10 +16,10 @@ export function desk({$,examples,studio,live,calendar,download,speakOrTranslate}
     $('terrain').append(path)
   }
   const scripts=Array.from($('language').options).slice(1)
-  for(let i=0;i<2;i++)for(const o of scripts){
+  for(const o of scripts){
     const el=document.createElement('span')
     el.textContent=o.text
-    if(i)el.setAttribute('aria-hidden','true')
+    el.lang=o.lang
     $('scriptLine').append(el)
   }
   $('engineDetails').onclick=()=>$('mode').click()
@@ -70,13 +69,13 @@ export function desk({$,examples,studio,live,calendar,download,speakOrTranslate}
     if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000))
     if(!left&&end){clearInterval(tick);end=0;studio.activity('minute',total/60);studio.toast('Sprint complete')}
     for(const b of [$('miniClock'),$('stageClock')]){
-      b.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+      b.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
       b.style.setProperty('--arc',360*left/total+'deg')
       b.setAttribute('aria-label',(end?'Pause':'Start')+' focus timer '+b.textContent)
     }
     $('stagePlay').querySelector('path').setAttribute('d',end?'M8 4v16M16 4v16':'M6 4l13 8-13 8z')
     $('stageLabel').textContent=total===120?'Next two minutes':'Focus sprint'
-    $('run').textContent=end?'Pause':left===total?'Start sprint':left?'Resume':'Restart'
+    $('run').textContent=end?'Pause':left===total?'Start':left?'Resume':'Restart'
     $('two').setAttribute('aria-pressed',total===120)
     $('long').setAttribute('aria-pressed',total===1500)
   }

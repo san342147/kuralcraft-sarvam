@@ -18,6 +18,7 @@ import {examples} from './examples.js'
 const $=id=>document.getElementById(id)
 import {desk} from './desk.js'
 const paths={
+ scan:'M3 7V4a1 1 0 0 1 1-1h3m10 0h3a1 1 0 0 1 1 1v3M3 17v3a1 1 0 0 0 1 1h3m10 0h3a1 1 0 0 0 1-1v-3M7 10V6h10v4M7 14v4h10v-4M3 12h18',
  award:'M12 2a7 7 0 1 0 .01 0M8 15l-1 7 5-3 5 3-1-7',
  dictate:'M2 10v4m4-9v14M10 2v20M14 7v10m4-8v6m4-4v2',
  spark:'M10 4l2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6ZM19 1v7m-3.5-3.5h7',
@@ -324,6 +325,7 @@ function openKit(kit){
         try{
           removePlan(localStorage,kit.id)
           delete kit.id
+          window.dispatchEvent(new Event('storage'))
           if(current===kit){$('keepPlan').textContent='Save on this device';$('savedStatus').textContent='Automatic save undone.'}
           if(!$('deadlineDesk').hidden)showDeadlines()
           if(!$('historyView').hidden)studio.history()
@@ -482,6 +484,8 @@ $('keepPlan').onclick=()=>{
   if(!current)return
   try{
     Object.assign(current,savePlan(localStorage,current))
+    window.dispatchEvent(new Event('storage'))
+    studio.toast('Plan saved on this device')
     $('keepPlan').textContent='Update saved plan'
     $('savedStatus').textContent='Saved in this browser. Open My deadlines to find it.'
   }catch(error){$('savedStatus').textContent=error.message==='Your list is full. Remove a plan before saving another.'?error.message:'Could not save in this browser. Try downloading the checklist instead.'}
@@ -515,7 +519,7 @@ function showSprint(plans,reminders){
   const unfinished=p=>p.tasks.some((_,i)=>!p.done[i])
   const closest=reminders.find(r=>unfinished(r.plan))
   const plan=closest?.plan??plans.find(unfinished)
-  $('sprint').hidden=!plans.length
+  $('savedSprint').hidden=!plans.length
   $('sprintControls').hidden=!plan
   if(!plan){
     sprint=null
@@ -572,7 +576,7 @@ function showDeadlines(){
   $('home').hidden=true
   $('results').hidden=true
   $('deadlineDesk').hidden=false
-  $('sprint').hidden=true
+  $('savedSprint').hidden=true
   $('upcoming').replaceChildren()
   $('savedPlans').replaceChildren()
   $('exportUpcoming').hidden=true
@@ -635,17 +639,7 @@ function showDeadlines(){
     const remove=document.createElement('button')
     remove.textContent='Remove'
     remove.setAttribute('aria-label','Remove '+plan.title)
-    remove.onclick=()=>{
-      modal('Remove saved plan?',plan.title)
-      add('content','button','Remove plan').onclick=()=>{
-        try{
-          removePlan(localStorage,plan.id)
-          if(current?.id===plan.id)delete current.id
-          $('panel').close()
-          showDeadlines()
-        }catch{add('content','p','Could not remove this plan.')}
-      }
-    }
+    remove.onclick=()=>studio.confirmRemoval(plan)
     row.append(label,remove)
   }
   studio.deadlines()
@@ -720,7 +714,7 @@ if(!live){
   $('input').placeholder='Paste a notice or task here…'
   $('status').textContent='Paste text or upload TXT. Scans and voice need live access.'
 }else{
-  say('Use non-sensitive notices. Plans save on this device.')
+  say()
 }
 setupLanguages()
 syncControls()
@@ -737,6 +731,7 @@ function setupLanguages(){
     button.role='menuitemradio'
     button.tabIndex=-1
     const [lang,letter]=names[i]
+    option.lang=lang
     button.innerHTML='<b lang="'+lang+'">'+letter+'</b><span lang="'+lang+'">'+option.text+'</span>'+(i?'<small>'+option.value+'</small>':'')
     menu.append(button)
     button.onclick=()=>{
@@ -749,12 +744,6 @@ function setupLanguages(){
   function sync(){
     const option=select.selectedOptions[0]
     document.documentElement.dataset.language=select.value
-    const family={Tamil:'tamil',Hindi:'devanagari',Marathi:'devanagari',Kannada:'kannada',Telugu:'telugu',Bengali:'bangla',Malayalam:'malayalam',Punjabi:'gurmukhi',Gujarati:'gujarati',Odia:'odia'}[select.value]
-    if(family&&!document.getElementById('font-'+family)){
-      const face=new FontFace('Anek Indic','url(anek-'+family+'.woff2)',{weight:'100 800',display:'swap'})
-      face.load().then(()=>document.fonts.add(face)).catch(()=>{})
-      const flag=document.createElement('meta');flag.id='font-'+family;document.head.append(flag)
-    }
     const sample=regional[select.value]?.[4]
     $('nativeExample').hidden=!sample
     if(sample){
@@ -880,7 +869,7 @@ function focus(){
 const historyView=document.createElement('section')
 historyView.id='historyView';historyView.hidden=true
 document.querySelector('main').append(historyView)
-const studio=setupStudio({$,open:render,recent,reset,focus,engine:engine.open,examples,openKit})
+const studio=setupStudio({$,open:render,recent,reset,focus,engine:engine.open,examples,openKit,getCurrent:()=>current})
 const output=setupOutput({$,post,live:()=>live,save:()=>$('keepPlan').click(),toast:studio.toast,activity:studio.activity,language:()=>$('language').value,settings:studio.settings})
 $('avatar').onclick=studio.profile
 $('theme').onclick=studio.theme

@@ -421,6 +421,10 @@ export function setupOutput(api){
   function prism(r){
     clarify.hidden=!r||(r.timing==='explicit'&&r.timingConfidence>=.8)
     $('outPrism').textContent=Number.isFinite(r?.timingConfidence)?'Prism: '+r.timing+' timing, '+Math.round(r.timingConfidence*100)+'% confidence':''
+    if (Number.isFinite(r?.urgencyConfidence)) {
+      const level=r.urgencyConfidence<.8?'unclear':r.urgency
+      $('outPrism').textContent+=' · Urgency in wording: '+level+' ('+Math.round(r.urgencyConfidence*100)+'% confidence)'
+    }
   }
   $('proofAnswer').addEventListener('prism',e=>prism(e.detail))
   const copy=async text=>{

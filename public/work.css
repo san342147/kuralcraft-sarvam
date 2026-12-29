@@ -21,7 +21,7 @@
 #workroom textarea{resize:none;width:100%;font-size:17px;line-height:1.5;color:var(--ink)}
 #workroom #pad{flex:1;min-height:150px;background:var(--bg);padding:18px}
 #workroom #roomQuestion{background:transparent;padding:8px 0;border:0;min-height:64px}
-#workroom #askNow,#chatLaunch,#taskChat,#workroom #finishRoom{background:var(--now);color:#133b2e}
+#workroom #askNow,#chatLaunch,#taskChat,#workroom #saveChatPause{background:var(--now);color:#133b2e}
 #workroom #askNow{margin-left:auto}
 #workroom label{display:flex;align-items:center;gap:6px;font-size:14px}
 #workroom input{width:18px;height:18px}
@@ -40,4 +40,40 @@
 #workroom:not(.showPad) .notebook,#workroom.showPad .talk{display:none}
 #workroom:not(.showPad) #roomChat,#workroom.showPad #roomPad{background:var(--path);color:var(--bg)}
 .ask{padding:10px}#messages{padding:2px 6px}#starters{gap:4px}#workroom label{font-size:13px}
+}
+#workroom header{position:relative;z-index:2}
+#workroom header #newRoom{margin-left:auto}
+#workroom #sessions{justify-content:space-between;gap:8px;width:238px;font-size:14px}
+#sessions span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sessions svg,#laterBox svg{flex:none;transition:transform .18s var(--ease)}
+#sessions[aria-expanded=true] svg,#laterBox[open] svg{transform:rotate(180deg)}
+#chatList{position:absolute;top:calc(100% - 4px);right:clamp(180px,17vw,220px);z-index:10;max-height:min(350px,50dvh);overflow:auto;overscroll-behavior:contain;width:min(300px,90%);padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:0 12px 32px #0002;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+#chatList::-webkit-scrollbar{width:4px}
+#workroom #chatList button{display:flex;align-items:center;justify-content:space-between;color:var(--ink);background:none;border:0;text-align:left;width:100%;padding:9px 12px;line-height:1.45;font-size:14px;border-radius:9px;overflow-wrap:anywhere;transform:none}
+#workroom #chatList button:is(:hover,:focus-visible,[aria-current=true]){background:var(--surface-muted)}
+#chatList [aria-current=true]::after{content:"✓";color:var(--accent)}
+#workroom .talk .ask,#workroom .talk .ask:focus-within{box-shadow:none;border:1px solid var(--border-strong);background:var(--surface);padding:12px}
+#workroom .talk #roomQuestion{padding:9px;border-radius:10px;display:block;margin:8px 0;min-height:64px}
+#workroom #starters button{border:none;border-radius:20px;padding:6px 12px;min-height:34px;color:var(--ink);background:var(--surface-muted);font-size:13px}
+#workroom #includePad{appearance:none;display:grid;place-items:center;width:18px;height:18px;margin:0;padding:0;background:var(--surface);border:1px solid var(--border-strong);border-radius:5px;cursor:pointer;transition:background .18s var(--ease)}
+#workroom #includePad:checked{background:var(--accent);border-color:transparent}
+#includePad::after{content:"";width:13px;height:13px;background:white;clip-path:polygon(4% 48%,16% 36%,40% 60%,85% 12%,98% 24%,40% 87%);transform:scale(0);transition:transform .18s var(--ease)}
+#includePad:checked::after{transform:scale(1)}
+#workroom #laterBox{padding:0 12px 0;border-radius:12px;background:var(--surface-muted);border:0;box-shadow:none}
+#workroom #laterBox[open]{padding-bottom:12px}
+#laterBox summary{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:44px;list-style:none}
+#laterBox summary::-webkit-details-marker{display:none}
+#workroom .notebook strong,#laterBox summary{font:600 16px/1.35 "Plus Jakarta Sans",var(--body)}
+#laterBox small{display:block;font-size:12px;color:var(--ink-muted);padding-bottom:10px}
+@media(max-width:800px){
+ #workroom header{display:grid;grid-template-columns:auto auto minmax(0,1fr) 44px}
+ #workroom header #sessions{width:100%;max-width:100%;font-size:13px}
+ #workroom #chatList{right:8px}
+ #workroom #starters button{font-size:12px;min-height:44px;padding-inline:9px}
+ #workroom .talk .ask{padding:8px}
+}
+@media(max-width:370px){
+ #workroom header strong{font-size:14px}
+ #workroom .talk label{font-size:12px}
+ #workroom #starters button{padding-inline:7px}
 }

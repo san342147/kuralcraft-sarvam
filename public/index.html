@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>if(location.hostname==='san342147.github.io'&&navigator.onLine&&location.search!=='?offline'&&!location.hash)location.replace('https://suvadu-kuralcraft.onrender.com/')</script><title>Suvadu | Plan, focus and finish</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English or ten Indian languages."><link rel="stylesheet" href="./style.css"></head>
+<title>Suvadu | Plan, focus and finish</title><meta name="description" content="Turn a college notice into a checklist, calendar reminders and a draft reply in English or ten Indian languages."><link rel="stylesheet" href="./style.css"></head>
 <body class="arrival">
 <div id="welcome" role="main">
 <div id="intro">
@@ -71,13 +71,14 @@
 </div></div>
 <button hidden type="button" id="translate" aria-label="Translate">Translate</button>
 <button hidden type="button" id="listen" aria-label="Listen">Listen</button></div>
-<button id="go"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a3 3 0 1 1 6 0 3 3 0 1 1-6 0m6 0h7.5a3.5 3.5 0 1 0 0-7H7.5a3.5 3.5 0 0 1 0-7H15m0 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>Make my plan</button>
+<button id="go">Make my plan<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 <button hidden id="closeComposer" type="button">Close</button></form>
 <div id="status" role="status"></div><button type="button" id="nativeExample" hidden></button></div>
+<p class="privacyHint">Use non-sensitive notices. Plans save on this device.</p>
 <button id="chatLaunch" type="button">Open work chat &nbsp; &#8599;</button><button id="examTry" type="button" style="margin:12px auto;display:block;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:12px;border-radius:18px">Try an exam schedule &rarr;</button><div id="samples" aria-label="Sample plans"></div></div></div>
 <section id="scene" aria-label="Sample trail">
 <div class="stageHeader"><h2>Your trail</h2><span>Sample</span></div>
-<div class="memo"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H5V3zM14 3v5h5M9 12h6M9 16h4"/></svg><p>“Submit your abstract by {submit}. Bring a printout and your college ID to Lab 3 on {review}.”</p></div>
+<div class="memo"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H5V3zM14 3v5h5M9 12h6M9 16h4"/></svg><p>“Submit your abstract by <span data-day="submit">tomorrow</span>. Bring a printout and your college ID to Lab 3 on <span data-day="review">the third day from today</span>.”</p></div>
 <div class="map">
 <svg viewBox="0 0 480 242" class="route" role="img" aria-label="Sample trail from outline to submit, then print for the review">
 <defs>
@@ -96,9 +97,9 @@
 <g class="wp" transform="translate(86 182)"><circle r="26" class="halo"/><circle r="17"/><text y="6">1</text><text y="-33">Outline</text></g>
 <g class="wp" transform="translate(194 62)"><circle r="26" class="halo"/><circle r="17"/><text y="6">2</text><text y="41">Submit</text></g>
 <g class="wp" transform="translate(297 147)"><circle r="26" class="halo"/><circle r="17"/><text y="6">3</text><text y="41">Print</text></g>
-<g transform="translate(421 46)" class="goal"><circle r="21"/><path d="M-6 10V-9c5-5 8 5 15 0v11c-7 5-10-5-15 0"/><text y="46">{review}</text></g>
+<g transform="translate(421 46)" class="goal"><circle r="21"/><path d="M-6 10V-9c5-5 8 5 15 0v11c-7 5-10-5-15 0"/><text y="46" data-day="review">In 3 days</text></g>
 </svg>
-<div class="portraitTrail"><ol><li>Outline your abstract</li><li>Submit by {submit}</li><li>Print a copy for Lab 3</li></ol><strong><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15h3"/></svg>Review on {review}</strong></div>
+<div class="portraitTrail"><ol><li>Outline your abstract</li><li>Submit by <span data-day="submit">tomorrow</span></li><li>Print a copy for Lab 3</li></ol><strong><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15h3"/></svg>Review on <span data-day="review">the third day from today</span></strong></div>
 </div>
 <div class="step"><button class="dial" id="stageClock" aria-label="Start focus timer">2:00</button><div><small id="stageLabel">Next two minutes</small><button id="startSample">Outline your abstract</button></div><button id="stagePlay" aria-label="Start or pause sprint"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button></div>
 <button id="realExample"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v6l-5 11q-1 3 2 3h14q3 0 2-3L16 8V2M6 2h12M6 14h12"/></svg><span>Try a real example</span></button>
@@ -107,7 +108,7 @@
 <div id="services"></div>
 <div class="tiles">
 <section class="scripts"><h3>10 Indian languages</h3><div class="scrollMask"><div id="scriptLine"></div></div><button id="pickLang">Choose language</button></section>
-<section class="pom"><h3>Focus sprint</h3><div><button id="two">2 min</button><button id="long">25 min</button></div><button id="run">Start sprint</button><button id="miniClock" class="dial">2:00</button></section>
+<section class="pom"><h3>Focus sprint</h3><div><button id="two">2 min</button><button id="long">25 min</button></div><button id="run">Start sprint</button><button id="miniClock" class="dial">02:00</button></section>
 <section class="sendTile"><h3>Sample reply</h3><p></p><div><button id="sampleCal">Save .ics</button><button id="sampleCopy">Copy reply</button></div></section>
 </div>
 <button id="mobileHistory">History</button>
@@ -134,7 +135,7 @@
 <button id="deskBack">← New notice</button>
 <h2>Your deadlines</h2>
 <p id="deadlineCount"></p>
-<section id="sprint" hidden aria-labelledby="sprintTask">
+<section id="savedSprint" hidden aria-labelledby="sprintTask">
   <div class="sprint-copy">
     <span id="sprintLabel"></span>
     <h3 id="sprintTask" tabindex="-1"></h3>

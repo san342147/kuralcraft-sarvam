@@ -12,9 +12,15 @@ test('Prism checks action and dates together and returns calibrated probabilitie
     assert.deepEqual(request.state, {notice:text})
     assert.equal(request.questions.action.type, 'choice')
     assert.equal(request.questions.timing.type, 'choice')
+    assert.equal(request.questions.urgency.type, 'choice')
     return {answers:{action:answer('submit',0.95), timing:answer('relative',0.81)}}
   })
   assert.deepEqual(result, {action:'submit', actionConfidence:0.95, timing:'relative', timingConfidence:0.81})
+  const urgent = await triage('Submit now', async () => ({answers:{
+    action:answer('submit',.99), timing:answer('missing',.83), urgency:answer('immediate',.91)
+  }}))
+  assert.equal(urgent.urgency, 'immediate')
+  assert.equal(urgent.urgencyConfidence, .91)
 })
 test('Prism avoids billable calls for blank, malformed or oversized notices', async () => {
   for (const text of [' ', null, {}, 'a'.repeat(19002)])
